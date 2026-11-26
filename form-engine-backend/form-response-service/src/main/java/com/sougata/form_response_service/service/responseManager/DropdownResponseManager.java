@@ -53,6 +53,11 @@ public class DropdownResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(DropdownResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<DropdownResponseSummaryDto> getResponseSummaries(UUID formId, List<DropdownDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
         var dropdownResponses = dropdownRepository.findAllByFormId(formId, Pageable.unpaged());

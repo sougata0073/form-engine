@@ -61,6 +61,10 @@ export class ViewFormParagraph extends ViewFormQuestionComponent<
     this.viewFormStateService.putToQuestionErrorMap(this.question().id, isInvalid);
     this.showError.set(isInvalid);
     this.hasError.emit(isInvalid);
+
+    if (control.hasError('required')) {
+      this.formError.set('This is a required question');
+    }
   };
 
   protected override onFocusOut(formControl: FormControl) {

@@ -10,7 +10,11 @@
       <form class="horizontal">
         <mat-form-field class="decorated-mat-input form-field" hideRequiredMarker>
           <mat-label>Your email address</mat-label>
-          <input matInput formControlName="email" />
+          <input
+            matInput
+            formControlName="email"
+            (focusout)="hasError.set(formGroup.controls.email.invalid)"
+          />
           @if (formGroup.controls.email.touched && formGroup.controls.email.hasError('required')) {
             <mat-error>This is a required question</mat-error>
           } @else if (

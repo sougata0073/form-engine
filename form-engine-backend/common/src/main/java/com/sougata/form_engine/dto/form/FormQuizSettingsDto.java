@@ -20,15 +20,8 @@ public class FormQuizSettingsDto {
     private Boolean respondersCanSeePointsReceived;
     private Integer questionPointValue;
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        FormQuizSettingsDto that = (FormQuizSettingsDto) o;
-        return Objects.equals(isQuiz, that.isQuiz)
-                && releaseMarksOption == that.releaseMarksOption
-                && Objects.equals(respondersCanSeeIncorrectAnswers, that.respondersCanSeeIncorrectAnswers)
-                && Objects.equals(respondersCanSeeCorrectAnswers, that.respondersCanSeeCorrectAnswers)
-                && Objects.equals(respondersCanSeePointsReceived, that.respondersCanSeePointsReceived)
-                && Objects.equals(questionPointValue, that.questionPointValue);
+    public boolean isFormQuizSettingChanged(FormQuizSettingsDto o) {
+        return !Objects.equals(isQuiz, o.isQuiz)
+                || !Objects.equals(questionPointValue, o.questionPointValue);
     }
 }

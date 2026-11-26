@@ -47,7 +47,7 @@ export class ViewFormCheckbox extends ViewFormQuestionComponent<
       this.showClearSelection.set(values.some((val) => val));
 
       if (this.formGroup.controls.options.invalid) {
-        if (this.question().required && this.formGroup.controls.options.hasError('required')) {
+        if (this.formGroup.controls.options.hasError('required')) {
           this.formError.set('This is a required question');
         } else if (this.formValidator) {
           this.formError.set(this.question().validationConfig.errorText ?? 'There are some error');

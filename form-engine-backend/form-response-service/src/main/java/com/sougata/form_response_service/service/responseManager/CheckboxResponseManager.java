@@ -53,6 +53,11 @@ public class CheckboxResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(CheckboxResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<CheckboxResponseSummaryDto> getResponseSummaries(UUID formId, List<CheckboxDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
         var checkboxResponses = checkboxResponseRepository.findAllByFormId(formId, Pageable.unpaged());

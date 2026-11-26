@@ -102,7 +102,7 @@ export class StopAcceptingResponseDialog implements OnInit, OnDestroy {
     if (
       (this.formInfo()!.generalSettings.stopAcceptingResponseOn === null &&
         this.formInfo()!.generalSettings.responseLimit === null) ||
-      this.formInfo()!.generalSettings.stopAcceptingResponseOn
+      !!this.formInfo()!.generalSettings.stopAcceptingResponseOn
     ) {
       radioGroupValue = 'date';
     } else if (this.formInfo()!.generalSettings.responseLimit! >= 0) {
@@ -203,7 +203,7 @@ export class StopAcceptingResponseDialog implements OnInit, OnDestroy {
       this.formInfo()!.generalSettings.notAcceptingResponseMessage ===
         this.formGroup.value.notAcceptingResponseMessage &&
       new Date(this.formInfo()!.generalSettings.stopAcceptingResponseOn ?? 0).getTime() ===
-        this.selectedDateTime()?.getTime() &&
+        (this.selectedDateTime()?.getTime() ?? 0) &&
       this.formInfo()!.generalSettings.responseLimit === this.formGroup.value.responseLimit;
 
     const formValid =

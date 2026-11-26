@@ -49,7 +49,7 @@ export class ViewFormShortAnswer extends ViewFormQuestionComponent<
   }
 
   override onQuestionInputChange(): void {
-    this.initialize()
+    this.initialize();
   }
 
   protected override formSubmitCallback = () => {
@@ -62,6 +62,10 @@ export class ViewFormShortAnswer extends ViewFormQuestionComponent<
     this.viewFormStateService.putToQuestionErrorMap(this.question().id, isInvalid);
     this.showError.set(isInvalid);
     this.hasError.emit(isInvalid);
+
+    if (control.hasError('required')) {
+      this.formError.set('This is a required question');
+    }
   };
 
   protected override onFocusOut(formControl: FormControl) {

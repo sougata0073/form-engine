@@ -7,7 +7,12 @@
           <ul class="question-list">
             @if (formRes()?.formInfo?.responseSettings?.emailCollectionOption !== 'OFF') {
               <li>
-                <app-view-form-collect-email [formRes]="formRes()!" />
+                <app-view-form-collect-email
+                  [formRes]="formRes()!"
+                  [submitClick]="submitClick"
+                  [clearClick]="clearClick"
+                  (email)="onEmailEmit($event)"
+                />
               </li>
             }
             @for (q of formRes()!.questions; track `${q.id}_${q.questionType}`) {

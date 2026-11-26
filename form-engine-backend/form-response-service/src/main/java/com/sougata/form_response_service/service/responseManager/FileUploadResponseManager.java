@@ -51,6 +51,11 @@ public class FileUploadResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(FileUploadResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<FileUploadResponseSummaryDto> getResponseSummaries(UUID formId, List<FileUploadDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
 

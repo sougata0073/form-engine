@@ -52,6 +52,11 @@ public class ParagraphResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(ParagraphResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<ParagraphResponseSummaryDto> getResponseSummaries(UUID formId, List<ParagraphDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
 

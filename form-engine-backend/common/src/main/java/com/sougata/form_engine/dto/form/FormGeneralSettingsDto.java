@@ -6,7 +6,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
-import java.util.Objects;
 
 @Getter
 @Setter
@@ -20,16 +19,8 @@ public class FormGeneralSettingsDto {
     private Integer responseLimit;
     private Boolean responderNeedsToBeAuthenticated;
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        FormGeneralSettingsDto that = (FormGeneralSettingsDto) o;
-        return Objects.equals(published, that.published)
-                && Objects.equals(acceptingResponse, that.acceptingResponse)
-                && Objects.equals(notAcceptingResponseMessage, that.notAcceptingResponseMessage)
-                && Objects.equals(stopAcceptingResponseOn, that.stopAcceptingResponseOn)
-                && Objects.equals(responseLimit, that.responseLimit)
-                && Objects.equals(responderNeedsToBeAuthenticated, that.responderNeedsToBeAuthenticated);
+    public boolean isFormGeneralSettingsChanged(FormGeneralSettingsDto o) {
+        return false;
     }
 
 }

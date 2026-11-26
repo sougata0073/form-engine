@@ -53,6 +53,7 @@ export class ViewForm implements OnInit, OnDestroy {
 
   protected formError = signal<ViewFormErrorRes | null>(null);
   protected questionResponses = signal<AnyQuestionResponsePutReq[]>([]);
+  protected emailResponse = signal<string | null>(null);
 
   private _submitClick = new BehaviorSubject<boolean>(false);
   protected submitClick = this._submitClick.asObservable();
@@ -111,6 +112,10 @@ export class ViewForm implements OnInit, OnDestroy {
     this.questionResponses.update((prev) => [...prev, req]);
   }
 
+  protected onEmailEmit(email: string) {
+    this.emailResponse.set(email);
+  }
+
   protected onFormSubmit(submitBtn: MatButton) {
     this.isFormSubmitInProgress.set(true);
 
@@ -150,7 +155,13 @@ export class ViewForm implements OnInit, OnDestroy {
 
     const emailCollectionOption = this.formRes()?.formInfo.responseSettings?.emailCollectionOption;
 
-    const email = emailCollectionOption === 'OFF' ? null : this.authService.getJwtData()!.email;
+    let email: string | null = null;
+
+    if (emailCollectionOption === 'RESPONDER_INPUT') {
+      email = this.emailResponse();
+    } else if (emailCollectionOption === 'VERIFIED') {
+      email = this.authService.getJwtData()!.email;
+    }
 
     const req: FormResponsePutReq = {
       formDetailsResponseSubmittedOn: this.formRes()!,

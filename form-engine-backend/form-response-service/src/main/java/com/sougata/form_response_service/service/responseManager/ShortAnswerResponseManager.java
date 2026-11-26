@@ -52,6 +52,11 @@ public class ShortAnswerResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(ShortAnswerResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<ShortAnswerResponseSummaryDto> getResponseSummaries(UUID formId, List<ShortAnswerDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
 

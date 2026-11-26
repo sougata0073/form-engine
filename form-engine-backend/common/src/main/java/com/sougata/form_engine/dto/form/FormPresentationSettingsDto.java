@@ -19,15 +19,7 @@ public class FormPresentationSettingsDto {
     private Boolean shareResponseSummaryWithResponders;
     private Boolean disableAutoSaveForAllRespondents;
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        FormPresentationSettingsDto that = (FormPresentationSettingsDto) o;
-        return Objects.equals(showProgressBar, that.showProgressBar)
-                && Objects.equals(shuffleQuestionOrder, that.shuffleQuestionOrder)
-                && Objects.equals(responseSavedConfirmationMessage, that.responseSavedConfirmationMessage)
-                && Objects.equals(showLinkToSubmitAnotherResponse, that.showLinkToSubmitAnotherResponse)
-                && Objects.equals(shareResponseSummaryWithResponders, that.shareResponseSummaryWithResponders)
-                && Objects.equals(disableAutoSaveForAllRespondents, that.disableAutoSaveForAllRespondents);
+    public boolean isFormPresentationSettingsChanged(FormPresentationSettingsDto o) {
+        return !Objects.equals(shuffleQuestionOrder, o.shuffleQuestionOrder);
     }
 }

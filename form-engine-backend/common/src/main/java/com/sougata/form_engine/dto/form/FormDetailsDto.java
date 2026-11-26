@@ -25,25 +25,24 @@ public class FormDetailsDto {
     @NotNull
     private List<@Valid @NotNull QuestionDetailsDto> questions;
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-
-        FormDetailsDto that = (FormDetailsDto) o;
-
-        if (questions.size() != that.questions.size()) {
-            return false;
+    public boolean isFormDetailsChanged(FormDetailsDto o) {
+        if (questions.size() != o.questions.size()) {
+            return true;
         }
 
         var thisQuestionsMapById = questions.stream().collect(Collectors.toMap(QuestionDetailsDto::getId, Function.identity()));
-        var thatQuestionsMapById = that.questions.stream().collect(Collectors.toMap(QuestionDetailsDto::getId, Function.identity()));
+        var thatQuestionsMapById = o.questions.stream().collect(Collectors.toMap(QuestionDetailsDto::getId, Function.identity()));
+
+        if (!thisQuestionsMapById.keySet().equals(thatQuestionsMapById.keySet())) {
+            return true;
+        }
 
         for (var entry : thisQuestionsMapById.entrySet()) {
             if (!Objects.equals(entry.getValue(), thatQuestionsMapById.get(entry.getKey()))) {
-                return false;
+                return true;
             }
         }
 
-        return Objects.equals(formInfo, that.formInfo);
+        return formInfo.isFormInfoChanged(o.formInfo);
     }
 }

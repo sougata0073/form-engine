@@ -53,6 +53,11 @@ public class TickBoxGridResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(TickBoxGridResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<TickBoxGridResponseSummaryDto> getResponseSummaries(UUID formId, List<TickBoxGridDetailsDto> questionDetailsList) {
 
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);

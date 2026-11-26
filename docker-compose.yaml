@@ -8,7 +8,12 @@ services:
     env_file:
       - ./form-engine-backend/env-docker/configuration-service.env
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${CONFIGURATION_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${CONFIGURATION_SERVICE_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -29,7 +34,12 @@ services:
       configuration-service:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${SERVICE_REGISTRY_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${SERVICE_REGISTRY_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -62,7 +72,12 @@ services:
       form-service:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${GATEWAY_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${GATEWAY_SERVICE_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -80,7 +95,7 @@ services:
     volumes:
       - redis-vol:/data
     healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -101,7 +116,12 @@ services:
       service-registry:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${ADMIN_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${ADMIN_SERVICE_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -130,7 +150,12 @@ services:
       auth-service-postgres:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${AUTH_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${AUTH_SERVICE_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -163,7 +188,12 @@ services:
       form-data-cassandra-east-rack-1:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${FORM_DATA_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${FORM_DATA_SERVICE_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -194,7 +224,12 @@ services:
       form-data-service:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${FORM_RESPONSE_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${FORM_RESPONSE_SERVICE_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -223,7 +258,12 @@ services:
       form-service-postgres:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "curl", "http://localhost:${FORM_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      test:
+        [
+          "CMD",
+          "curl",
+          "http://localhost:${FORM_SERVICE_CONTAINER_PORT}/actuator/health",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -245,7 +285,7 @@ services:
     volumes:
       - form-data-cassandra-seed-vol:/var/lib/cassandra
     healthcheck:
-      test: [ "CMD-SHELL", "nodetool status | grep \"UN  $(hostname -I)\"" ]
+      test: ["CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -268,7 +308,7 @@ services:
       form-data-cassandra-seed:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD-SHELL", "nodetool status | grep \"UN  $(hostname -I)\"" ]
+      test: ["CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -291,7 +331,7 @@ services:
       form-data-cassandra-seed:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD-SHELL", "nodetool status | grep \"UN  $(hostname -I)\"" ]
+      test: ["CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -350,7 +390,7 @@ services:
     volumes:
       - auth-service-postgres-vol:/var/lib/postgresql/18/docker
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -364,7 +404,7 @@ services:
       - form-service-postgres-vol:/var/lib/postgresql/18/docker
       - ./form-engine-backend/form-service-postgres-init.sql:/docker-entrypoint-initdb.d/postgres-schema-init.sql:ro
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -377,7 +417,7 @@ services:
     volumes:
       - form-response-service-postgres-vol:/var/lib/postgresql/18/docker
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 10

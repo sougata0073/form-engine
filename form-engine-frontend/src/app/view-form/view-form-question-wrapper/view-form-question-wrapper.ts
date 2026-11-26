@@ -72,8 +72,8 @@ export class ViewFormQuestionWrapper implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    const questionChange = changes['question']
-    if(!questionChange.isFirstChange()) {
+    const questionChange = changes['question'];
+    if (!questionChange.isFirstChange()) {
       this.createdComponentRef?.setInput('question', this.question());
     }
   }

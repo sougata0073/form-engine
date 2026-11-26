@@ -16,6 +16,7 @@ import { MatError, MatFormField, MatFormFieldModule, MatLabel } from '@angular/m
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInput } from '@angular/material/input';
 import { ViewFormStateService } from '../../service/view-form-state-service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-view-form-collect-email',
@@ -34,6 +35,10 @@ import { ViewFormStateService } from '../../service/view-form-state-service';
 })
 export class ViewFormCollectEmail implements OnInit, OnChanges {
   formRes = input.required<FormDetails>();
+  submitClick = input.required<Observable<boolean>>();
+  clearClick = input.required<Observable<boolean>>();
+
+  email = output<string>();
 
   private questionId = crypto.randomUUID();
 
@@ -55,15 +60,33 @@ export class ViewFormCollectEmail implements OnInit, OnChanges {
   ngOnInit(): void {
     this.initialize();
 
-    this.formGroup.valueChanges.subscribe((val) => {
-      this.hasError.set(this.formGroup.invalid);
+    this.submitClick().subscribe(() => {
+      const email = this.formGroup.getRawValue().email;
+
+      if (email !== null) {
+        this.email.emit(email);
+      }
+    });
+
+    this.clearClick().subscribe(() => {
+      this.formGroup.patchValue({
+        email: null,
+        verifiedEmailConfirmation: null,
+      });
+    });
+
+    this.formGroup.controls.email.valueChanges.subscribe(() => {
+      this.hasError.set(
+        this.formGroup.controls.email.touched && this.formGroup.controls.email.invalid,
+      );
     });
 
     this.viewFormStateService.setFormSubmitCallback(this.questionId, this.formSubmitCallback);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['formRes']) {
+    const formResChange = changes['formRes'];
+    if (!formResChange.isFirstChange()) {
       this.initialize();
       this.viewFormStateService.setFormSubmitCallback(this.questionId, this.formSubmitCallback);
     }
@@ -80,6 +103,14 @@ export class ViewFormCollectEmail implements OnInit, OnChanges {
   }
 
   protected formSubmitCallback = () => {
+    const emailConfirmation = this.formGroup.getRawValue().verifiedEmailConfirmation;
+
+    if (!emailConfirmation) {
+      this.formGroup.controls.verifiedEmailConfirmation.setErrors({
+        required: true,
+      });
+    }
+
     this.viewFormStateService.putToQuestionErrorMap(this.questionId, this.formGroup.invalid);
     this.formGroup.markAllAsTouched();
     this.hasError.set(this.formGroup.invalid);

@@ -53,6 +53,11 @@ public class MultipleChoiceResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(MultipleChoiceResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<MultipleChoiceResponseSummaryDto> getResponseSummaries(UUID formId, List<MultipleChoiceDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
         var multipleChoiceResponses = multipleChoiceRepository.findAllByFormId(formId, Pageable.unpaged());

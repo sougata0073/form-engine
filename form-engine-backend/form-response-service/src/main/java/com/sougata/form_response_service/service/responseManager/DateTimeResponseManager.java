@@ -53,6 +53,11 @@ public class DateTimeResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(DateTimeResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<DateTimeResponseSummaryDto> getResponseSummaries(UUID formId, List<DateTimeDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
 

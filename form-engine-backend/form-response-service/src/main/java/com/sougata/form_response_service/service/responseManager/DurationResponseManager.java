@@ -51,6 +51,11 @@ public class DurationResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(DurationResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<DurationResponseSummaryDto> getResponseSummaries(UUID formId, List<DurationDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
 

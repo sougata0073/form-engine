@@ -1,7 +1,11 @@
 const FORM_IDS = ["8e48be64-1f98-43ab-bda1-b80c6f0c5f76"];
 
-const JWT_TOKEN =
-  "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmNzEwNjIzNi03Yjg2LTQyMzktOGE4My05NDQ3NTNjMDVhOTkiLCJhdmF0YXJVcmwiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NKVl9heDBZMnlZazlHTFotVHBILTBYbW9aYkVDQXJ4ODdoQ3lhbFZtdGpOWUpuN1E9czk2LWMiLCJuYW1lIjoiU291Z2F0YSBTYWhhIiwiZW1haWwiOiJzYWhhc291Z2F0YTU1OUBnbWFpbC5jb20iLCJpYXQiOjE3OTQ1MTUzNTksImV4cCI6MTc5ODExNTM1OX0.hf5RT9vjn9bT33HlHNz8B01V3OLnkAUs-4gfFHQfIn8";
+const JWT_TOKENS = [
+  "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzYTI5ZDdhOS02MjlkLTRkZWYtYmFiZC05ZGQxNzM5OTZiOWMiLCJlbWFpbCI6InNhaGFzb3VnYXRhNDU5QGdtYWlsLmNvbSIsIm5hbWUiOiJTb3VnYXRhIFNhaGEiLCJhdmF0YXJVcmwiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NJOXJkZHRrZzFEMFNlZVlMQkFQUThpSzE2VV9DdmdKV0lVYlRWQjhGU1ZiZXFxVUp5RD1zOTYtYyIsImlhdCI6MTc5NTQ1NzUyNiwiZXhwIjoxNzk5MDU3NTI2fQ.OBYDIqDg4BM1pVxirfvySivwrNgBDfZFuGC-Y8bsY7k",
+  "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzYTI5ZDdhOS02MjlkLTRkZWYtYmFiZC05ZGQxNzM5OTZiOWMiLCJlbWFpbCI6InNhaGFzb3VnYXRhNDU5QGdtYWlsLmNvbSIsIm5hbWUiOiJTb3VnYXRhIFNhaGEiLCJhdmF0YXJVcmwiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NJOXJkZHRrZzFEMFNlZVlMQkFQUThpSzE2VV9DdmdKV0lVYlRWQjhGU1ZiZXFxVUp5RD1zOTYtYyIsImlhdCI6MTc5NTQ1NzU0MSwiZXhwIjoxNzk5MDU3NTQxfQ.a0hKPzFFGV6C0te6LRxf4ob3u5Wap__mhRktBLYmo74",
+  "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzYTI5ZDdhOS02MjlkLTRkZWYtYmFiZC05ZGQxNzM5OTZiOWMiLCJlbWFpbCI6InNhaGFzb3VnYXRhNDU5QGdtYWlsLmNvbSIsIm5hbWUiOiJTb3VnYXRhIFNhaGEiLCJhdmF0YXJVcmwiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NJOXJkZHRrZzFEMFNlZVlMQkFQUThpSzE2VV9DdmdKV0lVYlRWQjhGU1ZiZXFxVUp5RD1zOTYtYyIsImlhdCI6MTc5NTQ1NzU3MCwiZXhwIjoxNzk5MDU3NTcwfQ.mHu-O5xw_OnGNwLUsfoEKFiPZeBZWnrvKworgG14q4o",
+  "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzYTI5ZDdhOS02MjlkLTRkZWYtYmFiZC05ZGQxNzM5OTZiOWMiLCJlbWFpbCI6InNhaGFzb3VnYXRhNDU5QGdtYWlsLmNvbSIsIm5hbWUiOiJTb3VnYXRhIFNhaGEiLCJhdmF0YXJVcmwiOiJodHRwczovL2xoMy5nb29nbGV1c2VyY29udGVudC5jb20vYS9BQ2c4b2NJOXJkZHRrZzFEMFNlZVlMQkFQUThpSzE2VV9DdmdKV0lVYlRWQjhGU1ZiZXFxVUp5RD1zOTYtYyIsImlhdCI6MTc5NTQ1NzU4MywiZXhwIjoxNzk5MDU3NTgzfQ.fIDvThgJYAImNsH7RGC55cjjF2gUg08_A-oQkWqTMts",
+];
 
 const VIEW_URL = "http://localhost:8083/api/v1/forms";
 const RESPONSE_URL = "http://localhost:8083/api/v1/form-data";
@@ -11,11 +15,6 @@ const CONCURRENCY = 1000;
 
 const RESPOND_TO_ALL_QUESTIONS = true;
 const OPTIONAL_RESPONSE_PROBABILITY = 0.5;
-
-const HEADERS = {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${JWT_TOKEN}`,
-};
 
 // ============================================================
 // RANDOM HELPERS
@@ -27,6 +26,10 @@ function randomItem(arr) {
   }
 
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function getRandomJwt() {
+  return randomItem(JWT_TOKENS);
 }
 
 function randomSubset(arr) {
@@ -79,12 +82,15 @@ function isoTime() {
 // FETCH FORM SCHEMA
 // ============================================================
 
-async function fetchFormSchema(formId) {
+async function fetchFormSchema(formId, jwtToken) {
   const url = `${VIEW_URL}/${formId}/view`;
 
   const response = await fetch(url, {
     method: "GET",
-    headers: HEADERS,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${jwtToken}`,
+    },
   });
 
   if (!response.ok) {
@@ -271,35 +277,43 @@ function generatePayload(form, index) {
   return {
     formDetailsResponseSubmittedOn: form,
     responses: responses,
-    email: "sahasougata559@gmail.com",
+    email: "sahasougata459@gmail.com",
   };
 }
 
 // ============================================================
 // SUBMIT ONE RESPONSE
 //
-// 1. Fetch form schema using hardcoded JWT.
-// 2. Generate response payload.
-// 3. POST response using the same JWT.
+// 1. Select one random JWT.
+// 2. Fetch form schema using that JWT.
+// 3. Generate response payload.
+// 4. POST response using the SAME JWT.
 // ============================================================
 
 async function submitOneResponse(formId, requestIndex) {
   try {
-    // 1. Fetch form schema.
+    // Select JWT once for this GET + POST pair.
+    const jwtToken = getRandomJwt();
 
-    const form = await fetchFormSchema(formId);
+    if (!jwtToken) {
+      throw new Error("No JWT tokens configured.");
+    }
+
+    // 1. Fetch form schema.
+    const form = await fetchFormSchema(formId, jwtToken);
 
     // 2. Generate response payload.
-
     const payload = generatePayload(form, requestIndex);
 
-    // 3. Submit form response.
-
+    // 3. Submit form response using the SAME JWT.
     const postUrl = `${RESPONSE_URL}/${formId}/responses`;
 
     const response = await fetch(postUrl, {
       method: "POST",
-      headers: HEADERS,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${jwtToken}`,
+      },
       body: JSON.stringify(payload),
     });
 
@@ -391,18 +405,23 @@ async function main() {
 
   const numberOfForms = FORM_IDS.length;
 
-  if (!JWT_TOKEN || JWT_TOKEN === "PASTE_YOUR_JWT_HERE") {
-    console.error("Please configure a valid JWT_TOKEN.");
-    return;
-  }
-
   if (numberOfForms === 0) {
     console.error("No form IDs configured.");
     return;
   }
 
+  if (JWT_TOKENS.length === 0 || JWT_TOKENS.some((token) => !token.trim())) {
+    console.error("JWT_TOKENS must contain valid non-empty tokens.");
+    return;
+  }
+
   if (NUMBER_OF_REQUESTS <= 0) {
     console.error("NUMBER_OF_REQUESTS must be greater than 0.");
+    return;
+  }
+
+  if (CONCURRENCY <= 0) {
+    console.error("CONCURRENCY must be greater than 0.");
     return;
   }
 
@@ -412,6 +431,7 @@ async function main() {
   }
 
   console.log(`Forms                  : ${numberOfForms}`);
+  console.log(`JWT Tokens             : ${JWT_TOKENS.length}`);
   console.log(`Total Requests         : ${NUMBER_OF_REQUESTS}`);
   console.log(`Concurrency/Form       : ${CONCURRENCY}`);
   console.log(`Respond To All         : ${RESPOND_TO_ALL_QUESTIONS}`);

@@ -53,6 +53,11 @@ public class LinearScaleResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(LinearScaleResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<LinearScaleResponseSummaryDto> getResponseSummaries(UUID formId, List<LinearScaleDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
         var linearScaleResponses = linearScaleRepository.findAllByFormId(formId, Pageable.unpaged());

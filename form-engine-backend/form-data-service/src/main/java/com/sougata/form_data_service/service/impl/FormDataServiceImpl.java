@@ -38,7 +38,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -65,7 +64,7 @@ public class FormDataServiceImpl implements FormDataService {
 
         var formDetails = formServiceFeignClient.getFormDetails(formId);
 
-        if (!Objects.equals(formDetails, req.getFormDetailsResponseSubmittedOn())) {
+        if (formDetails.isFormDetailsChanged(req.getFormDetailsResponseSubmittedOn())) {
             throw new FormDetailsMayChangedException();
         }
 

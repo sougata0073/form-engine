@@ -53,6 +53,11 @@ public class MultipleChoiceGridResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(MultipleChoiceGridResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<MultipleChoiceGridResponseSummaryDto> getResponseSummaries(UUID formId, List<MultipleChoiceGridDetailsDto> questionDetailsList) {
 
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);

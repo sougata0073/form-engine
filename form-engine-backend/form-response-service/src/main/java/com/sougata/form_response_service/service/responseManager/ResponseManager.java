@@ -29,6 +29,8 @@ public abstract class ResponseManager<
 
     public abstract void saveBatched(List<QResBatch> batches);
 
+    public abstract void onResponseDelete(ResIndi individualResponse);
+
     public abstract List<TResponseSummary> getResponseSummaries(UUID formId, List<TQuestionDetails> questionDetailsList);
 
     public abstract TResponseSummary getResponseSummary(Long questionId, TQuestionDetails questionDetails, Pageable pageable);

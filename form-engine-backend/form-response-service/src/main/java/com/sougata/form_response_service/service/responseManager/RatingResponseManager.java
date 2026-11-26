@@ -53,6 +53,11 @@ public class RatingResponseManager extends ResponseManager<
     }
 
     @Override
+    public void onResponseDelete(RatingResponseIndividualDto individualResponse) {
+
+    }
+
+    @Override
     public List<RatingResponseSummaryDto> getResponseSummaries(UUID formId, List<RatingDetailsDto> questionDetailsList) {
         var questionResponseSummaries = questionResponseSummaryRepository.findAllByFormId(formId);
         var ratingResponses = ratingRepository.findAllByFormId(formId, Pageable.unpaged());

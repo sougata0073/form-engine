@@ -19,14 +19,9 @@ public class FormResponseSettingsDto {
     private Boolean isResponseEditable;
     private Boolean singleResponseOnly;
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        FormResponseSettingsDto that = (FormResponseSettingsDto) o;
-        return emailCollectionOption == that.emailCollectionOption
-                && responseCopySendOption == that.responseCopySendOption
-                && Objects.equals(isResponseEditable, that.isResponseEditable)
-                && Objects.equals(singleResponseOnly, that.singleResponseOnly);
+    public boolean isFormResponseSettingsChanged(FormResponseSettingsDto o) {
+        return !Objects.equals(emailCollectionOption, o.emailCollectionOption)
+                || !Objects.equals(responseCopySendOption, o.responseCopySendOption);
     }
 
 }
