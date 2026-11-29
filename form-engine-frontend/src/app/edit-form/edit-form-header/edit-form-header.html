@@ -42,7 +42,7 @@
           <mat-menu #copyResponderLinkMenu="matMenu" class="decorated-menu wide">
             <app-copy-responder-link-menu-content [formInfo]="formInfo()!" />
           </mat-menu>
-          <button matIconButton matTooltip="Share">
+          <button matIconButton matTooltip="Share" (click)="onShareFormClick()">
             <mat-icon fontIcon="person_add" />
           </button>
           @if (formInfo()?.generalSettings?.published) {

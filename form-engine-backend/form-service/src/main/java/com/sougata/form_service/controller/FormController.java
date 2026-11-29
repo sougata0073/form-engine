@@ -12,6 +12,7 @@ import com.sougata.form_engine.dto.question.schemaupdatereq.MultipleQuestionUpda
 import com.sougata.form_engine.dto.question.schemaupdatereq.QuestionOrderUpdateReqDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummariesDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummaryDto;
+import com.sougata.form_engine.dto.user.FormAccessorsDto;
 import com.sougata.form_service.service.formSchema.FormService;
 import com.sougata.form_service.service.formSchema.FormServiceCached;
 import com.sougata.form_service.service.formSchema.QuestionService;
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -190,4 +192,16 @@ public class FormController {
     ) {
         return formService.updateDefaultFormSettings(userId, req);
     }
+
+    @GetMapping(path = "{formId}/accessors")
+    @Cacheable(
+            cacheNames = {FormCacheNames.FORM_ACCESSORS},
+            key = "'formId=' + #formId + '::pageNumber=' + #pageable.pageNumber + '::pageSize=' + #pageable.pageSize"
+    )
+    public FormAccessorsDto getFormAccessors(
+            @PathVariable("formId") UUID formId, Pageable pageable
+    ) {
+        return formService.getFormAccessors(formId, pageable);
+    }
+
 }

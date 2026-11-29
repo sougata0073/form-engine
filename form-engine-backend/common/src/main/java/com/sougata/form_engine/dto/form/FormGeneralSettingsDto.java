@@ -14,6 +14,8 @@ import java.time.Instant;
 public class FormGeneralSettingsDto {
     private Boolean published;
     private Boolean acceptingResponse;
+    private Boolean canAnyoneEdit;
+    private Boolean canAnyoneRespond;
     private String notAcceptingResponseMessage;
     private Instant stopAcceptingResponseOn;
     private Integer responseLimit;

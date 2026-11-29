@@ -1,5 +1,6 @@
 package com.sougata.form_service.service.formSchema.impl;
 
+import com.sougata.form_engine.constant.FormAccessorRole;
 import com.sougata.form_engine.constant.FormEmailCollectionOption;
 import com.sougata.form_engine.constant.ResponseCopySendOption;
 import com.sougata.form_engine.constant.ViewFormErrorReason;
@@ -12,13 +13,17 @@ import com.sougata.form_engine.dto.messaging.FormDeletedMessage;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_engine.dto.template.TemplateDetails;
+import com.sougata.form_engine.dto.user.FormAccessorDto;
+import com.sougata.form_engine.dto.user.FormAccessorsDto;
 import com.sougata.form_service.configuration.AppConfiguration;
 import com.sougata.form_service.exception.FormNotAcceptingResponseException;
 import com.sougata.form_service.exception.FormNotFoundException;
 import com.sougata.form_service.exception.FormResponseAlreadySubmittedException;
+import com.sougata.form_service.feignClient.AuthServiceFeignClient;
 import com.sougata.form_service.feignClient.FormDataServiceFeignClient;
 import com.sougata.form_service.feignClient.FormResponseServiceFeignClient;
 import com.sougata.form_service.model.formSchema.*;
+import com.sougata.form_service.repository.formSchema.FormAccessorRepository;
 import com.sougata.form_service.repository.formSchema.FormDefaultSettingsRepository;
 import com.sougata.form_service.repository.formSchema.FormRepository;
 import com.sougata.form_service.service.formSchema.FormService;
@@ -29,6 +34,7 @@ import com.sougata.form_service.util.CacheUtil;
 import com.sougata.form_service.util.MappingUtil;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RedissonClient;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -36,10 +42,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -56,6 +60,8 @@ public class FormServiceImpl implements FormService {
     private final RedissonClient redissonClient;
     private final QuestionServiceCached questionServiceCached;
     private final FormDefaultSettingsRepository formDefaultSettingsRepository;
+    private final FormAccessorRepository formAccessorRepository;
+    private final AuthServiceFeignClient authServiceFeignClient;
 
     @Override
     @Transactional
@@ -76,9 +82,15 @@ public class FormServiceImpl implements FormService {
 
         newFormResponseSettings.setEmailCollectionOption(defaultSettings.getDefaultEmailCollectionOption());
 
+        var formOwner = new FormAccessor();
+        formOwner.setForm(newForm);
+        formOwner.setUserId(userId);
+        formOwner.setRole(FormAccessorRole.OWNER);
+
         newForm.setUserId(userId);
         newForm.setName("Untitled form");
         newForm.setLastOpenedOn(Instant.now());
+        newForm.setFormAccessors(List.of(formOwner));
 
         newForm.setFormGeneralSettings(newFormGeneralSettings);
         newForm.setFormPresentationSettings(newFormPresentationSettings);
@@ -141,11 +153,17 @@ public class FormServiceImpl implements FormService {
         newFormResponseSettings.setIsResponseEditable(referenceFormResponseSettings.getIsResponseEditable());
         newFormResponseSettings.setSingleResponseOnly(referenceFormResponseSettings.getSingleResponseOnly());
 
+        var formOwner = new FormAccessor();
+        formOwner.setForm(newForm);
+        formOwner.setUserId(userId);
+        formOwner.setRole(FormAccessorRole.OWNER);
+
         newForm.setUserId(userId);
         newForm.setName(req.getFormName());
         newForm.setTitle(referenceFormDetails.getFormInfo().getTitle());
         newForm.setDescription(referenceFormDetails.getFormInfo().getDescription());
         newForm.setLastOpenedOn(Instant.now());
+        newForm.setFormAccessors(List.of(formOwner));
 
         newForm.setFormGeneralSettings(newFormGeneralSettings);
         newForm.setFormPresentationSettings(newFormPresentationSettings);
@@ -203,6 +221,10 @@ public class FormServiceImpl implements FormService {
                                         formToUpdateGeneralSettings.setPublished(dtoGeneralSettings.getPublished());
                                 case FormGeneralSettingsUpdateReqDto.Fields.acceptingResponse ->
                                         formToUpdateGeneralSettings.setAcceptingResponse(dtoGeneralSettings.getAcceptingResponse());
+                                case FormGeneralSettingsUpdateReqDto.Fields.canAnyoneEdit ->
+                                        formToUpdateGeneralSettings.setCanAnyoneEdit(dtoGeneralSettings.getCanAnyoneEdit());
+                                case FormGeneralSettingsUpdateReqDto.Fields.canAnyoneRespond ->
+                                        formToUpdateGeneralSettings.setCanAnyoneRespond(dtoGeneralSettings.getCanAnyoneRespond());
                                 case FormGeneralSettingsUpdateReqDto.Fields.notAcceptingResponseMessage ->
                                         formToUpdateGeneralSettings.setNotAcceptingResponseMessage(dtoGeneralSettings.getNotAcceptingResponseMessage());
                                 case FormGeneralSettingsUpdateReqDto.Fields.stopAcceptingResponseOn ->
@@ -461,11 +483,17 @@ public class FormServiceImpl implements FormService {
         newFormQuizSettings.setForm(newForm);
         newFormResponseSettings.setForm(newForm);
 
+        var formOwner = new FormAccessor();
+        formOwner.setForm(newForm);
+        formOwner.setUserId(userId);
+        formOwner.setRole(FormAccessorRole.OWNER);
+
         newForm.setUserId(userId);
         newForm.setName(template.getName());
         newForm.setTitle(template.getTitle());
         newForm.setDescription(template.getDescription());
         newForm.setLastOpenedOn(Instant.now());
+        newForm.setFormAccessors(List.of(formOwner));
 
         newForm.setFormGeneralSettings(newFormGeneralSettings);
         newForm.setFormPresentationSettings(newFormPresentationSettings);
@@ -511,6 +539,33 @@ public class FormServiceImpl implements FormService {
                 updatedDefaultSettings.getDefaultEmailCollectionOption(),
                 updatedDefaultSettings.getMakeQuestionsRequiredByDefault()
         );
+    }
+
+    @Override
+    public FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable) {
+        var formAccessors = formAccessorRepository.findAllByFormId(formId, pageable);
+        var formAccessorsMap = formAccessors.stream().collect(Collectors.toMap(
+                fa -> fa.get("userId", UUID.class),
+                fa -> fa.get("role", String.class)
+        ));
+
+        var userSummaries = authServiceFeignClient.getUserSummaries(
+                formAccessors.stream().map(fa -> fa.get("userId", UUID.class)).toList()
+        ).getUserSummaries();
+
+        var result = userSummaries.stream().map(userSummary -> {
+            var res = new FormAccessorDto();
+
+            res.setUserId(userSummary.getUserId());
+            res.setEmail(userSummary.getEmail());
+            res.setUserName(userSummary.getUserName());
+            res.setAvatarUrl(userSummary.getAvatarUrl());
+            res.setRole(FormAccessorRole.valueOf(formAccessorsMap.get(userSummary.getUserId())));
+
+            return res;
+        }).toList();
+
+        return new FormAccessorsDto(result);
     }
 
     private void addFirstInRecentForms(UUID userId, FormInfoDto formInfo) {

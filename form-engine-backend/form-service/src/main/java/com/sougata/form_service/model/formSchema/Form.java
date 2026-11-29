@@ -57,4 +57,7 @@ public class Form extends Auditable {
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "form")
     private List<Question> questions = new ArrayList<>();
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "form")
+    private List<FormAccessor> formAccessors = new ArrayList<>();
 }

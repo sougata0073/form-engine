@@ -19,6 +19,8 @@ public final class MappingUtil {
                 new FormGeneralSettingsDto(
                         generalSettings.getPublished(),
                         generalSettings.getAcceptingResponse(),
+                        generalSettings.getCanAnyoneEdit(),
+                        generalSettings.getCanAnyoneRespond(),
                         generalSettings.getNotAcceptingResponseMessage(),
                         generalSettings.getStopAcceptingResponseOn(),
                         generalSettings.getResponseLimit(),

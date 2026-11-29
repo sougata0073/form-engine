@@ -1,15 +1,14 @@
 package com.sougata.auth_service.controller;
 
-import com.sougata.auth_service.dto.UserSummaryDto;
+import com.sougata.form_engine.dto.user.UserSummaryDto;
 import com.sougata.auth_service.service.UserService;
 import com.sougata.form_engine.constant.cache.AuthCacheNames;
+import com.sougata.form_engine.dto.user.UserSummariesDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -25,5 +24,12 @@ public class UserController {
             @PathVariable("userId") UUID userId
     ) {
         return userService.getUserSummary(userId);
+    }
+
+    @PostMapping(path = "summaries")
+    public UserSummariesDto getUserSummaries(
+            @RequestBody List<UUID> userIds
+    ) {
+        return userService.getUserSummaries(userIds);
     }
 }

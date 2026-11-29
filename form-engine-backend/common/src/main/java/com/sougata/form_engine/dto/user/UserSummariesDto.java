@@ -9,8 +9,8 @@ import java.util.List;
 
 @Getter
 @Setter
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 public class UserSummariesDto {
-    private List<UserSummaryDto> users;
+    private List<UserSummaryDto> userSummaries;
 }

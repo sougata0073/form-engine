@@ -11,6 +11,6 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class UserSummariesShortDto {
-    private List<UserSummaryShortDto> users;
+public class FormAccessorsDto {
+    private List<FormAccessorDto> accessors;
 }

@@ -16,12 +16,12 @@ VALUES ('9427f317-8b2f-4990-ba25-ba1922983613',
         false) ON CONFLICT (user_id) DO NOTHING;
 
 INSERT INTO form_schema.form_general_settings (form_id, published,
-                                                accepting_response,
-                                                responder_needs_to_be_authenticated)
+                                               accepting_response,
+                                               responder_needs_to_be_authenticated, can_anyone_edit, can_anyone_respond)
 VALUES ('8e48be64-1f98-43ab-bda1-b80c6f0c5f76',
         TRUE,
         TRUE,
-        FALSE) ON CONFLICT (form_id) DO NOTHING;
+        FALSE, FALSE, TRUE) ON CONFLICT (form_id) DO NOTHING;
 
 INSERT INTO form_schema.form_presentation_settings (form_id, show_progress_bar, shuffle_question_order,
                                                     show_link_to_submit_another_response,
@@ -54,6 +54,10 @@ VALUES ('8e48be64-1f98-43ab-bda1-b80c6f0c5f76',
         'OFF',
         FALSE,
         FALSE) ON CONFLICT (form_id) DO NOTHING;
+
+INSERT INTO form_schema.form_accessors (id, user_id, role, form_id)
+VALUES (176543210987654321, '9427f317-8b2f-4990-ba25-ba1922983613', 'OWNER',
+        '8e48be64-1f98-43ab-bda1-b80c6f0c5f76') ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO form_schema.questions
 VALUES (901810018596644537, '2026-10-24 12:31:03.257745+00', '2026-10-24 12:35:04.166194+00', NULL, 0, 'Short answer',

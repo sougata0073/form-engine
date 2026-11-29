@@ -11,15 +11,18 @@ public class AppConfiguration {
     private final Long cacheDefaultTtlMinutes;
     private final String jwtSecretString;
     private final Long jwtExpirationMillis;
+    private final Long defaultTtlMinutes;
 
     public AppConfiguration(
             @Value("${app.cache.default-ttl-minutes}") Long cacheDefaultTtlMinutes,
             @Value("${jwt.secret-string}") String jwtSecretString,
-            @Value("${jwt.expiration-millis}") Long jwtExpirationMillis
+            @Value("${jwt.expiration-millis}") Long jwtExpirationMillis,
+            @Value("${app.cache.default-ttl-minutes}") Long defaultTtlMinutes
     ) {
         this.cacheDefaultTtlMinutes = cacheDefaultTtlMinutes;
         this.jwtSecretString = jwtSecretString;
         this.jwtExpirationMillis = jwtExpirationMillis;
+        this.defaultTtlMinutes = defaultTtlMinutes;
     }
 
 }

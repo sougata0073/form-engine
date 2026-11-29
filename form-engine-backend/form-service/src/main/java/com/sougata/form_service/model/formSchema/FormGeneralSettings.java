@@ -33,6 +33,12 @@ public class FormGeneralSettings {
     @Column(nullable = false)
     private Boolean responderNeedsToBeAuthenticated = false;
 
+    @Column(nullable = false)
+    private Boolean canAnyoneEdit = false;
+
+    @Column(nullable = false)
+    private Boolean canAnyoneRespond = true;
+
     @Column(columnDefinition = "text")
     private String notAcceptingResponseMessage = "This form is not accepting responses.";
 

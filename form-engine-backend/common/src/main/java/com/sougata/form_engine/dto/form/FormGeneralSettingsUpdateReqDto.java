@@ -19,6 +19,8 @@ import java.time.Instant;
 public class FormGeneralSettingsUpdateReqDto extends PatchReqDto {
     private Boolean published;
     private Boolean acceptingResponse;
+    private Boolean canAnyoneEdit;
+    private Boolean canAnyoneRespond;
     private String notAcceptingResponseMessage;
     private Instant stopAcceptingResponseOn;
 

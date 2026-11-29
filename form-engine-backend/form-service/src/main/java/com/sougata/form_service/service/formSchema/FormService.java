@@ -3,7 +3,9 @@ package com.sougata.form_service.service.formSchema;
 import com.sougata.form_engine.dto.form.*;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.template.TemplateDetails;
+import com.sougata.form_engine.dto.user.FormAccessorsDto;
 import com.sougata.form_service.model.formSchema.Form;
+import org.springframework.data.domain.Pageable;
 
 import java.util.UUID;
 
@@ -29,4 +31,6 @@ public interface FormService {
     Form createFromTemplate(TemplateDetails template, UUID userId);
 
     FormDefaultSettingsDto updateDefaultFormSettings(UUID userId, FormDefaultSettingsUpdateReqDto req);
+
+    FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable);
 }

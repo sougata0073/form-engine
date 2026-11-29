@@ -23,6 +23,7 @@ import { FormService } from '../../service/form-service';
 import { FormInfoUpdateReq } from '../../model/form/form-info-update-req';
 import { FormGeneralSettingsUpdateReq } from '../../model/form/form-general-settings-update-req';
 import { A11yModule } from '@angular/cdk/a11y';
+import { ShareFormDialog } from '../../shared/share-form-dialog/share-form-dialog';
 
 type TabLink = 'questions' | 'responses' | 'settings';
 
@@ -154,6 +155,13 @@ export class EditFormHeader implements OnInit {
     window.open(url, '_blank');
   }
 
+  protected onShareFormClick() {
+    this.dialog
+      .open(ShareFormDialog, { data: this.formInfo() })
+      .afterClosed()
+      .subscribe((res?: FormInfo) => {});
+  }
+
   protected onPublishClick() {
     this.openPublishFormDialog();
   }
@@ -162,8 +170,8 @@ export class EditFormHeader implements OnInit {
     this.dialog
       .open(PublishFormDialog, { data: this.formInfo() })
       .afterClosed()
-      .subscribe((res: FormInfo) => {
-        if (res.generalSettings.published) {
+      .subscribe((res?: FormInfo) => {
+        if (res?.generalSettings.published) {
           this.copyResponderLinkButton()?.openMenu();
         }
       });

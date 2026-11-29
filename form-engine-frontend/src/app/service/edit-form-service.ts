@@ -22,6 +22,8 @@ import { TickBoxGridUpdateReq } from '../model/edit-form/question/updatereq/tick
 import { FormInfoUpdateReq } from '../model/form/form-info-update-req';
 import { FormDefaultSettings } from '../model/form/form-default-settings';
 import { FormDefaultSettingsUpdateReq } from '../model/form/form-default-settings-update-req';
+import { FormAccessor } from '../model/user/form-accessor';
+import { FormAccessors } from '../model/user/form-accessors';
 
 @Injectable({
   providedIn: 'root',
@@ -380,5 +382,20 @@ export class EditFormService {
       updateReqFun,
       this.updateFormDefaultSettingsDebounceWait,
     );
+  }
+
+  getFormAccessors(pageNumber: number, pageSize: number, onComplete: (res: FormAccessors) => void) {
+    const url = `forms/${this._formRes()!.formInfo.id}/accessors`;
+
+    this.http
+      .get<FormAccessors>(url, {
+        params: {
+          page: pageNumber,
+          size: pageSize,
+        },
+      })
+      .subscribe((res) => {
+        onComplete(res);
+      });
   }
 }

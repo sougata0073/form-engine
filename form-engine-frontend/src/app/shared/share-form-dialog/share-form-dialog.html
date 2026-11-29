@@ -1,1 +1,180 @@
-<p>share-form-dialog works!</p>
+<div class="header-container">
+  <h2 mat-dialog-title>Share ‘{{ formInfo()?.name }}’</h2>
+  <div class="header-buttons-container">
+    <button matIconButton matTooltip="Support">
+      <mat-icon fontIcon="help" />
+    </button>
+    <button matIconButton matTooltip="Settings">
+      <mat-icon fontIcon="settings" />
+    </button>
+  </div>
+</div>
+<mat-dialog-content>
+  <form class="horizontal add-accessor-form" [formGroup]="formGroup">
+    <mat-form-field
+      class="form-field no-required-marker"
+      appearance="outline"
+      subscriptSizing="dynamic"
+    >
+      <mat-label>Add people</mat-label>
+      <mat-chip-grid #chipGrid aria-label="Enter keywords" formControlName="accessors">
+        @for (accessor of formGroup.getRawValue().accessors; track $index) {
+          <mat-chip-row (removed)="removeAddedAccessor(accessor)">
+            {{ accessor }}
+            <button matChipRemove>
+              <mat-icon>cancel</mat-icon>
+            </button>
+          </mat-chip-row>
+        }
+      </mat-chip-grid>
+      <input
+        [matChipInputFor]="chipGrid"
+        cdkFocusInitial
+        (matChipInputTokenEnd)="addAccessor($event)"
+      />
+    </mat-form-field>
+    @if (formGroup.getRawValue().accessors.length) {
+      <mat-form-field
+        appearance="outline"
+        class="decorated-mat-input form-field no-required-marker role-selector"
+      >
+        <mat-select panelClass="decorated-select-option" formControlName="accessorRole">
+          <mat-option value="RESPONDER"> Responder </mat-option>
+          <mat-option value="EDITOR"> Editor </mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+  </form>
+  <div
+    class="notify-accesssor-container"
+    [class.hidden]="formGroup.getRawValue().accessors.length === 0"
+    [formGroup]="formGroup"
+  >
+    <div class="notify-accessor-choice-container">
+      <mat-checkbox formControlName="notifyAccessor">Notify people</mat-checkbox>
+      <p class="notify-accessor-confirmation-message">
+        Form will be included in the email notification
+      </p>
+    </div>
+    <div class="horizontal">
+      <mat-form-field appearance="outline" class="form-field no-required-marker">
+        <mat-label>Message</mat-label>
+        <textarea
+          cdkTextareaAutosize
+          cdkAutosizeMinRows="6"
+          cdkAutosizeMaxRows="20"
+          matInput
+          formControlName="notifyMessage"
+        ></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+  <div
+    class="manage-accessors-container"
+    [class.hidden]="formGroup.getRawValue().accessors.length !== 0"
+  >
+    <div class="accessor-list-container">
+      <h3 class="manage-accessor-section-heading">People with access</h3>
+      <app-infinite-scroll-list
+        [showItemLoader]="true"
+        [isNextItemsLoading]="isNextPageLoadingFormAccessors()"
+        (lastItemVisible)="loadNextPageFormAccessors()"
+      >
+        @for (accessor of formAccessors(); track accessor.userId) {
+          <div class="form-accessor-item">
+            <img
+              class="accessor-avatar"
+              [src]="accessor.avatarUrl ?? 'assets/images/person.png'"
+              [alt]="accessor.userName"
+              [matTooltip]="accessor.userName"
+            />
+            <div class="accessor-info-container">
+              <p class="accessor-name">{{ accessor.userName }}</p>
+              <p class="accessor-email">{{ accessor.email }}</p>
+            </div>
+            <button matButton class="option-selector" [disabled]="accessor.userId === ownUserId">
+              {{ formatFormAccessorRole(accessor.role) }}
+
+              @if (accessor.userId !== ownUserId) {
+                <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
+              }
+            </button>
+          </div>
+        }
+      </app-infinite-scroll-list>
+    </div>
+    <div class="general-access-container">
+      <h3 class="manage-accessor-section-heading">General access</h3>
+      <div class="general-access-list">
+        <div class="general-access-item">
+          <mat-icon class="general-access-logo" style="background-color: #e1e3e1" fontIcon="lock" />
+          <div class="general-access-info-container">
+            <p class="general-access-title">Editor view</p>
+            <p class="general-access-description">Only people with access can open with the link</p>
+          </div>
+          <button matButton class="option-selector" [matMenuTriggerFor]="editAccessSelectorMenu">
+            {{ formEditAccess() === 'ANYONE' ? 'Anyone with the link' : 'Restricted' }}
+            <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
+          </button>
+          <mat-menu #editAccessSelectorMenu="matMenu" class="white-background-menu">
+            <button mat-menu-item (click)="onEditAccessChange('RESTRICTED')">
+              <span>Restricted</span>
+              @if (formEditAccess() === 'RESTRICTED') {
+                <mat-icon fontIcon="check" />
+              } @else {
+                <mat-icon />
+              }
+            </button>
+            <button mat-menu-item (click)="onEditAccessChange('ANYONE')">
+              <span>Anyone with the link</span>
+              @if (formEditAccess() === 'ANYONE') {
+                <mat-icon fontIcon="check" />
+              } @else {
+                <mat-icon />
+              }
+            </button>
+          </mat-menu>
+        </div>
+        <div class="general-access-item">
+          <mat-icon
+            class="general-access-logo"
+            style="background-color: #c4eed0"
+            fontIcon="public"
+          />
+          <div class="general-access-info-container">
+            <p class="general-access-title">Responder view</p>
+            <p class="general-access-description">
+              Anyone on the Internet with the link can respond
+            </p>
+          </div>
+          <button matButton class="option-selector" [matMenuTriggerFor]="respondAccessSelectorMenu">
+            {{ formRespondAccess() === 'ANYONE' ? 'Anyone with the link' : 'Restricted' }}
+            <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
+          </button>
+          <mat-menu #respondAccessSelectorMenu="matMenu" class="white-background-menu">
+            <button
+              mat-menu-item
+              [disabled]="formEditAccess() === 'ANYONE'"
+              (click)="onRespondAccessChange('RESTRICTED')"
+            >
+              <span>Restricted</span>
+              @if (formRespondAccess() === 'RESTRICTED') {
+                <mat-icon fontIcon="check" />
+              } @else {
+                <mat-icon />
+              }
+            </button>
+            <button mat-menu-item (click)="onRespondAccessChange('ANYONE')">
+              <span>Anyone with the link</span>
+              @if (formRespondAccess() === 'ANYONE') {
+                <mat-icon fontIcon="check" />
+              } @else {
+                <mat-icon />
+              }
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </div>
+  </div>
+</mat-dialog-content>
