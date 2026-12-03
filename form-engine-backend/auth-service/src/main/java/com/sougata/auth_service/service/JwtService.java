@@ -1,6 +1,6 @@
 package com.sougata.auth_service.service;
 
-import com.sougata.auth_service.config.AppConfiguration;
+import com.sougata.auth_service.configuration.AppConfiguration;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;

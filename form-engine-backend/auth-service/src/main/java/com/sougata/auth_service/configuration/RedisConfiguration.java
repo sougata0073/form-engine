@@ -1,4 +1,4 @@
-package com.sougata.auth_service.config;
+package com.sougata.auth_service.configuration;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import io.lettuce.core.ClientOptions;

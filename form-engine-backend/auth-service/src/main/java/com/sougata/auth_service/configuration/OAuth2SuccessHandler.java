@@ -1,10 +1,14 @@
-package com.sougata.auth_service.config;
+package com.sougata.auth_service.configuration;
 
 import com.sougata.auth_service.model.User;
 import com.sougata.auth_service.repository.UserRepository;
 import com.sougata.auth_service.service.JwtService;
+import com.sougata.auth_service.service.UserService;
+import com.sougata.form_engine.constant.UserIdType;
 import com.sougata.form_engine.constant.messaging.MessagingChannelNames;
 import com.sougata.form_engine.dto.messaging.UserCreatedMessage;
+import com.sougata.form_engine.dto.user.UserSummaryDto;
+import com.sougata.form_engine.exception.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +20,7 @@ import org.springframework.security.web.authentication.SimpleUrlAuthenticationSu
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -27,6 +32,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final RedisTemplate<String, Object> redisTemplate;
+    private final UserService userService;
 
     @Override
     public void onAuthenticationSuccess(
@@ -47,16 +53,34 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         extractedUser.setIsEmailVerified(oAuth2User.getAttribute("email_verified"));
         extractedUser.setAvatarUrl(oAuth2User.getAttribute("picture"));
 
-        var prevUser = userRepository.findByGoogleId(extractedUser.getGoogleId());
+        Optional<UserSummaryDto> prevUserOptional;
 
-        var savedUser = prevUser.orElseGet(() -> userRepository.save(extractedUser));
+        try {
+            prevUserOptional = Optional.of(
+                    userService.getUserSummary(extractedUser.getGoogleId(), UserIdType.GOOGLE_ID)
+            );
+        } catch (UserNotFoundException ex) {
+            prevUserOptional = Optional.empty();
+        }
 
-        if (prevUser.isEmpty()) {
-            redisTemplate.convertAndSend(MessagingChannelNames.USER_CREATED, new UserCreatedMessage(savedUser.getId()));
+        var savedUser = prevUserOptional.orElseGet(() -> {
+            var user = userRepository.save(extractedUser);
+            var userSummary = new UserSummaryDto();
+
+            userSummary.setUserId(user.getId());
+            userSummary.setEmail(user.getEmail());
+            userSummary.setUserName(user.getUserName());
+            userSummary.setAvatarUrl(user.getAvatarUrl());
+
+            return userSummary;
+        });
+
+        if (prevUserOptional.isEmpty()) {
+            redisTemplate.convertAndSend(MessagingChannelNames.USER_CREATED, new UserCreatedMessage(savedUser.getUserId()));
         }
 
         String jwt = jwtService.generateJwtToken(
-                savedUser.getId().toString(), savedUser.getUserName(), savedUser.getEmail(), savedUser.getAvatarUrl()
+                savedUser.getUserId().toString(), savedUser.getUserName(), savedUser.getEmail(), savedUser.getAvatarUrl()
         );
 
         String redirectUrl = this.frontendUrl + "/auth-success?jwt=" + jwt;

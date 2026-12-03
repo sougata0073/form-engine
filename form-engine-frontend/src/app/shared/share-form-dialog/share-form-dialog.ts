@@ -19,6 +19,7 @@ import { FormAccessor } from '../../model/user/form-accessor';
 import { InfiniteScrollList } from '../infinite-scroll-list/infinite-scroll-list';
 import { camelCase } from 'lodash';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatDivider } from '@angular/material/divider';
 
 type FormGeneralAccess = 'RESTRICTED' | 'ANYONE';
 
@@ -45,6 +46,7 @@ type FormGeneralAccess = 'RESTRICTED' | 'ANYONE';
     MatMenu,
     MatMenuTrigger,
     MatMenuItem,
+    MatDivider,
   ],
   templateUrl: './share-form-dialog.html',
   styleUrl: './share-form-dialog.scss',
@@ -130,6 +132,14 @@ export class ShareFormDialog implements OnInit {
       .accessors.filter((acc) => acc !== accessor);
     this.formGroup.controls.accessors.setValue(filteredAccessors);
   }
+
+  protected onUserFormAccessChange(userId: string, access: FormAccessorRole) {
+    
+  }
+
+  protected onUserTransferOwnershipClick(userId: string) {}
+
+  protected onUserRemoveAccessClick(userId: string) {}
 
   protected onEditAccessChange(access: FormGeneralAccess) {
     if (access === 'ANYONE') {

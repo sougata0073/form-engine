@@ -1,17 +1,27 @@
 package com.sougata.form_service.feignClient;
 
+import com.sougata.form_engine.constant.UserIdType;
 import com.sougata.form_engine.dto.user.UserSummariesDto;
+import com.sougata.form_engine.dto.user.UserSummaryDto;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @FeignClient(value = "auth-service", path = "api/v1/users")
 public interface AuthServiceFeignClient {
 
+
+    @GetMapping(path = "{id}/summary")
+    UserSummaryDto getUserSummary(
+            @PathVariable("id") String id,
+            @RequestParam("userIdType") UserIdType userIdType
+    );
+
     @PostMapping(path = "summaries")
-    UserSummariesDto getUserSummaries(@RequestBody List<UUID> userIds);
+    UserSummariesDto getUserSummaries(
+            @RequestBody List<String> ids,
+            @RequestParam("userIdType") UserIdType userIdType
+    );
 
 }

@@ -151,7 +151,7 @@ public class FormDataServiceImpl implements FormDataService {
             if (formDetails.getFormInfo().getResponseSettings().getEmailCollectionOption() == FormEmailCollectionOption.RESPONDER_INPUT) {
                 formResponse.setResponderEmail(req.getEmail());
             } else if (formDetails.getFormInfo().getResponseSettings().getEmailCollectionOption() == FormEmailCollectionOption.VERIFIED) {
-                formResponse.setResponderEmail(authServiceFeignClient.getUserSummary(responderId).getEmail());
+                formResponse.setResponderEmail(authServiceFeignClient.getUserSummary(responderId, UserIdType.ID).getEmail());
             }
 
             var savedFormResponse = formResponseRepository.save(formResponse);

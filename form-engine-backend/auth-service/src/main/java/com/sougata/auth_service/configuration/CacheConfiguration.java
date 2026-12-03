@@ -1,4 +1,4 @@
-package com.sougata.auth_service.config;
+package com.sougata.auth_service.configuration;
 
 import com.sougata.form_engine.constant.cache.CommonCacheNames;
 import lombok.RequiredArgsConstructor;

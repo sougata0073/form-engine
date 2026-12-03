@@ -55,8 +55,8 @@ VALUES ('8e48be64-1f98-43ab-bda1-b80c6f0c5f76',
         FALSE,
         FALSE) ON CONFLICT (form_id) DO NOTHING;
 
-INSERT INTO form_schema.form_accessors (id, user_id, role, form_id)
-VALUES (176543210987654321, '9427f317-8b2f-4990-ba25-ba1922983613', 'OWNER',
+INSERT INTO form_schema.form_accessors (id, user_email_id, role, form_id)
+VALUES (176543210987654321, 'sahasougata459@gmail.com', 'OWNER',
         '8e48be64-1f98-43ab-bda1-b80c6f0c5f76') ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO form_schema.questions

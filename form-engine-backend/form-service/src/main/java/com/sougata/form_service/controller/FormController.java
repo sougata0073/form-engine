@@ -12,7 +12,6 @@ import com.sougata.form_engine.dto.question.schemaupdatereq.MultipleQuestionUpda
 import com.sougata.form_engine.dto.question.schemaupdatereq.QuestionOrderUpdateReqDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummariesDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummaryDto;
-import com.sougata.form_engine.dto.user.FormAccessorsDto;
 import com.sougata.form_service.service.formSchema.FormService;
 import com.sougata.form_service.service.formSchema.FormServiceCached;
 import com.sougata.form_service.service.formSchema.QuestionService;
@@ -202,6 +201,16 @@ public class FormController {
             @PathVariable("formId") UUID formId, Pageable pageable
     ) {
         return formService.getFormAccessors(formId, pageable);
+    }
+
+    @PatchMapping(path = "{formId}/accessors/{accessorId}")
+    public SuccessMessageDto updateFormAccessor(
+            @PathVariable("formId") UUID formId,
+            @PathVariable("accessorId") UUID accessorId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID formOwnerId,
+            @RequestBody FormAccessorUpdateReqDto updateReq
+    ) {
+        return formService.updateFormAccessor(formId, formOwnerId, accessorId, updateReq);
     }
 
 }

@@ -1,4 +1,4 @@
-package com.sougata.auth_service.config;
+package com.sougata.auth_service.configuration;
 
 import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;

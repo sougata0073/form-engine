@@ -1,9 +1,6 @@
 package com.sougata.form_service.service.formSchema.impl;
 
-import com.sougata.form_engine.constant.FormAccessorRole;
-import com.sougata.form_engine.constant.FormEmailCollectionOption;
-import com.sougata.form_engine.constant.ResponseCopySendOption;
-import com.sougata.form_engine.constant.ViewFormErrorReason;
+import com.sougata.form_engine.constant.*;
 import com.sougata.form_engine.constant.cache.CommonCacheNames;
 import com.sougata.form_engine.constant.cache.FormCacheNames;
 import com.sougata.form_engine.constant.cache.QuestionCacheNames;
@@ -13,8 +10,9 @@ import com.sougata.form_engine.dto.messaging.FormDeletedMessage;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_engine.dto.template.TemplateDetails;
-import com.sougata.form_engine.dto.user.FormAccessorDto;
-import com.sougata.form_engine.dto.user.FormAccessorsDto;
+import com.sougata.form_engine.dto.form.FormAccessorDto;
+import com.sougata.form_engine.dto.form.FormAccessorsDto;
+import com.sougata.form_engine.dto.user.UserSummaryDto;
 import com.sougata.form_service.configuration.AppConfiguration;
 import com.sougata.form_service.exception.FormNotAcceptingResponseException;
 import com.sougata.form_service.exception.FormNotFoundException;
@@ -43,6 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -82,9 +81,11 @@ public class FormServiceImpl implements FormService {
 
         newFormResponseSettings.setEmailCollectionOption(defaultSettings.getDefaultEmailCollectionOption());
 
+        var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
+
         var formOwner = new FormAccessor();
         formOwner.setForm(newForm);
-        formOwner.setUserId(userId);
+        formOwner.setUserEmailId(userSummary.getEmail());
         formOwner.setRole(FormAccessorRole.OWNER);
 
         newForm.setUserId(userId);
@@ -153,9 +154,11 @@ public class FormServiceImpl implements FormService {
         newFormResponseSettings.setIsResponseEditable(referenceFormResponseSettings.getIsResponseEditable());
         newFormResponseSettings.setSingleResponseOnly(referenceFormResponseSettings.getSingleResponseOnly());
 
+        var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
+
         var formOwner = new FormAccessor();
         formOwner.setForm(newForm);
-        formOwner.setUserId(userId);
+        formOwner.setUserEmailId(userSummary.getEmail());
         formOwner.setRole(FormAccessorRole.OWNER);
 
         newForm.setUserId(userId);
@@ -483,9 +486,11 @@ public class FormServiceImpl implements FormService {
         newFormQuizSettings.setForm(newForm);
         newFormResponseSettings.setForm(newForm);
 
+        var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
+
         var formOwner = new FormAccessor();
         formOwner.setForm(newForm);
-        formOwner.setUserId(userId);
+        formOwner.setUserEmailId(userSummary.getEmail());
         formOwner.setRole(FormAccessorRole.OWNER);
 
         newForm.setUserId(userId);
@@ -544,28 +549,65 @@ public class FormServiceImpl implements FormService {
     @Override
     public FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable) {
         var formAccessors = formAccessorRepository.findAllByFormId(formId, pageable);
+
+        var userEmailIds = formAccessors
+                .stream()
+                .map(fa -> fa.get("userEmailId", String.class))
+                .toList();
+
         var formAccessorsMap = formAccessors.stream().collect(Collectors.toMap(
-                fa -> fa.get("userId", UUID.class),
-                fa -> fa.get("role", String.class)
+                fa -> fa.get("userEmailId", String.class),
+                Function.identity()
         ));
 
-        var userSummaries = authServiceFeignClient.getUserSummaries(
-                formAccessors.stream().map(fa -> fa.get("userId", UUID.class)).toList()
-        ).getUserSummaries();
+        var userSummaries = authServiceFeignClient.getUserSummaries(userEmailIds, UserIdType.EMAIL)
+                .getUserSummaries();
 
-        var result = userSummaries.stream().map(userSummary -> {
+        var userSummariesMap = userSummaries.stream().collect(Collectors.toMap(
+                UserSummaryDto::getEmail, Function.identity()
+        ));
+
+        var result = userEmailIds.stream().map(email -> {
+
             var res = new FormAccessorDto();
+            var userSummary = userSummariesMap.get(email);
 
-            res.setUserId(userSummary.getUserId());
-            res.setEmail(userSummary.getEmail());
-            res.setUserName(userSummary.getUserName());
-            res.setAvatarUrl(userSummary.getAvatarUrl());
-            res.setRole(FormAccessorRole.valueOf(formAccessorsMap.get(userSummary.getUserId())));
+            if (userSummary == null) {
+                res.setEmail(email);
+            } else {
+                res.setUserId(userSummary.getUserId());
+                res.setEmail(userSummary.getEmail());
+                res.setUserName(userSummary.getUserName());
+                res.setAvatarUrl(userSummary.getAvatarUrl());
+            }
+
+            res.setRole(FormAccessorRole.valueOf(
+                    formAccessorsMap.get(email).get("role", String.class)
+            ));
 
             return res;
         }).toList();
 
         return new FormAccessorsDto(result);
+    }
+
+    @Override
+    public SuccessMessageDto updateFormAccessor(UUID formId, UUID formOwnerId, UUID accessorId, FormAccessorUpdateReqDto updateReq) {
+
+        var userSummary = authServiceFeignClient.getUserSummary(accessorId.toString(), UserIdType.ID);
+
+        var accessorToUpdate = formAccessorRepository.findByForm_IdAndUserEmailId(formId, userSummary.getEmail())
+                .orElseThrow(() -> new RuntimeException(
+                        "Form accessor not found with form ID: " + formId + " accessor Email ID: " + userSummary.getEmail()
+                ));
+
+        if (updateReq.getUpdateFields().contains(FormAccessorUpdateReqDto.Fields.accessorRole)) {
+            accessorToUpdate.setRole(updateReq.getAccessorRole());
+        }
+
+        var updatedAccessor = formAccessorRepository.save(accessorToUpdate);
+
+        return SuccessMessageDto.create("Accessor with ID: " + accessorId + " updated successfully");
     }
 
     private void addFirstInRecentForms(UUID userId, FormInfoDto formInfo) {

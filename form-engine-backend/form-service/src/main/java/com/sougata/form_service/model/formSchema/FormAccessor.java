@@ -11,16 +11,14 @@ import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import java.util.UUID;
-
 @Entity
 @Table(
         name = "form_accessors",
         schema = "form_schema",
         uniqueConstraints = {
                 @UniqueConstraint(
-                        name = "unique_user_id_form_id",
-                        columnNames = {"user_id", "form_id"}
+                        name = "unique_user_email_id_form_id",
+                        columnNames = {"user_email_id", "form_id"}
                 )
         })
 @AllArgsConstructor
@@ -35,7 +33,7 @@ public class FormAccessor {
     private Long id;
 
     @Column(nullable = false)
-    private UUID userId;
+    private String userEmailId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

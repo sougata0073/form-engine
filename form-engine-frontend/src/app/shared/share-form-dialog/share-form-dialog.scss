@@ -66,6 +66,7 @@
 
   .accessor-list-container {
     margin: 0 0 $space-lg 0;
+    box-sizing: border-box;
   }
 
   .general-access-container {
@@ -82,7 +83,8 @@
     padding: 0 0 $space-sm 0;
     align-items: center;
 
-    .option-selector {
+    .option-selector,
+    .general-access-label-button {
       @include mat.button-overrides(
         (
           text-container-shape: $space-xs,
@@ -115,8 +117,14 @@
       margin-left: $space-md;
       width: 100%;
 
-      .accessor-name,
-      .general-access-title {
+      .general-access-title-container {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: $space-xxs;
+      }
+
+      .accessor-name {
         font-family:
           Google Sans,
           Roboto,
@@ -129,7 +137,32 @@
         color: var(--gm3-sys-color-on-surface, #1f1f1f);
       }
 
-      .accessor-email,
+      .general-access-title {
+        font-family:
+          Google Sans,
+          Roboto,
+          Arial,
+          sans-serif;
+        font-size: 0.875rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.25rem;
+        color: var(--gm3-sys-color-on-surface-variant, #444746);
+      }
+
+      .accessor-email {
+        font-family:
+          Google Sans,
+          Roboto,
+          Arial,
+          sans-serif;
+        font-size: 0.75rem;
+        font-weight: 400;
+        letter-spacing: 0.00625rem;
+        line-height: $space-md;
+        color: var(--gm3-sys-color-on-surface-variant, #444746);
+      }
+
       .general-access-description {
         font-family:
           Google Sans,
@@ -139,7 +172,7 @@
         font-size: 0.75rem;
         font-weight: 400;
         letter-spacing: 0.00625rem;
-        line-height: 1rem;
+        line-height: $space-md;
         color: var(--gm3-sys-color-on-surface-variant, #444746);
       }
     }

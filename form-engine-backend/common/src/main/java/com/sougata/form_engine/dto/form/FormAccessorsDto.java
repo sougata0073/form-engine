@@ -1,4 +1,4 @@
-package com.sougata.form_engine.dto.user;
+package com.sougata.form_engine.dto.form;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

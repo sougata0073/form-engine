@@ -39,8 +39,8 @@
         class="decorated-mat-input form-field no-required-marker role-selector"
       >
         <mat-select panelClass="decorated-select-option" formControlName="accessorRole">
-          <mat-option value="RESPONDER"> Responder </mat-option>
-          <mat-option value="EDITOR"> Editor </mat-option>
+          <mat-option value="RESPONDER">Responder</mat-option>
+          <mat-option value="EDITOR">Editor</mat-option>
         </mat-select>
       </mat-form-field>
     }
@@ -78,6 +78,7 @@
       <app-infinite-scroll-list
         [showItemLoader]="true"
         [isNextItemsLoading]="isNextPageLoadingFormAccessors()"
+        [listStyle]="{ 'overflow-y': 'unset' }"
         (lastItemVisible)="loadNextPageFormAccessors()"
       >
         @for (accessor of formAccessors(); track accessor.userId) {
@@ -92,13 +93,45 @@
               <p class="accessor-name">{{ accessor.userName }}</p>
               <p class="accessor-email">{{ accessor.email }}</p>
             </div>
-            <button matButton class="option-selector" [disabled]="accessor.userId === ownUserId">
+            <button
+              matButton
+              class="option-selector"
+              [matMenuTriggerFor]="userAccessSelectorMenu"
+              [disabled]="accessor.userId === ownUserId"
+            >
               {{ formatFormAccessorRole(accessor.role) }}
 
               @if (accessor.userId !== ownUserId) {
                 <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
               }
             </button>
+            <mat-menu #userAccessSelectorMenu="matMenu" class="decorated-menu mid-wide">
+              <button mat-menu-item (click)="onUserFormAccessChange(accessor.userId, 'RESPONDER')">
+                <span>Responder</span>
+                @if (accessor.role === 'RESPONDER') {
+                  <mat-icon fontIcon="check" />
+                } @else {
+                  <mat-icon />
+                }
+              </button>
+              <button mat-menu-item (click)="onUserFormAccessChange(accessor.userId, 'EDITOR')">
+                <span>Editor</span>
+                @if (accessor.role === 'EDITOR') {
+                  <mat-icon fontIcon="check" />
+                } @else {
+                  <mat-icon />
+                }
+              </button>
+
+              <mat-divider />
+
+              <button mat-menu-item (click)="onUserTransferOwnershipClick(accessor.userId)">
+                <span>Transfer ownership</span>
+              </button>
+              <button mat-menu-item (click)="onUserRemoveAccessClick(accessor.userId)">
+                <span>Remove access</span>
+              </button>
+            </mat-menu>
           </div>
         }
       </app-infinite-scroll-list>
@@ -109,31 +142,40 @@
         <div class="general-access-item">
           <mat-icon class="general-access-logo" style="background-color: #e1e3e1" fontIcon="lock" />
           <div class="general-access-info-container">
-            <p class="general-access-title">Editor view</p>
+            <div class="general-access-title-container">
+              <p class="general-access-title">Editor view</p>
+              <button
+                matButton
+                class="option-selector"
+                [matMenuTriggerFor]="editAccessSelectorMenu"
+              >
+                {{ formEditAccess() === 'ANYONE' ? 'Anyone with the link' : 'Restricted' }}
+                <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
+              </button>
+              <mat-menu #editAccessSelectorMenu="matMenu" class="white-background-menu">
+                <button mat-menu-item (click)="onEditAccessChange('RESTRICTED')">
+                  <span>Restricted</span>
+                  @if (formEditAccess() === 'RESTRICTED') {
+                    <mat-icon fontIcon="check" />
+                  } @else {
+                    <mat-icon />
+                  }
+                </button>
+                <button mat-menu-item (click)="onEditAccessChange('ANYONE')">
+                  <span>Anyone with the link</span>
+                  @if (formEditAccess() === 'ANYONE') {
+                    <mat-icon fontIcon="check" />
+                  } @else {
+                    <mat-icon />
+                  }
+                </button>
+              </mat-menu>
+            </div>
             <p class="general-access-description">Only people with access can open with the link</p>
           </div>
-          <button matButton class="option-selector" [matMenuTriggerFor]="editAccessSelectorMenu">
-            {{ formEditAccess() === 'ANYONE' ? 'Anyone with the link' : 'Restricted' }}
-            <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
-          </button>
-          <mat-menu #editAccessSelectorMenu="matMenu" class="white-background-menu">
-            <button mat-menu-item (click)="onEditAccessChange('RESTRICTED')">
-              <span>Restricted</span>
-              @if (formEditAccess() === 'RESTRICTED') {
-                <mat-icon fontIcon="check" />
-              } @else {
-                <mat-icon />
-              }
-            </button>
-            <button mat-menu-item (click)="onEditAccessChange('ANYONE')">
-              <span>Anyone with the link</span>
-              @if (formEditAccess() === 'ANYONE') {
-                <mat-icon fontIcon="check" />
-              } @else {
-                <mat-icon />
-              }
-            </button>
-          </mat-menu>
+          @if (formEditAccess() === 'ANYONE') {
+            <button matButton class="general-access-label-button" disabled="true">Editor</button>
+          }
         </div>
         <div class="general-access-item">
           <mat-icon
@@ -142,37 +184,46 @@
             fontIcon="public"
           />
           <div class="general-access-info-container">
-            <p class="general-access-title">Responder view</p>
+            <div class="general-access-title-container">
+              <p class="general-access-title">Responder view</p>
+              <button
+                matButton
+                class="option-selector"
+                [matMenuTriggerFor]="respondAccessSelectorMenu"
+              >
+                {{ formRespondAccess() === 'ANYONE' ? 'Anyone with the link' : 'Restricted' }}
+                <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
+              </button>
+              <mat-menu #respondAccessSelectorMenu="matMenu" class="white-background-menu">
+                <button
+                  mat-menu-item
+                  [disabled]="formEditAccess() === 'ANYONE'"
+                  (click)="onRespondAccessChange('RESTRICTED')"
+                >
+                  <span>Restricted</span>
+                  @if (formRespondAccess() === 'RESTRICTED') {
+                    <mat-icon fontIcon="check" />
+                  } @else {
+                    <mat-icon />
+                  }
+                </button>
+                <button mat-menu-item (click)="onRespondAccessChange('ANYONE')">
+                  <span>Anyone with the link</span>
+                  @if (formRespondAccess() === 'ANYONE') {
+                    <mat-icon fontIcon="check" />
+                  } @else {
+                    <mat-icon />
+                  }
+                </button>
+              </mat-menu>
+            </div>
             <p class="general-access-description">
               Anyone on the Internet with the link can respond
             </p>
           </div>
-          <button matButton class="option-selector" [matMenuTriggerFor]="respondAccessSelectorMenu">
-            {{ formRespondAccess() === 'ANYONE' ? 'Anyone with the link' : 'Restricted' }}
-            <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
-          </button>
-          <mat-menu #respondAccessSelectorMenu="matMenu" class="white-background-menu">
-            <button
-              mat-menu-item
-              [disabled]="formEditAccess() === 'ANYONE'"
-              (click)="onRespondAccessChange('RESTRICTED')"
-            >
-              <span>Restricted</span>
-              @if (formRespondAccess() === 'RESTRICTED') {
-                <mat-icon fontIcon="check" />
-              } @else {
-                <mat-icon />
-              }
-            </button>
-            <button mat-menu-item (click)="onRespondAccessChange('ANYONE')">
-              <span>Anyone with the link</span>
-              @if (formRespondAccess() === 'ANYONE') {
-                <mat-icon fontIcon="check" />
-              } @else {
-                <mat-icon />
-              }
-            </button>
-          </mat-menu>
+          @if (formRespondAccess() === 'ANYONE') {
+            <button matButton class="general-access-label-button" disabled="true">Responder</button>
+          }
         </div>
       </div>
     </div>

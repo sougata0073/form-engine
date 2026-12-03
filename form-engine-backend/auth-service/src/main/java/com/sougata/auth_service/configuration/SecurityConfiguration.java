@@ -1,4 +1,4 @@
-package com.sougata.auth_service.config;
+package com.sougata.auth_service.configuration;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
