@@ -24,6 +24,9 @@ import { FormDefaultSettings } from '../model/form/form-default-settings';
 import { FormDefaultSettingsUpdateReq } from '../model/form/form-default-settings-update-req';
 import { FormAccessor } from '../model/user/form-accessor';
 import { FormAccessors } from '../model/user/form-accessors';
+import { FormAccessorAddReq, FormAccessorsAddReq } from '../model/form/form-accessors-add-req';
+import { FormAccessorUpdateReq } from '../model/form/form-accessor-update-req';
+import { FormAccessorsDeleteReq } from '../model/form/form-accessors-delete-req';
 
 @Injectable({
   providedIn: 'root',
@@ -397,5 +400,29 @@ export class EditFormService {
       .subscribe((res) => {
         onComplete(res);
       });
+  }
+
+  updateFormAccessor(accessorEmailId: string, req: FormAccessorUpdateReq, onComplete?: () => void) {
+    const url = `forms/${this._formRes()!.formInfo.id}/accessors/${accessorEmailId}`;
+
+    this.http.patch(url, req).subscribe(() => {
+      onComplete?.();
+    });
+  }
+
+  addFormAccessors(req: FormAccessorsAddReq, onComplete?: () => void) {
+    const url = `forms/${this._formRes()!.formInfo.id}/accessors`;
+
+    this.http.post(url, req).subscribe(() => {
+      onComplete?.();
+    });
+  }
+
+  removeFormAccessors(req: FormAccessorsDeleteReq, onComplete?: () => void) {
+    const url = `forms/${this._formRes()!.formInfo.id}/delete-accessors`;
+
+    this.http.post(url, req).subscribe(() => {
+      onComplete?.();
+    });
   }
 }

@@ -15,5 +15,6 @@ public class UserSummaryDto {
     private UUID userId;
     private String userName;
     private String email;
+    private String googleId;
     private String avatarUrl;
 }

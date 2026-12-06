@@ -84,7 +84,7 @@ export class ViewForm implements OnInit, OnDestroy {
         this.title.setTitle(res.formInfo.title ?? 'Form engine');
 
         if (
-          res.formInfo.generalSettings.responderNeedsToBeAuthenticated &&
+          res.formInfo.responseSettings.emailCollectionOption === 'VERIFIED' &&
           !this.authService.isLoggedIn()
         ) {
           this.dialog.open(ConfirmationDialog, {

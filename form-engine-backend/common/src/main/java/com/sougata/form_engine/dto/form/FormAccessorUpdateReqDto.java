@@ -2,6 +2,7 @@ package com.sougata.form_engine.dto.form;
 
 import com.sougata.form_engine.constant.FormAccessorRole;
 import com.sougata.form_engine.dto.common.PatchReqDto;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,5 +15,6 @@ import lombok.experimental.FieldNameConstants;
 @NoArgsConstructor
 @FieldNameConstants
 public class FormAccessorUpdateReqDto extends PatchReqDto {
+    @NotNull
     private FormAccessorRole accessorRole;
 }

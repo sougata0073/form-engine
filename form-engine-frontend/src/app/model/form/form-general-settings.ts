@@ -3,7 +3,6 @@ export interface FormGeneralSettings {
   acceptingResponse: boolean;
   canAnyoneEdit: boolean,
   canAnyoneRespond: boolean,
-  responderNeedsToBeAuthenticated: boolean;
   notAcceptingResponseMessage: string | null;
   stopAcceptingResponseOn: string | null;
   responseLimit: number | null;

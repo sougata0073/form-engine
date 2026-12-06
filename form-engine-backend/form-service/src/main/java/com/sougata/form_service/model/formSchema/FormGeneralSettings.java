@@ -31,9 +31,6 @@ public class FormGeneralSettings {
     private Boolean acceptingResponse = false;
 
     @Column(nullable = false)
-    private Boolean responderNeedsToBeAuthenticated = false;
-
-    @Column(nullable = false)
     private Boolean canAnyoneEdit = false;
 
     @Column(nullable = false)

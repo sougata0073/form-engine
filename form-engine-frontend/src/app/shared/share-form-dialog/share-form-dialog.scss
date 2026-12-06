@@ -14,7 +14,14 @@
   }
 }
 
+mat-dialog-content.mat-mdc-dialog-content.adding-accessors {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .add-accessor-form {
+  flex-shrink: 0;
   gap: $space-md;
 
   .role-selector {
@@ -24,6 +31,10 @@
 }
 
 .notify-accesssor-container {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   transition: opacity;
   transition-delay: 117ms;
   transition-duration: 80ms;
@@ -56,6 +67,11 @@
 }
 
 .manage-accessors-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   transition: opacity;
   transition-delay: 117ms;
   transition-duration: 80ms;
@@ -65,11 +81,18 @@
   margin: $space-md 0 0 0;
 
   .accessor-list-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
     margin: 0 0 $space-lg 0;
     box-sizing: border-box;
   }
 
   .general-access-container {
+    flex-shrink: 0;
+    margin: 0 0 $space-lg 0;
+
     .general-access-list {
       display: flex;
       flex-direction: column;
@@ -116,6 +139,7 @@
       flex-direction: column;
       margin-left: $space-md;
       width: 100%;
+      min-width: 0;
 
       .general-access-title-container {
         display: flex;
@@ -135,6 +159,10 @@
         letter-spacing: 0;
         line-height: 1.25rem;
         color: var(--gm3-sys-color-on-surface, #1f1f1f);
+      }
+
+      .accessor-name.to-be-removed {
+        text-decoration: line-through;
       }
 
       .general-access-title {
@@ -194,7 +222,9 @@
 }
 
 .manage-accessors-container.hidden,
-.notify-accesssor-container.hidden {
+.notify-accesssor-container.hidden,
+.notify-accessor-message-container.hidden {
+  flex: 0 0 0;
   overflow: hidden;
   visibility: hidden;
 
@@ -205,4 +235,51 @@
   height: 0;
   opacity: 0;
   margin: 0;
+}
+
+.buttons-container {
+  flex-shrink: 0;
+
+  .empty-accessor-input-buttons-container,
+  .filled-accessor-input-buttons-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .empty-accessor-input-buttons-container {
+    .empty-accessor-action-buttons-container {
+      display: flex;
+      flex-direction: row;
+      gap: $space-md;
+
+      .pending-change-message {
+        font-family:
+          Google Sans,
+          Roboto,
+          Arial,
+          sans-serif;
+        font-size: 0.875rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.25rem;
+        font-family: Roboto, RobotoDraft, Helvetica, Arial, sans-serif;
+        letter-spacing: 0.00625rem;
+        align-items: center;
+        display: flex;
+        color: var(--gm3-sys-color-on-surface-variant, #444746);
+        font-style: italic;
+        margin-right: 10px;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  .filled-accessor-input-buttons-container {
+    .accessor-input-action-buttons-container {
+      display: flex;
+      flex-direction: row;
+      gap: $space-md;
+    }
+  }
 }

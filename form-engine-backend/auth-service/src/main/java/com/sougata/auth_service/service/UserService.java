@@ -168,13 +168,31 @@ public class UserService {
 
         var userSummariesMap = new HashMap<String, UserSummaryDto>();
 
-        cachedUserSummaries.stream().filter(Objects::nonNull).forEach(dto ->
-                userSummariesMap.put(dto.getUserId().toString(), dto)
+        cachedUserSummaries.stream().filter(Objects::nonNull).forEach(dto -> {
+                    String mapKey = null;
+
+                    switch (userIdType) {
+                        case ID -> mapKey = dto.getUserId().toString();
+                        case EMAIL -> mapKey = dto.getEmail();
+                        case GOOGLE_ID -> mapKey = dto.getGoogleId();
+                    }
+
+                    userSummariesMap.put(mapKey, dto);
+                }
         );
-        dbUserSummaries.forEach(proj ->
-                userSummariesMap.put(
-                        proj.getId().toString(), MappingUtil.userProjectionToSummaryDto(proj)
-                )
+        dbUserSummaries.forEach(proj -> {
+                    String mapKey = null;
+
+                    switch (userIdType) {
+                        case ID -> mapKey = proj.getId().toString();
+                        case EMAIL -> mapKey = proj.getEmail();
+                        case GOOGLE_ID -> mapKey = proj.getGoogleId();
+                    }
+
+                    userSummariesMap.put(
+                            mapKey, MappingUtil.userProjectionToSummaryDto(proj)
+                    );
+                }
         );
 
         var result = ids.stream().map(userSummariesMap::get).toList();

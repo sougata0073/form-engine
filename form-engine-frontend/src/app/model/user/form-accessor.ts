@@ -1,6 +1,9 @@
-import { FormAccessorRole } from "../../type/form-accessor-role";
-import { UserSummary } from "./user-summary";
+import { FormAccessorRole } from '../../type/form-accessor-role';
 
-export interface FormAccessor extends UserSummary {
-    role: FormAccessorRole
+export interface FormAccessor {
+  userId: string | null;
+  userName: string;
+  email: string;
+  avatarUrl: string | null;
+  role: FormAccessorRole;
 }

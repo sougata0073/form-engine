@@ -1,15 +1,23 @@
 <div class="header-container">
   <h2 mat-dialog-title>Share ‘{{ formInfo()?.name }}’</h2>
   <div class="header-buttons-container">
-    <button matIconButton matTooltip="Support">
+    <button matIconButton matTooltip="Support" [matMenuTriggerFor]="supportMenu">
       <mat-icon fontIcon="help" />
     </button>
+    <mat-menu #supportMenu="matMenu" class="white-background-menu">
+      <button mat-menu-item>
+        <span>Help</span>
+      </button>
+      <button mat-menu-item>
+        <span>Send feedback to Form Engine</span>
+      </button>
+    </mat-menu>
     <button matIconButton matTooltip="Settings">
       <mat-icon fontIcon="settings" />
     </button>
   </div>
 </div>
-<mat-dialog-content>
+<mat-dialog-content [class.adding-accessors]="!formGroup.value.accessors?.length">
   <form class="horizontal add-accessor-form" [formGroup]="formGroup">
     <mat-form-field
       class="form-field no-required-marker"
@@ -32,6 +40,11 @@
         cdkFocusInitial
         (matChipInputTokenEnd)="addAccessor($event)"
       />
+      @if (
+        formGroup.controls.accessors.touched && formGroup.controls.accessors.hasError('emailArray')
+      ) {
+        <mat-error>Enter valid email</mat-error>
+      }
     </mat-form-field>
     @if (formGroup.getRawValue().accessors.length) {
       <mat-form-field
@@ -56,7 +69,10 @@
         Form will be included in the email notification
       </p>
     </div>
-    <div class="horizontal">
+    <div
+      class="notify-accessor-message-container horizontal"
+      [class.hidden]="!formGroup.getRawValue().notifyAccessor"
+    >
       <mat-form-field appearance="outline" class="form-field no-required-marker">
         <mat-label>Message</mat-label>
         <textarea
@@ -90,7 +106,9 @@
               [matTooltip]="accessor.userName"
             />
             <div class="accessor-info-container">
-              <p class="accessor-name">{{ accessor.userName }}</p>
+              <p class="accessor-name" [class.to-be-removed]="accessor.toBeRemoved">
+                {{ accessor.userName }}
+              </p>
               <p class="accessor-email">{{ accessor.email }}</p>
             </div>
             <button
@@ -99,24 +117,28 @@
               [matMenuTriggerFor]="userAccessSelectorMenu"
               [disabled]="accessor.userId === ownUserId"
             >
-              {{ formatFormAccessorRole(accessor.role) }}
+              @if (accessor.toBeRemoved) {
+                Remove
+              } @else {
+                {{ formatFormAccessorRole(accessor.role) }}
+              }
 
               @if (accessor.userId !== ownUserId) {
                 <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
               }
             </button>
             <mat-menu #userAccessSelectorMenu="matMenu" class="decorated-menu mid-wide">
-              <button mat-menu-item (click)="onUserFormAccessChange(accessor.userId, 'RESPONDER')">
+              <button mat-menu-item (click)="onUserFormAccessChange(accessor.email, 'RESPONDER')">
                 <span>Responder</span>
-                @if (accessor.role === 'RESPONDER') {
+                @if (accessor.role === 'RESPONDER' && !accessor.toBeRemoved) {
                   <mat-icon fontIcon="check" />
                 } @else {
                   <mat-icon />
                 }
               </button>
-              <button mat-menu-item (click)="onUserFormAccessChange(accessor.userId, 'EDITOR')">
+              <button mat-menu-item (click)="onUserFormAccessChange(accessor.email, 'EDITOR')">
                 <span>Editor</span>
-                @if (accessor.role === 'EDITOR') {
+                @if (accessor.role === 'EDITOR' && !accessor.toBeRemoved) {
                   <mat-icon fontIcon="check" />
                 } @else {
                   <mat-icon />
@@ -125,10 +147,14 @@
 
               <mat-divider />
 
-              <button mat-menu-item (click)="onUserTransferOwnershipClick(accessor.userId)">
+              <button
+                mat-menu-item
+                [disabled]="accessor.toBeRemoved"
+                (click)="onUserTransferOwnershipClick(accessor.email)"
+              >
                 <span>Transfer ownership</span>
               </button>
-              <button mat-menu-item (click)="onUserRemoveAccessClick(accessor.userId)">
+              <button mat-menu-item (click)="onUserRemoveAccessClick(accessor.email)">
                 <span>Remove access</span>
               </button>
             </mat-menu>
@@ -227,5 +253,43 @@
         </div>
       </div>
     </div>
+  </div>
+  <div class="buttons-container">
+    @if (formGroup.getRawValue().accessors.length) {
+      <div class="filled-accessor-input-buttons-container">
+        <button matIconButton matTooltip="Copy responder link" (click)="onCopyResponderLinkClick()">
+          <mat-icon fontIcon="link" />
+        </button>
+        <div class="accessor-input-action-buttons-container">
+          <button matButton (click)="this.formGroup.controls.accessors.setValue([])">Cancel</button>
+          <button
+            matButton="filled"
+            [disabled]="formGroup.controls.accessors.invalid"
+            (click)="onAddFormAccessorsClick()"
+          >
+            Send
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-accessor-input-buttons-container">
+        <button matButton="outlined" (click)="onCopyResponderLinkClick()">
+          <mat-icon fontIcon="link" />
+          Copy responder link
+        </button>
+        <div class="empty-accessor-action-buttons-container">
+          @if (hasPendingAccessRemoval()) {
+            <p class="pending-change-message">Pending changes</p>
+          }
+          <button matButton="filled" (click)="onSaveOrDoneClick()">
+            @if (hasPendingAccessRemoval()) {
+              Save
+            } @else {
+              Done
+            }
+          </button>
+        </div>
+      </div>
+    }
   </div>
 </mat-dialog-content>

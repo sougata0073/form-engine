@@ -10,9 +10,6 @@ import com.sougata.form_engine.dto.messaging.FormDeletedMessage;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_engine.dto.template.TemplateDetails;
-import com.sougata.form_engine.dto.form.FormAccessorDto;
-import com.sougata.form_engine.dto.form.FormAccessorsDto;
-import com.sougata.form_engine.dto.user.UserSummaryDto;
 import com.sougata.form_service.configuration.AppConfiguration;
 import com.sougata.form_service.exception.FormNotAcceptingResponseException;
 import com.sougata.form_service.exception.FormNotFoundException;
@@ -21,7 +18,6 @@ import com.sougata.form_service.feignClient.AuthServiceFeignClient;
 import com.sougata.form_service.feignClient.FormDataServiceFeignClient;
 import com.sougata.form_service.feignClient.FormResponseServiceFeignClient;
 import com.sougata.form_service.model.formSchema.*;
-import com.sougata.form_service.repository.formSchema.FormAccessorRepository;
 import com.sougata.form_service.repository.formSchema.FormDefaultSettingsRepository;
 import com.sougata.form_service.repository.formSchema.FormRepository;
 import com.sougata.form_service.service.formSchema.FormService;
@@ -32,7 +28,6 @@ import com.sougata.form_service.util.CacheUtil;
 import com.sougata.form_service.util.MappingUtil;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RedissonClient;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -41,14 +36,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class FormServiceImpl implements FormService {
 
-    private final FormRepository formRepo;
+    private final FormRepository formRepository;
     private final FormResponseServiceFeignClient formResponseServiceFeignClient;
     private final FormDataServiceFeignClient formDataServiceFeignClient;
     private final FormServiceCached formServiceCached;
@@ -59,7 +52,6 @@ public class FormServiceImpl implements FormService {
     private final RedissonClient redissonClient;
     private final QuestionServiceCached questionServiceCached;
     private final FormDefaultSettingsRepository formDefaultSettingsRepository;
-    private final FormAccessorRepository formAccessorRepository;
     private final AuthServiceFeignClient authServiceFeignClient;
 
     @Override
@@ -98,7 +90,7 @@ public class FormServiceImpl implements FormService {
         newForm.setFormQuizSettings(newFormQuizSettings);
         newForm.setFormResponseSettings(newFormResponseSettings);
 
-        var savedForm = formRepo.save(newForm);
+        var savedForm = formRepository.save(newForm);
 
         var formInfo = MappingUtil.toFormInfo(savedForm);
 
@@ -173,7 +165,7 @@ public class FormServiceImpl implements FormService {
         newForm.setFormQuizSettings(newFormQuizSettings);
         newForm.setFormResponseSettings(newFormResponseSettings);
 
-        var savedForm = formRepo.save(newForm);
+        var savedForm = formRepository.save(newForm);
 
         var questions = new ArrayList<QuestionDetailsDto>();
 
@@ -224,8 +216,13 @@ public class FormServiceImpl implements FormService {
                                         formToUpdateGeneralSettings.setPublished(dtoGeneralSettings.getPublished());
                                 case FormGeneralSettingsUpdateReqDto.Fields.acceptingResponse ->
                                         formToUpdateGeneralSettings.setAcceptingResponse(dtoGeneralSettings.getAcceptingResponse());
-                                case FormGeneralSettingsUpdateReqDto.Fields.canAnyoneEdit ->
-                                        formToUpdateGeneralSettings.setCanAnyoneEdit(dtoGeneralSettings.getCanAnyoneEdit());
+                                case FormGeneralSettingsUpdateReqDto.Fields.canAnyoneEdit -> {
+                                    formToUpdateGeneralSettings.setCanAnyoneEdit(dtoGeneralSettings.getCanAnyoneEdit());
+
+                                    if (dtoGeneralSettings.getCanAnyoneEdit()) {
+                                        formToUpdateGeneralSettings.setCanAnyoneRespond(true);
+                                    }
+                                }
                                 case FormGeneralSettingsUpdateReqDto.Fields.canAnyoneRespond ->
                                         formToUpdateGeneralSettings.setCanAnyoneRespond(dtoGeneralSettings.getCanAnyoneRespond());
                                 case FormGeneralSettingsUpdateReqDto.Fields.notAcceptingResponseMessage ->
@@ -276,13 +273,8 @@ public class FormServiceImpl implements FormService {
                 case FormUpdateReqDto.Fields.responseSettingsUpdateReq ->
                         dtoResponseSettings.getUpdateFields().forEach(settingsField -> {
                             switch (settingsField) {
-                                case FormResponseSettingsUpdateReqDto.Fields.emailCollectionOption -> {
-                                    formToUpdateResponseSettings.setEmailCollectionOption(dtoResponseSettings.getEmailCollectionOption());
-
-                                    formToUpdateGeneralSettings.setResponderNeedsToBeAuthenticated(
-                                            dtoResponseSettings.getEmailCollectionOption() == FormEmailCollectionOption.VERIFIED
-                                    );
-                                }
+                                case FormResponseSettingsUpdateReqDto.Fields.emailCollectionOption ->
+                                        formToUpdateResponseSettings.setEmailCollectionOption(dtoResponseSettings.getEmailCollectionOption());
                                 case FormResponseSettingsUpdateReqDto.Fields.responseCopySendOption -> {
 
                                     var emailCollectionOption = dtoResponseSettings.getUpdateFields().contains(FormResponseSettingsUpdateReqDto.Fields.emailCollectionOption)
@@ -304,7 +296,7 @@ public class FormServiceImpl implements FormService {
             }
         });
 
-        var savedForm = formRepo.save(formToUpdate);
+        var savedForm = formRepository.save(formToUpdate);
 
         var formInfo = MappingUtil.toFormInfo(savedForm);
 
@@ -321,7 +313,7 @@ public class FormServiceImpl implements FormService {
 
         var currTime = Instant.now();
 
-        formRepo.updateLastOpenedOn(formId, currTime);
+        formRepository.updateLastOpenedOn(formId, currTime);
 
         var recentFormsCacheKey = CacheUtil.buildKey(FormCacheNames.RECENT_FORMS, userId);
         var formSummariesCached = (FormSummariesDto) redisTemplate.opsForValue().get(recentFormsCacheKey);
@@ -430,7 +422,7 @@ public class FormServiceImpl implements FormService {
 
     @Override
     public FormSummariesDto getFormsSummaries(UUID userId) {
-        var forms = formRepo.findByUserIdOrderByLastOpenedOnDesc(userId)
+        var forms = formRepository.findByUserIdOrderByLastOpenedOnDesc(userId)
                 .stream()
                 .map(f ->
                         new FormSummaryDto(f.getId(), f.getName(), f.getLastOpenedOn())
@@ -441,14 +433,7 @@ public class FormServiceImpl implements FormService {
 
     @Override
     public Form getFormById(UUID id) {
-        return formRepo.findById(id).orElseThrow(() -> new FormNotFoundException(id));
-    }
-
-    @Override
-    public FormInfoDto getFormInfo(UUID formId) {
-        Form f = getFormById(formId);
-
-        return MappingUtil.toFormInfo(f);
+        return formRepository.findById(id).orElseThrow(() -> new FormNotFoundException(id));
     }
 
     @Override
@@ -456,7 +441,7 @@ public class FormServiceImpl implements FormService {
     public SuccessMessageDto deleteForm(UUID formId, UUID userId) {
         var questionSummaries = questionServiceCached.getQuestionSummaries(formId);
 
-        formRepo.deleteById(formId);
+        formRepository.deleteById(formId);
 
         deleteFormFromRecentForms(userId, formId);
         deleteFormDetailsCache(formId);
@@ -505,7 +490,7 @@ public class FormServiceImpl implements FormService {
         newForm.setFormQuizSettings(newFormQuizSettings);
         newForm.setFormResponseSettings(newFormResponseSettings);
 
-        var savedForm = formRepo.save(newForm);
+        var savedForm = formRepository.save(newForm);
 
         var questions = new ArrayList<QuestionDetailsDto>();
 
@@ -544,70 +529,6 @@ public class FormServiceImpl implements FormService {
                 updatedDefaultSettings.getDefaultEmailCollectionOption(),
                 updatedDefaultSettings.getMakeQuestionsRequiredByDefault()
         );
-    }
-
-    @Override
-    public FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable) {
-        var formAccessors = formAccessorRepository.findAllByFormId(formId, pageable);
-
-        var userEmailIds = formAccessors
-                .stream()
-                .map(fa -> fa.get("userEmailId", String.class))
-                .toList();
-
-        var formAccessorsMap = formAccessors.stream().collect(Collectors.toMap(
-                fa -> fa.get("userEmailId", String.class),
-                Function.identity()
-        ));
-
-        var userSummaries = authServiceFeignClient.getUserSummaries(userEmailIds, UserIdType.EMAIL)
-                .getUserSummaries();
-
-        var userSummariesMap = userSummaries.stream().collect(Collectors.toMap(
-                UserSummaryDto::getEmail, Function.identity()
-        ));
-
-        var result = userEmailIds.stream().map(email -> {
-
-            var res = new FormAccessorDto();
-            var userSummary = userSummariesMap.get(email);
-
-            if (userSummary == null) {
-                res.setEmail(email);
-            } else {
-                res.setUserId(userSummary.getUserId());
-                res.setEmail(userSummary.getEmail());
-                res.setUserName(userSummary.getUserName());
-                res.setAvatarUrl(userSummary.getAvatarUrl());
-            }
-
-            res.setRole(FormAccessorRole.valueOf(
-                    formAccessorsMap.get(email).get("role", String.class)
-            ));
-
-            return res;
-        }).toList();
-
-        return new FormAccessorsDto(result);
-    }
-
-    @Override
-    public SuccessMessageDto updateFormAccessor(UUID formId, UUID formOwnerId, UUID accessorId, FormAccessorUpdateReqDto updateReq) {
-
-        var userSummary = authServiceFeignClient.getUserSummary(accessorId.toString(), UserIdType.ID);
-
-        var accessorToUpdate = formAccessorRepository.findByForm_IdAndUserEmailId(formId, userSummary.getEmail())
-                .orElseThrow(() -> new RuntimeException(
-                        "Form accessor not found with form ID: " + formId + " accessor Email ID: " + userSummary.getEmail()
-                ));
-
-        if (updateReq.getUpdateFields().contains(FormAccessorUpdateReqDto.Fields.accessorRole)) {
-            accessorToUpdate.setRole(updateReq.getAccessorRole());
-        }
-
-        var updatedAccessor = formAccessorRepository.save(accessorToUpdate);
-
-        return SuccessMessageDto.create("Accessor with ID: " + accessorId + " updated successfully");
     }
 
     private void addFirstInRecentForms(UUID userId, FormInfoDto formInfo) {

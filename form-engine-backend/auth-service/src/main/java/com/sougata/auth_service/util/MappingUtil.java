@@ -11,6 +11,7 @@ public final class MappingUtil {
         userSummary.setUserId(proj.getId());
         userSummary.setEmail(proj.getEmail());
         userSummary.setUserName(proj.getUserName());
+        userSummary.setGoogleId(proj.getGoogleId());
         userSummary.setAvatarUrl(proj.getAvatarUrl());
 
         return userSummary;

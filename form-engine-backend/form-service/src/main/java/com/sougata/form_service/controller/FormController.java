@@ -12,10 +12,7 @@ import com.sougata.form_engine.dto.question.schemaupdatereq.MultipleQuestionUpda
 import com.sougata.form_engine.dto.question.schemaupdatereq.QuestionOrderUpdateReqDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummariesDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummaryDto;
-import com.sougata.form_service.service.formSchema.FormService;
-import com.sougata.form_service.service.formSchema.FormServiceCached;
-import com.sougata.form_service.service.formSchema.QuestionService;
-import com.sougata.form_service.service.formSchema.QuestionServiceCached;
+import com.sougata.form_service.service.formSchema.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -37,6 +34,7 @@ public class FormController {
     private final FormServiceCached formServiceCached;
     private final QuestionService questionService;
     private final QuestionServiceCached questionServiceCached;
+    private final FormAccessorService formAccessorService;
 
     @PostMapping
     public ResponseEntity<FormInfoDto> addForm(
@@ -97,9 +95,8 @@ public class FormController {
     }
 
     @GetMapping(path = "{formId}/info")
-    @Cacheable(cacheNames = {FormCacheNames.FORM_INFO}, key = "#formId")
     public FormInfoDto getFormInfo(@PathVariable("formId") UUID formId) {
-        return formService.getFormInfo(formId);
+        return formServiceCached.getFormInfo(formId);
     }
 
     @GetMapping(path = "{formId}/question-summaries")
@@ -200,17 +197,36 @@ public class FormController {
     public FormAccessorsDto getFormAccessors(
             @PathVariable("formId") UUID formId, Pageable pageable
     ) {
-        return formService.getFormAccessors(formId, pageable);
+        return formAccessorService.getFormAccessors(formId, pageable);
     }
 
-    @PatchMapping(path = "{formId}/accessors/{accessorId}")
+    @PostMapping(path = "{formId}/accessors")
+    @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
+    public SuccessMessageDto addFormAccessors(
+            @PathVariable("formId") UUID formId,
+            @RequestBody @Valid FormAccessorsUpdateReq req
+    ) {
+        return formAccessorService.addFormAccessors(formId, req);
+    }
+
+    @PatchMapping(path = "{formId}/accessors/{accessorEmailId}")
+    @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
     public SuccessMessageDto updateFormAccessor(
             @PathVariable("formId") UUID formId,
-            @PathVariable("accessorId") UUID accessorId,
+            @PathVariable("accessorEmailId") String accessorEmailId,
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID formOwnerId,
-            @RequestBody FormAccessorUpdateReqDto updateReq
+            @RequestBody @Valid FormAccessorUpdateReqDto updateReq
     ) {
-        return formService.updateFormAccessor(formId, formOwnerId, accessorId, updateReq);
+        return formAccessorService.updateFormAccessor(formId, formOwnerId, accessorEmailId, updateReq);
+    }
+
+    @PostMapping(path = "{formId}/delete-accessors")
+    @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
+    public SuccessMessageDto removeFormAccessors(
+            @PathVariable("formId") UUID formId,
+            @RequestBody @Valid FormAccessorsDeleteReq req
+    ) {
+        return formAccessorService.removeFormAccessors(formId, req);
     }
 
 }
