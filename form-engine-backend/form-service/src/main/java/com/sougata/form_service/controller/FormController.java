@@ -229,4 +229,13 @@ public class FormController {
         return formAccessorService.removeFormAccessors(formId, req);
     }
 
+    @PostMapping(path = "{formId}/transfer-ownership")
+    public FormOwnershipTransferResDto transferFormOwnership(
+            @PathVariable("formId") UUID formId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID prevOwnerId,
+            @RequestBody @Valid FormOwnershipTransferReqDto req
+    ) {
+        return formAccessorService.transferFormOwnership(formId, prevOwnerId, req);
+    }
+
 }

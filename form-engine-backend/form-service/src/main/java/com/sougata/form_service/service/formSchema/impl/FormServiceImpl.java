@@ -273,8 +273,13 @@ public class FormServiceImpl implements FormService {
                 case FormUpdateReqDto.Fields.responseSettingsUpdateReq ->
                         dtoResponseSettings.getUpdateFields().forEach(settingsField -> {
                             switch (settingsField) {
-                                case FormResponseSettingsUpdateReqDto.Fields.emailCollectionOption ->
-                                        formToUpdateResponseSettings.setEmailCollectionOption(dtoResponseSettings.getEmailCollectionOption());
+                                case FormResponseSettingsUpdateReqDto.Fields.emailCollectionOption -> {
+                                    formToUpdateResponseSettings.setEmailCollectionOption(dtoResponseSettings.getEmailCollectionOption());
+
+                                    formToUpdateGeneralSettings.setResponderNeedsToBeAuthenticated(
+                                            dtoResponseSettings.getEmailCollectionOption() == FormEmailCollectionOption.VERIFIED
+                                    );
+                                }
                                 case FormResponseSettingsUpdateReqDto.Fields.responseCopySendOption -> {
 
                                     var emailCollectionOption = dtoResponseSettings.getUpdateFields().contains(FormResponseSettingsUpdateReqDto.Fields.emailCollectionOption)

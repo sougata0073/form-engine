@@ -94,6 +94,8 @@ export class EditFormQuestions implements OnInit {
           this.editFormStateService.isFormGettingModified.set(false);
         },
       );
+    } else {
+      this.editFormStateService.isFormGettingModified.set(false);
     }
   }
 }

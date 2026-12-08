@@ -1,1 +1,1 @@
-export type FormAccessorRole = 'RESPONDER' | 'EDITOR';
+export type FormAccessorRole = 'RESPONDER' | 'EDITOR' | 'OWNER';

@@ -27,6 +27,7 @@ import { FormAccessors } from '../model/user/form-accessors';
 import { FormAccessorAddReq, FormAccessorsAddReq } from '../model/form/form-accessors-add-req';
 import { FormAccessorUpdateReq } from '../model/form/form-accessor-update-req';
 import { FormAccessorsDeleteReq } from '../model/form/form-accessors-delete-req';
+import { FormOwnershipTransferReq } from '../model/form/form-ownership-transfer-req';
 
 @Injectable({
   providedIn: 'root',
@@ -420,6 +421,14 @@ export class EditFormService {
 
   removeFormAccessors(req: FormAccessorsDeleteReq, onComplete?: () => void) {
     const url = `forms/${this._formRes()!.formInfo.id}/delete-accessors`;
+
+    this.http.post(url, req).subscribe(() => {
+      onComplete?.();
+    });
+  }
+
+  transferFormOwnership(req: FormOwnershipTransferReq, onComplete?: () => void) {
+    const url = `forms/${this._formRes()!.formInfo.id}/transfer-ownership`;
 
     this.http.post(url, req).subscribe(() => {
       onComplete?.();

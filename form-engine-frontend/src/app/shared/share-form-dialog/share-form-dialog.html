@@ -115,7 +115,7 @@
               matButton
               class="option-selector"
               [matMenuTriggerFor]="userAccessSelectorMenu"
-              [disabled]="accessor.userId === ownUserId"
+              [disabled]="accessor.role === 'OWNER'"
             >
               @if (accessor.toBeRemoved) {
                 Remove
@@ -123,7 +123,7 @@
                 {{ formatFormAccessorRole(accessor.role) }}
               }
 
-              @if (accessor.userId !== ownUserId) {
+              @if (accessor.role !== 'OWNER') {
                 <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
               }
             </button>
@@ -197,7 +197,13 @@
                 </button>
               </mat-menu>
             </div>
-            <p class="general-access-description">Only people with access can open with the link</p>
+            <p class="general-access-description">
+              @if (formEditAccess() === 'ANYONE') {
+                Anyone on the Internet with the link can edit
+              } @else if (formEditAccess() === 'RESTRICTED') {
+                Only people with access can open with the link
+              }
+            </p>
           </div>
           @if (formEditAccess() === 'ANYONE') {
             <button matButton class="general-access-label-button" disabled="true">Editor</button>
@@ -244,7 +250,11 @@
               </mat-menu>
             </div>
             <p class="general-access-description">
-              Anyone on the Internet with the link can respond
+              @if (formRespondAccess() === 'ANYONE') {
+                Anyone on the Internet with the link can respond
+              } @else if (formRespondAccess() === 'RESTRICTED') {
+                Only people with access can open with the link
+              }
             </p>
           </div>
           @if (formRespondAccess() === 'ANYONE') {

@@ -1,6 +1,7 @@
 package com.sougata.form_service.service.formSchema.impl;
 
 import com.sougata.form_engine.constant.FormAccessorRole;
+import com.sougata.form_engine.constant.FormOwnershipFailureReason;
 import com.sougata.form_engine.constant.UserIdType;
 import com.sougata.form_engine.constant.cache.FormCacheNames;
 import com.sougata.form_engine.dto.form.*;
@@ -11,6 +12,7 @@ import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_service.configuration.AppConfiguration;
 import com.sougata.form_service.feignClient.AuthServiceFeignClient;
 import com.sougata.form_service.repository.formSchema.FormAccessorRepository;
+import com.sougata.form_service.repository.formSchema.FormRepository;
 import com.sougata.form_service.service.formSchema.FormAccessorService;
 import com.sougata.form_service.service.formSchema.FormServiceCached;
 import com.sougata.form_service.util.CacheUtil;
@@ -18,8 +20,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
@@ -34,6 +38,7 @@ public class FormAccessorServiceImpl implements FormAccessorService {
     private final AppConfiguration appConfiguration;
     private final FormAccessorRepository formAccessorRepository;
     private final AuthServiceFeignClient authServiceFeignClient;
+    private final FormRepository formRepository;
 
     @Override
     public FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable) {
@@ -176,5 +181,36 @@ public class FormAccessorServiceImpl implements FormAccessorService {
         }
 
         return new HasFormAccessResDto(false);
+    }
+
+    @Transactional
+    @Override
+    public FormOwnershipTransferResDto transferFormOwnership(UUID formId, UUID prevOwnerId, FormOwnershipTransferReqDto req) {
+        var prevOwnerSummary = authServiceFeignClient.getUserSummary(prevOwnerId.toString(), UserIdType.ID);
+
+        UserSummaryDto newOwnerSummary;
+        try {
+            newOwnerSummary = authServiceFeignClient.getUserSummary(req.getNewOwnerEmail(), UserIdType.EMAIL);
+        } catch (Exception ignored) {
+            return new FormOwnershipTransferResDto(false, FormOwnershipFailureReason.NEW_OWNER_DONT_HAVE_ACCOUNT);
+        }
+
+        var prevFormAccessor = formAccessorRepository.findByForm_IdAndUserEmailId(formId, prevOwnerSummary.getEmail())
+                .orElseThrow(
+                        () -> new RuntimeException("Previous owner with email ID: " + prevOwnerSummary.getEmail() + " is not present in the accessor list")
+                );
+        var newFormAccessor = formAccessorRepository.findByForm_IdAndUserEmailId(formId, req.getNewOwnerEmail())
+                .orElseThrow(
+                        () -> new RuntimeException("New owner with email ID: " + req.getNewOwnerEmail() + " is not present in the accessor list")
+                );
+
+        formRepository.updateFormOwner(formId, newOwnerSummary.getUserId());
+
+        prevFormAccessor.setRole(FormAccessorRole.EDITOR);
+        newFormAccessor.setRole(FormAccessorRole.OWNER);
+
+        formAccessorRepository.saveAll(List.of(prevFormAccessor, newFormAccessor));
+
+        return new FormOwnershipTransferResDto(true, null);
     }
 }

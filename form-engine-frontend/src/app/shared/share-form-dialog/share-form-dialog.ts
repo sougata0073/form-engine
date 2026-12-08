@@ -147,7 +147,9 @@ export class ShareFormDialog implements OnInit {
         return;
       }
 
-      this.formGroup.controls.accessors.setValue([...prevAccessors, value]);
+      const emails = value.split(',').map((val) => val.trim());
+
+      this.formGroup.controls.accessors.setValue([...prevAccessors, ...emails]);
     }
 
     event.chipInput!.clear();
@@ -229,7 +231,26 @@ export class ShareFormDialog implements OnInit {
     );
   }
 
-  protected onUserTransferOwnershipClick(email: string) {}
+  protected onUserTransferOwnershipClick(email: string) {
+    this.editFormService.transferFormOwnership(
+      {
+        newOwnerEmail: email,
+      },
+      () => {
+        this.formAccessors.update((prev) =>
+          prev.map((acc) => {
+            if (acc.userId === this.ownUserId) {
+              return { ...acc, role: 'EDITOR' };
+            } else if (acc.email === email) {
+              return { ...acc, role: 'OWNER' };
+            }
+
+            return { ...acc };
+          }),
+        );
+      },
+    );
+  }
 
   protected onUserRemoveAccessClick(email: string) {
     this.formAccessors.update((prev) =>
