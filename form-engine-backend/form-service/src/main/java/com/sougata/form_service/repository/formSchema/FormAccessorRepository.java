@@ -23,7 +23,12 @@ public interface FormAccessorRepository extends JpaRepository<FormAccessor, Long
             select fa.user_email_id userEmailId, fa.role role
             from form_schema.form_accessors fa
             where fa.form_id = :formId
-            order by fa.id
+            order by
+            case
+                when fa.role = 'OWNER' then 0
+                else 1
+            end asc,
+            fa.id asc
             """, nativeQuery = true
     )
     List<Tuple> findAllByFormId(UUID formId, Pageable pageable);

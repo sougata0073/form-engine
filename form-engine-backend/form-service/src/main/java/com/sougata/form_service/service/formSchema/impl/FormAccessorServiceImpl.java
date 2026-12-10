@@ -17,6 +17,7 @@ import com.sougata.form_service.service.formSchema.FormAccessorService;
 import com.sougata.form_service.service.formSchema.FormServiceCached;
 import com.sougata.form_service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -39,6 +40,7 @@ public class FormAccessorServiceImpl implements FormAccessorService {
     private final FormAccessorRepository formAccessorRepository;
     private final AuthServiceFeignClient authServiceFeignClient;
     private final FormRepository formRepository;
+    private final RedissonClient redissonClient;
 
     @Override
     public FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable) {
@@ -210,6 +212,47 @@ public class FormAccessorServiceImpl implements FormAccessorService {
         newFormAccessor.setRole(FormAccessorRole.OWNER);
 
         formAccessorRepository.saveAll(List.of(prevFormAccessor, newFormAccessor));
+
+        var recentFormsCacheKeyPrevOwner = CacheUtil.buildKey(FormCacheNames.RECENT_FORMS, prevOwnerSummary.getUserId());
+        var recentFormsCacheKeyNewOwner = CacheUtil.buildKey(FormCacheNames.RECENT_FORMS, newOwnerSummary.getUserId());
+        var formAccessorsCacheKeyPattern = CacheUtil.buildKey(FormCacheNames.FORM_ACCESSORS, "formId=" + formId + "::*");
+        var formAccessorRoleCacheKeyPrevOwner = CacheUtil.buildKey(FormCacheNames.FORM_ACCESSOR_ROLE, "formId=" + formId, "userEmailId=" + prevOwnerSummary.getEmail());
+        var formAccessorRoleCacheKeyNewOwner = CacheUtil.buildKey(FormCacheNames.FORM_ACCESSOR_ROLE, "formId=" + formId, "userEmailId=" + newOwnerSummary.getEmail());
+
+        var recentFormsPrevOwnerCached = (FormSummariesDto) redisTemplate.opsForValue().get(recentFormsCacheKeyPrevOwner);
+        var formAccessorRolePrevOwnerCached = (FormAccessorRole) redisTemplate.opsForValue().get(formAccessorRoleCacheKeyPrevOwner);
+        var formAccessorRoleNewOwnerCached = (FormAccessorRole) redisTemplate.opsForValue().get(formAccessorRoleCacheKeyNewOwner);
+
+        if (recentFormsPrevOwnerCached != null) {
+            recentFormsPrevOwnerCached.getForms().removeIf(form -> formId.equals(form.getId()));
+
+            redisTemplate.opsForValue().set(
+                    recentFormsCacheKeyPrevOwner,
+                    recentFormsPrevOwnerCached,
+                    Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
+            );
+        }
+
+        if (formAccessorRolePrevOwnerCached != null) {
+            redisTemplate.opsForValue().set(
+                    formAccessorRoleCacheKeyPrevOwner,
+                    FormAccessorRole.EDITOR,
+                    Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
+            );
+        }
+
+        if (formAccessorRoleNewOwnerCached != null) {
+            redisTemplate.opsForValue().set(
+                    formAccessorRoleCacheKeyNewOwner,
+                    FormAccessorRole.OWNER,
+                    Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
+            );
+        }
+
+        var rKeys = redissonClient.getKeys();
+
+        rKeys.delete(recentFormsCacheKeyNewOwner);
+        rKeys.deleteByPattern(formAccessorsCacheKeyPattern);
 
         return new FormOwnershipTransferResDto(true, null);
     }

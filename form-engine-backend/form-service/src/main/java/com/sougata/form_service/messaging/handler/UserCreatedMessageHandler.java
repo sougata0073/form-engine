@@ -26,18 +26,18 @@ public class UserCreatedMessageHandler implements MessageListener {
     public void onMessage(Message message, byte @Nullable [] pattern) {
         var messageData = redisSerializer.deserialize(message.getBody(), UserCreatedMessage.class);
 
-        var lockKey = DistributedLockNames.formDefaultSettingsSave(messageData.getUserId());
+        var lockKey = DistributedLockNames.formDefaultSettingsSave(messageData.getUser().getUserId());
         var rLock = redissonClient.getLock(lockKey);
 
         rLock.lock();
 
         try {
-            if (formDefaultSettingsRepository.existsById(messageData.getUserId())) {
+            if (formDefaultSettingsRepository.existsById(messageData.getUser().getUserId())) {
                 return;
             }
 
             var formDefaultSettings = new FormDefaultSettings();
-            formDefaultSettings.setUserId(messageData.getUserId());
+            formDefaultSettings.setUserId(messageData.getUser().getUserId());
 
             formDefaultSettingsRepository.save(formDefaultSettings);
 

@@ -76,7 +76,10 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         });
 
         if (prevUserOptional.isEmpty()) {
-            redisTemplate.convertAndSend(MessagingChannelNames.USER_CREATED, new UserCreatedMessage(savedUser.getUserId()));
+            redisTemplate.convertAndSend(
+                    MessagingChannelNames.USER_CREATED,
+                    new UserCreatedMessage(savedUser)
+            );
         }
 
         String jwt = jwtService.generateJwtToken(
