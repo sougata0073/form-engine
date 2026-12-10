@@ -14,5 +14,5 @@ import lombok.experimental.FieldNameConstants;
 @FieldNameConstants
 public class QuestionOrderUpdateReqDto {
     @NotNull
-    Integer currentIndex;
+    private Integer currentIndex;
 }

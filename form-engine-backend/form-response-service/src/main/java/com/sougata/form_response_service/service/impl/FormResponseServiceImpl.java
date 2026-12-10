@@ -70,7 +70,7 @@ public class FormResponseServiceImpl implements FormResponseService {
 
     @Override
     public ResponseSummaryDto<?> getResponseSummary(UUID formId, Long questionId, Pageable pageable) {
-        var question = formServiceFeignClient.getQuestion(formId, questionId);
+        var question = formServiceFeignClient.getQuestionDetails(formId, questionId);
         var manager = responseManagerFactory.get(question.getQuestionType());
 
         var resSummary = manager.getResponseSummary(questionId, question, pageable);

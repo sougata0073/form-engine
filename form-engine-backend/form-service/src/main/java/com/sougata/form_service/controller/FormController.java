@@ -21,6 +21,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -45,6 +46,7 @@ public class FormController {
     }
 
     @PostMapping(path = "{formId}/copy")
+    @PreAuthorize("@formSecurityService.canCopyForm(#formId, #userId)")
     public ResponseEntity<FormInfoDto> copyForm(
             @Valid @RequestBody CopyFormReqDto req,
             @PathVariable("formId") UUID formId,
@@ -56,6 +58,7 @@ public class FormController {
 
     @DeleteMapping(path = "{formId}")
     @CacheEvict(cacheNames = {FormCacheNames.FORM_DETAILS, FormCacheNames.FORM_INFO}, key = "#formId")
+    @PreAuthorize("@formSecurityService.canDeleteForm(#formId, #userId)")
     public SuccessMessageDto deleteForm(
             @PathVariable("formId") UUID formId,
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
@@ -64,6 +67,7 @@ public class FormController {
     }
 
     @PatchMapping(path = "{formId}")
+    @PreAuthorize("@formSecurityService.canUpdateForm(#formId, #userId)")
     public FormInfoDto updateForm(
             @PathVariable("formId") UUID formId,
             @Valid @RequestBody FormUpdateReqDto dto,
@@ -73,6 +77,7 @@ public class FormController {
     }
 
     @GetMapping(path = "{formId}")
+    @PreAuthorize("@formSecurityService.canGetForm(#formId, #userId)")
     public FormDetailsDto getForm(
             @PathVariable("formId") UUID formId,
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
@@ -81,11 +86,16 @@ public class FormController {
     }
 
     @GetMapping(path = "{formId}/details")
-    public FormDetailsDto getFormDetails(@PathVariable("formId") UUID formId) {
+    @PreAuthorize("@formSecurityService.canGetFormDetails(#formId, #userId)")
+    public FormDetailsDto getFormDetails(
+            @PathVariable("formId") UUID formId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
+    ) {
         return formServiceCached.getFormDetails(formId);
     }
 
     @GetMapping(path = "{formId}/view")
+    @PreAuthorize("@formSecurityService.canViewForm(#formId, #userId)")
     public FormDetailsDto viewForm(
             @PathVariable("formId") UUID formId,
             @RequestHeader(value = HttpHeaderConstant.X_USER_ID, required = false) UUID userId,
@@ -95,15 +105,24 @@ public class FormController {
     }
 
     @GetMapping(path = "{formId}/info")
-    public FormInfoDto getFormInfo(@PathVariable("formId") UUID formId) {
+    @PreAuthorize("@formSecurityService.canGetFormInfo(#formId, #userId)")
+    public FormInfoDto getFormInfo(
+            @PathVariable("formId") UUID formId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
+    ) {
         return formServiceCached.getFormInfo(formId);
     }
 
     @GetMapping(path = "{formId}/question-summaries")
-    public QuestionSummariesDto getQuestionSummaries(@PathVariable("formId") UUID formId) {
+    @PreAuthorize("@formSecurityService.canGetQuestionSummaries(#formId, #userId)")
+    public QuestionSummariesDto getQuestionSummaries(
+            @PathVariable("formId") UUID formId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
+    ) {
         return questionServiceCached.getQuestionSummaries(formId);
     }
 
+    // Only accessed by internal services
     @GetMapping(path = "{formId}/questions/{questionId}/summary")
     public QuestionSummaryDto getQuestionSummary(
             @PathVariable("formId") UUID formId,
@@ -112,6 +131,7 @@ public class FormController {
         return questionServiceCached.getQuestionSummary(formId, questionId);
     }
 
+    // Only accessed by internal services
     @GetMapping(path = "{formId}/questions/{questionId}")
     public QuestionDetailsDto getQuestionDetails(
             @PathVariable("formId") UUID formId,
@@ -121,6 +141,7 @@ public class FormController {
     }
 
     @PostMapping(path = "{formId}/questions")
+    @PreAuthorize("@formSecurityService.addQuestion(#formId, #userId)")
     public ResponseEntity<QuestionDetailsDto> addQuestion(
             @PathVariable("formId") UUID formId,
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId,
@@ -131,17 +152,21 @@ public class FormController {
     }
 
     @PatchMapping(path = "{formId}/questions")
+    @PreAuthorize("@formSecurityService.updateQuestion(#formId, #userId)")
     public MultipleQuestionDetailsDto updateQuestion(
             @PathVariable("formId") UUID formId,
-            @Valid @RequestBody MultipleQuestionUpdateReqDto body
+            @Valid @RequestBody MultipleQuestionUpdateReqDto body,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
         return questionService.updateQuestions(formId, body);
     }
 
     @PostMapping(path = "{formId}/questions/{questionId}/copy")
+    @PreAuthorize("@formSecurityService.copyQuestion(#formId, #userId)")
     public QuestionDetailsDto copyQuestion(
             @PathVariable("formId") UUID formId,
-            @PathVariable("questionId") Long questionId
+            @PathVariable("questionId") Long questionId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
         return questionService.copyQuestion(formId, questionId);
     }
@@ -151,11 +176,24 @@ public class FormController {
             cacheNames = {QuestionCacheNames.QUESTION_DETAILS, QuestionCacheNames.QUESTION_SUMMARY},
             key = "'formId=' + #formId + '::questionId=' + #questionId"
     )
+    @PreAuthorize("@formSecurityService.deleteQuestion(#formId, #userId)")
     public SuccessMessageDto deleteQuestion(
             @PathVariable("formId") UUID formId,
-            @PathVariable("questionId") Long questionId
+            @PathVariable("questionId") Long questionId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
         return questionService.deleteQuestion(formId, questionId);
+    }
+
+    @PatchMapping(path = "{formId}/questions/{questionId}/order")
+    @PreAuthorize("@formSecurityService.canUpdateQuestionOrderIndex(#formId, #userId)")
+    public SuccessMessageDto updateQuestionIndex(
+            @PathVariable("formId") UUID formId,
+            @PathVariable("questionId") Long questionId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId,
+            @RequestBody @Valid QuestionOrderUpdateReqDto req
+    ) {
+        return questionService.updateOrderIndex(formId, questionId, req);
     }
 
     @GetMapping(path = "recent")
@@ -166,17 +204,10 @@ public class FormController {
         return formService.getFormsSummaries(userId);
     }
 
-    @PatchMapping(path = "{formId}/questions/{questionId}/order")
-    public SuccessMessageDto updateQuestionIndex(
-            @PathVariable("formId") UUID formId,
-            @PathVariable("questionId") Long questionId,
-            @RequestBody @Valid QuestionOrderUpdateReqDto req
-    ) {
-        return questionService.updateOrderIndex(formId, questionId, req);
-    }
-
     @GetMapping(path = "default-settings")
-    public FormDefaultSettingsDto getFormDefaultSettings(@RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId) {
+    public FormDefaultSettingsDto getFormDefaultSettings(
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
+    ) {
         return formServiceCached.getDefaultFormSettings(userId);
     }
 
@@ -194,16 +225,21 @@ public class FormController {
             cacheNames = {FormCacheNames.FORM_ACCESSORS},
             key = "'formId=' + #formId + '::pageNumber=' + #pageable.pageNumber + '::pageSize=' + #pageable.pageSize"
     )
+    @PreAuthorize("@formSecurityService.canGetFormAccessors(#formId, #userId)")
     public FormAccessorsDto getFormAccessors(
-            @PathVariable("formId") UUID formId, Pageable pageable
+            @PathVariable("formId") UUID formId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId,
+            Pageable pageable
     ) {
         return formAccessorService.getFormAccessors(formId, pageable);
     }
 
     @PostMapping(path = "{formId}/accessors")
     @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
+    @PreAuthorize("@formSecurityService.canAddFormAccessors(#formId, #userId)")
     public SuccessMessageDto addFormAccessors(
             @PathVariable("formId") UUID formId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId,
             @RequestBody @Valid FormAccessorsUpdateReq req
     ) {
         return formAccessorService.addFormAccessors(formId, req);
@@ -211,6 +247,7 @@ public class FormController {
 
     @PatchMapping(path = "{formId}/accessors/{accessorEmailId}")
     @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
+    @PreAuthorize("@formSecurityService.canUpdateFormAccessors(#formId, #formOwnerId)")
     public SuccessMessageDto updateFormAccessor(
             @PathVariable("formId") UUID formId,
             @PathVariable("accessorEmailId") String accessorEmailId,
@@ -222,14 +259,17 @@ public class FormController {
 
     @PostMapping(path = "{formId}/delete-accessors")
     @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
+    @PreAuthorize("@formSecurityService.canRemoveFormAccessors(#formId, #userId)")
     public SuccessMessageDto removeFormAccessors(
             @PathVariable("formId") UUID formId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId,
             @RequestBody @Valid FormAccessorsDeleteReq req
     ) {
         return formAccessorService.removeFormAccessors(formId, req);
     }
 
     @PostMapping(path = "{formId}/transfer-ownership")
+    @PreAuthorize("@formSecurityService.canTransferFormOwnership(#formId, #prevOwnerId)")
     public FormOwnershipTransferResDto transferFormOwnership(
             @PathVariable("formId") UUID formId,
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID prevOwnerId,

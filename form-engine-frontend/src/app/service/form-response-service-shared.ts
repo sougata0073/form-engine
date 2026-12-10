@@ -29,15 +29,6 @@ export class FormResponseServiceShared {
         })
     }
 
-    getFormInfo(formId: string, onComplete: (res: FormInfo) => void) {
-        const url = `forms/${formId}/info`
-
-        this.http.get<FormInfo>(url).subscribe(res => {
-            this._formInfo.set(res)
-            onComplete(res)
-        })
-    }
-
     getFormRes(formId: string, onComplete?: (res: FormDetails) => void) {
         const url = `forms/${formId}`
 

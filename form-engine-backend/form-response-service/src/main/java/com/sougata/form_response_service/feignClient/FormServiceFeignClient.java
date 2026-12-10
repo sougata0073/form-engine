@@ -19,6 +19,6 @@ public interface FormServiceFeignClient {
     QuestionSummaryDto getQuestionSummary(@PathVariable("formId") UUID formId, @PathVariable("questionId") Long questionId);
 
     @GetMapping(path = "api/v1/forms/{formId}/questions/{questionId}")
-    QuestionDetailsDto getQuestion(@PathVariable("formId") UUID formId, @PathVariable("questionId") Long questionId);
+    QuestionDetailsDto getQuestionDetails(@PathVariable("formId") UUID formId, @PathVariable("questionId") Long questionId);
 
 }
