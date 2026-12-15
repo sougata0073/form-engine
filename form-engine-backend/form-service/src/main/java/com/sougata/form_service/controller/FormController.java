@@ -201,7 +201,7 @@ public class FormController {
     public FormSummariesDto getRecentForms(
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
-        return formService.getFormsSummaries(userId);
+        return formService.getRecentForms(userId);
     }
 
     @GetMapping(path = "default-settings")
@@ -247,7 +247,7 @@ public class FormController {
 
     @PatchMapping(path = "{formId}/accessors/{accessorEmailId}")
     @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
-    @PreAuthorize("@formSecurityService.canUpdateFormAccessors(#formId, #formOwnerId)")
+    @PreAuthorize("@formSecurityService.canUpdateFormAccessor(#formId, #formOwnerId)")
     public SuccessMessageDto updateFormAccessor(
             @PathVariable("formId") UUID formId,
             @PathVariable("accessorEmailId") String accessorEmailId,
@@ -259,7 +259,7 @@ public class FormController {
 
     @PostMapping(path = "{formId}/delete-accessors")
     @CacheEvict(cacheNames = {FormCacheNames.FORM_ACCESSORS}, allEntries = true)
-    @PreAuthorize("@formSecurityService.canRemoveFormAccessors(#formId, #userId)")
+    @PreAuthorize("@formSecurityService.canRemoveFormAccessor(#formId, #userId)")
     public SuccessMessageDto removeFormAccessors(
             @PathVariable("formId") UUID formId,
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId,

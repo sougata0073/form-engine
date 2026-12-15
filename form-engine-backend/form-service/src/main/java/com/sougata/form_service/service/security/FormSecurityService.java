@@ -145,7 +145,7 @@ public class FormSecurityService {
         var roleOptional = formAccessorRepository.findRoleByFormIdAndUserEmailId(formId, userSummary.getEmail());
 
         return roleOptional.filter(formAccessorRole ->
-                Arrays.stream(rolesToMatch).anyMatch(role -> role == formAccessorRole)
+                Arrays.stream(rolesToMatch).anyMatch(role -> role == FormAccessorRole.valueOf(formAccessorRole))
         ).isPresent();
     }
 

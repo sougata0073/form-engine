@@ -1,11 +1,14 @@
 package com.sougata.form_service.service.formSchema.impl;
 
+import com.sougata.form_engine.dto.form.FormDefaultSettingsDto;
 import com.sougata.form_engine.dto.form.FormDetailsDto;
+import com.sougata.form_engine.dto.form.FormInfoDto;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_service.exception.FormNotFoundException;
 import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.model.formSchema.Question;
 import com.sougata.form_service.repository.formSchema.AnyTypeQuestionRepositoryFactory;
+import com.sougata.form_service.repository.formSchema.FormDefaultSettingsRepository;
 import com.sougata.form_service.repository.formSchema.FormRepository;
 import com.sougata.form_service.repository.formSchema.QuestionRepository;
 import com.sougata.form_service.service.formSchema.FormServiceAsync;
@@ -32,6 +35,15 @@ public class FormServiceAsyncImpl implements FormServiceAsync {
     private final QuestionManagerFactory questionManagerFactory;
     private final AnyTypeQuestionRepositoryFactory anyTypeQuestionRepositoryFactory;
     private final QuestionRepository questionRepository;
+    private final FormDefaultSettingsRepository formDefaultSettingsRepository;
+
+    @Override
+    @Async
+    public CompletableFuture<FormInfoDto> loadFormInfoFromDb(UUID formId) {
+        Form f = formRepository.findById(formId).orElseThrow(() -> new FormNotFoundException(formId));
+
+        return CompletableFuture.completedFuture(MappingUtil.toFormInfo(f));
+    }
 
     @Override
     @Async
@@ -75,6 +87,19 @@ public class FormServiceAsyncImpl implements FormServiceAsync {
         );
 
         return CompletableFuture.completedFuture(formDetails);
+    }
+
+    @Override
+    @Async
+    public CompletableFuture<FormDefaultSettingsDto> loadDefaultFormSettingsFromDb(UUID userId) {
+        var defSettings = formDefaultSettingsRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Form default settings not found for user ID: " + userId));
+
+        return CompletableFuture.completedFuture(
+                new FormDefaultSettingsDto(
+                        defSettings.getDefaultEmailCollectionOption(), defSettings.getMakeQuestionsRequiredByDefault()
+                )
+        );
     }
 
 }

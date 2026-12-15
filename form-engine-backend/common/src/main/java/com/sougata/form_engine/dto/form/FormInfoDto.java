@@ -18,6 +18,7 @@ public class FormInfoDto {
     private String name;
     private String title;
     private String description;
+    private UUID userId;
     private Instant lastOpenedOn;
     private FormGeneralSettingsDto generalSettings;
     private FormPresentationSettingsDto presentationSettings;

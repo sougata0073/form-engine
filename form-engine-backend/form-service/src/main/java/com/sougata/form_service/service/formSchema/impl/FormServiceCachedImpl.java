@@ -5,20 +5,18 @@ import com.sougata.form_engine.constant.cache.FormCacheNames;
 import com.sougata.form_engine.dto.form.FormDefaultSettingsDto;
 import com.sougata.form_engine.dto.form.FormDetailsDto;
 import com.sougata.form_engine.dto.form.FormInfoDto;
-import com.sougata.form_service.exception.FormNotFoundException;
-import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.repository.formSchema.FormDefaultSettingsRepository;
 import com.sougata.form_service.repository.formSchema.FormRepository;
+import com.sougata.form_service.service.common.CommonService;
 import com.sougata.form_service.service.formSchema.FormServiceAsync;
 import com.sougata.form_service.service.formSchema.FormServiceCached;
 import com.sougata.form_service.util.CacheUtil;
-import com.sougata.form_service.util.MappingUtil;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RedissonClient;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,57 +30,64 @@ public class FormServiceCachedImpl implements FormServiceCached {
     private final RedissonClient redissonClient;
     private final FormServiceAsync formServiceAsync;
     private final FormDefaultSettingsRepository formDefaultSettingsRepository;
+    private final CommonService commonService;
 
-    private final ConcurrentHashMap<UUID, CompletableFuture<FormDetailsDto>> formDetailsInFlight = new ConcurrentHashMap<>();
+    private final Map<UUID, CompletableFuture<FormDetailsDto>> formDetailsInFlight = new ConcurrentHashMap<>();
 
-    @Cacheable(cacheNames = {FormCacheNames.FORM_INFO}, key = "#formId")
     @Override
     public FormInfoDto getFormInfo(UUID formId) {
-        Form f = formRepository.findById(formId).orElseThrow(() -> new FormNotFoundException(formId));
-
-        return MappingUtil.toFormInfo(f);
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.formInfoDbLoad(formId),
+                CacheUtil.buildKey(FormCacheNames.FORM_INFO, formId),
+                () -> formServiceAsync.loadFormInfoFromDb(formId)
+        );
     }
 
-    @Cacheable(cacheNames = {FormCacheNames.FORM_DETAILS}, key = "#formId")
     @Override
     public FormDetailsDto getFormDetails(UUID formId) {
 
-        var formDetailsLock = redissonClient.getLock(DistributedLockNames.formDetailsDbLoad(formId));
-        var formDetailsCacheKey = CacheUtil.buildKey(FormCacheNames.FORM_DETAILS, formId);
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.formDetailsDbLoad(formId),
+                CacheUtil.buildKey(FormCacheNames.FORM_DETAILS, formId),
+                () -> formServiceAsync.loadFormDetailsFromDb(formId)
+        );
 
-        var future = formDetailsInFlight.computeIfAbsent(formId, id -> {
-
-            formDetailsLock.lock();
-
-            var formDetailsCached = (FormDetailsDto) redisTemplate.opsForValue().get(formDetailsCacheKey);
-
-            if (formDetailsCached != null) {
-                return CompletableFuture.completedFuture(formDetailsCached);
-            }
-
-            return formServiceAsync.loadFormDetailsFromDb(id);
-        });
-
-        try {
-
-            return future.join();
-
-        } finally {
-
-            formDetailsInFlight.remove(formId, future);
-
-            if (formDetailsLock.isHeldByCurrentThread()) {
-                formDetailsLock.unlock();
-            }
-        }
+//        var formDetailsLock = redissonClient.getLock(DistributedLockNames.formDetailsDbLoad(formId));
+//        var formDetailsCacheKey = CacheUtil.buildKey(FormCacheNames.FORM_DETAILS, formId);
+//
+//        var future = formDetailsInFlight.computeIfAbsent(formId, id -> {
+//
+//            formDetailsLock.lock();
+//
+//            var formDetailsCached = (FormDetailsDto) redisTemplate.opsForValue().get(formDetailsCacheKey);
+//
+//            if (formDetailsCached != null) {
+//                return CompletableFuture.completedFuture(formDetailsCached);
+//            }
+//
+//            return formServiceAsync.loadFormDetailsFromDb(id);
+//        });
+//
+//        try {
+//
+//            return future.join();
+//
+//        } finally {
+//
+//            formDetailsInFlight.remove(formId, future);
+//
+//            if (formDetailsLock.isHeldByCurrentThread()) {
+//                formDetailsLock.unlock();
+//            }
+//        }
     }
 
     @Override
-    @Cacheable(cacheNames = {FormCacheNames.FORM_DEFAULT_SETTINGS}, key = "#userId")
     public FormDefaultSettingsDto getDefaultFormSettings(UUID userId) {
-        var defSettings = formDefaultSettingsRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Form default settings not found for user ID: " + userId));
-
-        return new FormDefaultSettingsDto(defSettings.getDefaultEmailCollectionOption(), defSettings.getMakeQuestionsRequiredByDefault());
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.defaultFormSettingsDbLoad(userId),
+                CacheUtil.buildKey(FormCacheNames.FORM_DEFAULT_SETTINGS, userId),
+                () -> formServiceAsync.loadDefaultFormSettingsFromDb(userId)
+        );
     }
 }

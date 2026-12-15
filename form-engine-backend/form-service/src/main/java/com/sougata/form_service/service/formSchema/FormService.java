@@ -18,7 +18,7 @@ public interface FormService {
 
     FormDetailsDto viewForm(UUID id, UUID userId, String clientIps);
 
-    FormSummariesDto getFormsSummaries(UUID userId);
+    FormSummariesDto getRecentForms(UUID userId);
 
     Form getFormById(UUID id);
 

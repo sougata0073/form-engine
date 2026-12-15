@@ -1,6 +1,5 @@
 package com.sougata.form_response_service.controller;
 
-import com.sougata.form_engine.constant.cache.FormResponseCacheNames;
 import com.sougata.form_engine.dto.form.FormResponseCountDto;
 import com.sougata.form_engine.dto.form.FormResponseSummariesDto;
 import com.sougata.form_engine.dto.formResponse.individual.FormResponseIndividualDto;
@@ -11,7 +10,6 @@ import com.sougata.form_engine.dto.formResponse.summary.ResponseSummaryResDto;
 import com.sougata.form_response_service.service.FormResponseService;
 import jakarta.ws.rs.QueryParam;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,7 +24,6 @@ public class FormResponseController {
     private final FormResponseService formResponseService;
 
     @GetMapping(path = "{formId}/form-response-count")
-    @Cacheable(cacheNames = {FormResponseCacheNames.FORM_RESPONSE_COUNT}, key = "#formId")
     public FormResponseCountDto getFormResponseCount(
             @PathVariable("formId") UUID formId
     ) {
@@ -34,7 +31,6 @@ public class FormResponseController {
     }
 
     @GetMapping(path = "{formId}/response-summaries")
-    @Cacheable(cacheNames = {FormResponseCacheNames.RESPONSE_SUMMARIES}, key = "#formId")
     public ResponseSummaryResDto getResponseSummaries(
             @PathVariable("formId") UUID formId
     ) {
@@ -42,10 +38,6 @@ public class FormResponseController {
     }
 
     @GetMapping(path = "{formId}/questions/{questionId}/response-summary")
-    @Cacheable(
-            cacheNames = {FormResponseCacheNames.RESPONSE_SUMMARY},
-            key = "'formId=' + #formId + '::questionId=' + #questionId + '::pageNumber=' + #pageable.pageNumber + '::pageSize=' + #pageable.pageSize"
-    )
     public ResponseSummaryDto<?> getResponseSummary(
             @PathVariable("formId") UUID formId,
             @PathVariable("questionId") Long questionId,
@@ -55,10 +47,6 @@ public class FormResponseController {
     }
 
     @GetMapping(path = "{formId}/questions/{questionId}/form-response-summaries", params = {"formResponsesIdentifier"})
-    @Cacheable(
-            cacheNames = {FormResponseCacheNames.FORM_RESPONSE_SUMMARIES},
-            key = "'formId=' + #formId + '::questionId=' + #questionId + '::formResponseIdentifier=' + #formResponsesIdentifier + '::pageNumber=' + #pageable.pageNumber + '::pageSize=' + #pageable.pageSize"
-    )
     public FormResponseSummariesDto getFormResponseSummaries(
             @PathVariable("formId") UUID formId,
             @PathVariable("questionId") Long questionId,
@@ -69,10 +57,6 @@ public class FormResponseController {
     }
 
     @GetMapping(path = "{formId}/responses/{formResponseId}")
-    @Cacheable(
-            cacheNames = {FormResponseCacheNames.FORM_RESPONSE},
-            key = "'formId=' + #formId + '::formResponseId=' + #formResponseId"
-    )
     public FormResponseIndividualDto getIndividualFormResponse(
             @PathVariable("formId") UUID formId,
             @PathVariable("formResponseId") UUID formResponseId
@@ -91,10 +75,6 @@ public class FormResponseController {
     }
 
     @GetMapping(path = "{formId}/questions/{questionId}/response")
-    @Cacheable(
-            cacheNames = {FormResponseCacheNames.RESPONSE_BY_QUESTION},
-            key = "'formId=' + #formId + '::questionId=' + #questionId + '::extraParams=' + #extraParams.entrySet()"
-    )
     public ResponseQuestionDto<? extends ResponseByQuestionResponse> getResponseByQuestion(
             @PathVariable("formId") UUID formId,
             @PathVariable("questionId") Long questionId,

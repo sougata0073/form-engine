@@ -15,6 +15,7 @@ public final class MappingUtil {
                 form.getName(),
                 form.getTitle(),
                 form.getDescription(),
+                form.getUserId(),
                 form.getLastOpenedOn(),
                 new FormGeneralSettingsDto(
                         generalSettings.getPublished(),

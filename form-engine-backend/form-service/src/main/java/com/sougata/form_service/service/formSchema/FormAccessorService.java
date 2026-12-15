@@ -15,7 +15,5 @@ public interface FormAccessorService {
 
     SuccessMessageDto removeFormAccessors(UUID formId, FormAccessorsDeleteReq req);
 
-    HasFormAccessResDto hasFormAccess(UUID formId, HasFormAccessReqDto req);
-
     FormOwnershipTransferResDto transferFormOwnership(UUID formId, UUID prevOwnerId, FormOwnershipTransferReqDto req);
 }

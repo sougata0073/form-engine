@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -20,10 +20,8 @@ import {
   ApexYAxis,
   ChartComponent,
 } from 'ng-apexcharts';
-import {EditFormResponseSummaryComponent} from '../../../../../type/edit-form-response-summary-component';
-import {
-  TickBoxGridResponseSummaryRes
-} from '../../../../../model/edit-form/responses/summary/tick-box-grid-response-summary-res';
+import { EditFormResponseSummaryComponent } from '../../../../../type/edit-form-response-summary-component';
+import { TickBoxGridResponseSummaryRes } from '../../../../../model/edit-form/responses/summary/tick-box-grid-response-summary-res';
 
 export type ChartOptions = {
   series?: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -56,23 +54,28 @@ export type ChartOptions = {
 })
 export class EditFormResponseSummaryTickBoxGrid
   extends EditFormResponseSummaryComponent<TickBoxGridResponseSummaryRes>
-  implements OnInit {
-
+  implements OnInit
+{
   public chartOptions: Partial<ChartOptions> | null = null;
 
   ngOnInit(): void {
+    this.initialize();
+  }
 
+  override onReesponseSummaryChange(): void {
+    this.initialize(false);
+  }
+
+  private initialize(enableAnimations: boolean = true) {
     const rows = this.responseSummary().responses;
 
     const series: ApexAxisChartSeries = rows.length
-      ? rows[0].responses.map(column => ({
-        name: column.column,
-        data: rows.map(row =>
-          Number(
-            row.responses.find(r => r.columnId === column.columnId)?.responseCount ?? 0
-          )
-        )
-      }))
+      ? rows[0].responses.map((column) => ({
+          name: column.column,
+          data: rows.map((row) =>
+            Number(row.responses.find((r) => r.columnId === column.columnId)?.responseCount ?? 0),
+          ),
+        }))
       : [];
 
     this.chartOptions = {
@@ -82,8 +85,11 @@ export class EditFormResponseSummaryTickBoxGrid
         type: 'bar',
         height: 450,
         toolbar: {
-          show: true
-        }
+          show: true,
+        },
+        animations: {
+          enabled: enableAnimations,
+        },
       },
 
       plotOptions: {
@@ -91,31 +97,31 @@ export class EditFormResponseSummaryTickBoxGrid
           horizontal: false,
           columnWidth: '60%',
           borderRadius: 4,
-          borderRadiusApplication: 'end'
-        }
+          borderRadiusApplication: 'end',
+        },
       },
 
       dataLabels: {
-        enabled: false
+        enabled: false,
       },
 
       stroke: {
         show: true,
         width: 1,
-        colors: ['transparent']
+        colors: ['transparent'],
       },
 
       fill: {
-        opacity: 1
+        opacity: 1,
       },
 
       xaxis: {
-        categories: rows.map(r => r.row)
+        categories: rows.map((r) => r.row),
       },
 
       yaxis: {
         title: {
-          text: 'Selections'
+          text: 'Selections',
         },
         min: 0,
         forceNiceScale: true,
@@ -123,7 +129,7 @@ export class EditFormResponseSummaryTickBoxGrid
 
       legend: {
         position: 'top',
-        horizontalAlign: 'center'
+        horizontalAlign: 'center',
       },
 
       tooltip: {
@@ -131,10 +137,9 @@ export class EditFormResponseSummaryTickBoxGrid
         shared: true,
         intersect: false,
         y: {
-          formatter: (value: number) =>
-            `${value} selection${value === 1 ? '' : 's'}`
-        }
-      }
-    }
+          formatter: (value: number) => `${value} selection${value === 1 ? '' : 's'}`,
+        },
+      },
+    };
   }
 }

@@ -1,6 +1,5 @@
 package com.sougata.form_service.repository.formSchema;
 
-import com.sougata.form_engine.constant.FormAccessorRole;
 import com.sougata.form_engine.constant.cache.FormCacheNames;
 import com.sougata.form_service.model.formSchema.FormAccessor;
 import jakarta.persistence.Tuple;
@@ -62,7 +61,8 @@ public interface FormAccessorRepository extends JpaRepository<FormAccessor, Long
 
     @Cacheable(
             cacheNames = {FormCacheNames.FORM_ACCESSOR_ROLE},
-            key = "'formId=' + #formId + '::userEmailId=' + #userEmailId"
+            key = "'formId=' + #formId + '::userEmailId=' + #userEmailId",
+            unless = "#result == null"
     )
     @Query(value = """
             select fa.role
@@ -70,6 +70,6 @@ public interface FormAccessorRepository extends JpaRepository<FormAccessor, Long
             where fa.form_id = :formId
             and fa.user_email_id = :userEmailId
             """, nativeQuery = true)
-    Optional<FormAccessorRole> findRoleByFormIdAndUserEmailId(UUID formId, String userEmailId);
+    Optional<String> findRoleByFormIdAndUserEmailId(UUID formId, String userEmailId);
 
 }

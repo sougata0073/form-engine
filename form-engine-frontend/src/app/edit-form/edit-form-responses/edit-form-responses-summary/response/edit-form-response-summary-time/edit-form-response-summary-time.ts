@@ -29,7 +29,10 @@ export class EditFormResponseSummaryTime extends EditFormResponseSummaryComponen
     this.listStyle.update(prev => {
       return {...prev, 'margin': '0 0 0 1rem'}
     })
-    // this.responses.set(this.responseSummary().responses)
+  }
+
+  override onReesponseSummaryChange(): void {
+    
   }
 
   loadNextPage() {

@@ -23,7 +23,10 @@ export class EditFormResponseSummaryParagraph extends EditFormResponseSummaryCom
   protected readonly pageSize: number = 20
 
   ngOnInit() {
-    // this.responses.set(this.responseSummary().responses)
+  }
+
+  override onReesponseSummaryChange(): void {
+    
   }
 
   loadNextPage() {

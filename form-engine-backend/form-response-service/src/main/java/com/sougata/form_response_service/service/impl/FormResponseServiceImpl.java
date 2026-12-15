@@ -1,192 +1,92 @@
 package com.sougata.form_response_service.service.impl;
 
+import com.sougata.form_engine.constant.DistributedLockNames;
 import com.sougata.form_engine.constant.cache.FormResponseCacheNames;
 import com.sougata.form_engine.dto.form.FormResponseCountDto;
 import com.sougata.form_engine.dto.form.FormResponseSummariesDto;
-import com.sougata.form_engine.dto.form.FormResponseSummaryDto;
 import com.sougata.form_engine.dto.formResponse.individual.FormResponseIndividualDto;
 import com.sougata.form_engine.dto.formResponse.question.ResponseByQuestionResponse;
 import com.sougata.form_engine.dto.formResponse.question.ResponseQuestionDto;
 import com.sougata.form_engine.dto.formResponse.summary.ResponseSummaryDto;
 import com.sougata.form_engine.dto.formResponse.summary.ResponseSummaryResDto;
-import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
-import com.sougata.form_response_service.configuration.AppConfiguration;
-import com.sougata.form_response_service.feignClient.FormDataServiceFeignClient;
-import com.sougata.form_response_service.feignClient.FormServiceFeignClient;
-import com.sougata.form_response_service.repository.FormResponseIndividualRepository;
-import com.sougata.form_response_service.repository.FormResponseSummaryRepository;
+import com.sougata.form_response_service.service.CommonService;
 import com.sougata.form_response_service.service.FormResponseService;
-import com.sougata.form_response_service.service.responseManager.ResponseManagerFactory;
+import com.sougata.form_response_service.service.FormResponseServiceAsync;
 import com.sougata.form_response_service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class FormResponseServiceImpl implements FormResponseService {
 
-    private final FormResponseSummaryRepository formResponseSummaryRepository;
-    private final FormServiceFeignClient formServiceFeignClient;
-    private final ResponseManagerFactory responseManagerFactory;
-    private final FormDataServiceFeignClient formDataServiceFeignClient;
-    private final FormResponseIndividualRepository formResponseIndividualRepository;
-    private final RedisTemplate<String, Object> redisTemplate;
-    private final AppConfiguration appConfiguration;
+    private final CommonService commonService;
+    private final FormResponseServiceAsync formResponseServiceAsync;
 
     @Override
-    @Transactional(readOnly = true)
     public ResponseSummaryResDto getResponseSummaries(UUID formId) {
-        var questions = formServiceFeignClient.getFormDetails(formId).getQuestions();
-
-        var questionTypeMap = questions.stream().collect(Collectors.groupingBy(QuestionDetailsDto::getQuestionType));
-
-        var result = new ArrayList<ResponseSummaryDto<?>>();
-
-        questionTypeMap.keySet().forEach(qType -> {
-            var filteredQuestions = questionTypeMap.get(qType);
-
-            var manager = responseManagerFactory.get(qType);
-            var summaries = manager.getResponseSummaries(formId, filteredQuestions);
-
-            if (summaries != null) {
-                result.addAll(summaries);
-            }
-        });
-
-        result.sort(Comparator.comparingInt(ResponseSummaryDto::getOrderIndex));
-
-        return new ResponseSummaryResDto(result);
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.responseSummariesDbLoad(formId),
+                CacheUtil.buildKey(FormResponseCacheNames.RESPONSE_SUMMARIES, formId),
+                () -> formResponseServiceAsync.getResponseSummaries(formId)
+        );
     }
 
     @Override
     public ResponseSummaryDto<?> getResponseSummary(UUID formId, Long questionId, Pageable pageable) {
-        var question = formServiceFeignClient.getQuestionDetails(formId, questionId);
-        var manager = responseManagerFactory.get(question.getQuestionType());
-
-        var resSummary = manager.getResponseSummary(questionId, question, pageable);
-
-        resSummary.setQuestionId(question.getId());
-        resSummary.setQuestion(question.getQuestion());
-        resSummary.setOrderIndex(question.getOrderIndex());
-        resSummary.setQuestionType(question.getQuestionType());
-
-        return resSummary;
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.responseSummaryDbLoad(formId, questionId, pageable),
+                CacheUtil.buildKey(FormResponseCacheNames.RESPONSE_SUMMARY, "formId=" + formId + "questionId=" + questionId, "pageNumber=" + pageable.getPageNumber(), "pageSize=" + pageable.getPageSize()),
+                () -> formResponseServiceAsync.getResponseSummary(formId, questionId, pageable)
+        );
     }
 
     @Override
     public FormResponseSummariesDto getFormResponseSummaries(UUID formId, Long questionId, String formResponsesIdentifier, Pageable pageable) {
-        var questionSummary = formServiceFeignClient.getQuestionSummary(formId, questionId);
-        var manager = responseManagerFactory.get(questionSummary.getQuestionType());
-
-        var resAndUserIds = manager.getFormResponseAndUserIds(formId, questionId, formResponsesIdentifier, pageable);
-
-        var formResponseSummaries = new ArrayList<FormResponseSummaryDto>();
-
-        resAndUserIds.forEach(tuple -> {
-            var responseId = tuple.get("responseId", UUID.class);
-            var responderId = tuple.get("responderId", String.class);
-            var responderEmail = tuple.get("responderEmail", String.class);
-
-            UUID responderIdUUID = null;
-
-            try {
-                responderIdUUID = UUID.fromString(responderId);
-            } catch (RuntimeException ignored) {
-
-            }
-
-            formResponseSummaries.add(
-                    new FormResponseSummaryDto(
-                            responseId,
-                            responderIdUUID,
-                            responderIdUUID == null ? null : responderEmail
-                    )
-            );
-        });
-
-        return new FormResponseSummariesDto(formResponseSummaries);
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.formResponseSummariesDbLoad(formId, questionId, formResponsesIdentifier, pageable),
+                CacheUtil.buildKey(FormResponseCacheNames.FORM_RESPONSE_SUMMARIES, "formId=" + formId, "questionId=" + questionId, "formResponseIdentifier=" + formResponsesIdentifier),
+                () -> formResponseServiceAsync.getFormResponseSummaries(formId, questionId, formResponsesIdentifier, pageable)
+        );
     }
 
     @Override
     public FormResponseIndividualDto getIndividualFormResponse(UUID formId, UUID formResponseId) {
-        var formResponsePage = formResponseIndividualRepository.getFormResponsePageByFormResponseId(formId, formResponseId);
-
-        if (formResponsePage == null) {
-            throw new RuntimeException("Form response page not found for form ID: " + formId + " and form response ID: " + formResponseId);
-        }
-
-        var formResponseNoPage = formDataServiceFeignClient.getFormResponse(formId, formResponseId);
-
-        return new FormResponseIndividualDto(
-                formResponseNoPage.getFormResponseId(),
-                formResponsePage,
-                formResponseNoPage.getUserId(),
-                formResponseNoPage.getResponses()
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.individualFormResponseDbLoad(formId, formResponseId),
+                CacheUtil.buildKey(FormResponseCacheNames.FORM_RESPONSE, "formId=" + formId, "formResponseId=" + formResponseId),
+                () -> formResponseServiceAsync.getIndividualFormResponse(formId, formResponseId)
         );
     }
 
     @Override
     public FormResponseIndividualDto getIndividualFormResponseByPage(UUID formId, Long page) {
-        var formResponseId = formResponseIndividualRepository.getFormResponseIdByFormResponsePage(formId, page);
-
-        if (formResponseId == null) {
-            throw new RuntimeException("Form response page not found for form ID: " + formId + " and form response page: " + page);
-        }
-
-        var formResponseNoPage = formDataServiceFeignClient.getFormResponse(formId, formResponseId);
-
-        var individualFormResponse = new FormResponseIndividualDto(
-                formResponseNoPage.getFormResponseId(),
-                page,
-                formResponseNoPage.getUserId(),
-                formResponseNoPage.getResponses()
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.individualFormResponseByPageDbLoad(formId, page),
+                CacheUtil.buildKey(FormResponseCacheNames.RESPONSE_SUMMARIES, formId),
+                () -> formResponseServiceAsync.getIndividualFormResponseByPage(formId, page)
         );
-
-        var individualFormResponseByPageCacheKey = CacheUtil.buildKey(
-                FormResponseCacheNames.FORM_RESPONSE_BY_PAGE, "formId=" + formId, "formResponseId=" + formResponseId, "page=" + page
-        );
-
-        redisTemplate.opsForValue().set(
-                individualFormResponseByPageCacheKey,
-                individualFormResponse,
-                Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
-        );
-
-        return individualFormResponse;
     }
 
     @Override
     public ResponseQuestionDto<? extends ResponseByQuestionResponse> getResponseByQuestion(UUID formId, Long questionId, Map<String, String> extraParams, Pageable pageable) {
-        var qSummary = formServiceFeignClient.getQuestionSummary(formId, questionId);
-        var manager = responseManagerFactory.get(qSummary.getQuestionType());
-
-        var resByQuestion = manager.getResponseByQuestion(formId, qSummary.getId(), extraParams, pageable);
-
-        resByQuestion.setQuestionId(qSummary.getId());
-        resByQuestion.setQuestionType(qSummary.getQuestionType());
-
-        resByQuestion.getResponses().forEach(res -> {
-            res.setQuestionId(qSummary.getId());
-            res.setQuestionType(qSummary.getQuestionType());
-        });
-
-        return resByQuestion;
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.responseByQuestionDbLoad(formId, questionId, extraParams),
+                CacheUtil.buildKey(FormResponseCacheNames.RESPONSE_BY_QUESTION, "formId=" + formId, "questionId=" + questionId, "extraParams=" + extraParams.entrySet()),
+                () -> formResponseServiceAsync.getResponseByQuestion(formId, questionId, extraParams, pageable)
+        );
     }
 
     @Override
     public FormResponseCountDto getFormResponseCount(UUID formId) {
-        return new FormResponseCountDto(
-                formResponseSummaryRepository.findFormResponseCountByFormId(formId)
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.formResponseCountDbLoad(formId),
+                CacheUtil.buildKey(FormResponseCacheNames.FORM_RESPONSE_COUNT, formId),
+                () -> formResponseServiceAsync.getFormResponseCount(formId)
         );
     }
 

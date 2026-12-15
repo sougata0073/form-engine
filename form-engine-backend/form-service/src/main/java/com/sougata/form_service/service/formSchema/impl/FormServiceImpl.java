@@ -426,7 +426,7 @@ public class FormServiceImpl implements FormService {
     }
 
     @Override
-    public FormSummariesDto getFormsSummaries(UUID userId) {
+    public FormSummariesDto getRecentForms(UUID userId) {
         var forms = formRepository.findByUserIdOrderByLastOpenedOnDesc(userId)
                 .stream()
                 .map(f ->

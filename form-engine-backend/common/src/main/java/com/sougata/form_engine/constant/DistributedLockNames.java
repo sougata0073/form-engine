@@ -2,6 +2,9 @@ package com.sougata.form_engine.constant;
 
 import com.sougata.form_engine.constant.cache.CommonCacheNames;
 
+import org.springframework.data.domain.Pageable;
+
+import java.util.Map;
 import java.util.UUID;
 
 public final class DistributedLockNames {
@@ -15,6 +18,42 @@ public final class DistributedLockNames {
     }
 
     public static String formDefaultSettingsSave(UUID userId) {
-        return "formDefaultSettingsLock" + CommonCacheNames.SEPARATOR + userId;
+        return "formDefaultSettingsSaveLock" + CommonCacheNames.SEPARATOR + userId;
+    }
+
+    public static String responseSummariesDbLoad(UUID formId) {
+        return "responseSummariesDbLoadLock" + CommonCacheNames.SEPARATOR + formId;
+    }
+
+    public static String responseSummaryDbLoad(UUID formId, Long questionId, Pageable pageable) {
+        return "responseSummaryDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + questionId + CommonCacheNames.SEPARATOR + pageable.getPageNumber() + CommonCacheNames.SEPARATOR + pageable.getPageSize();
+    }
+
+    public static String formResponseSummariesDbLoad(UUID formId, Long questionId, String formResponsesIdentifier, Pageable pageable) {
+        return "formResponseSummariesDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + questionId + CommonCacheNames.SEPARATOR + formResponsesIdentifier + CommonCacheNames.SEPARATOR + pageable.getPageNumber() + CommonCacheNames.SEPARATOR + pageable.getPageSize();
+    }
+
+    public static String individualFormResponseDbLoad(UUID formId, UUID formResponseId) {
+        return "individualFormResponseDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + formResponseId;
+    }
+
+    public static String individualFormResponseByPageDbLoad(UUID formId, Long page) {
+        return "individualFormResponseByPageDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + page;
+    }
+
+    public static String responseByQuestionDbLoad(UUID formId, Long questionId, Map<String, String> extraParams) {
+        return "responseByQuestionDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + questionId + CommonCacheNames.SEPARATOR + extraParams.entrySet();
+    }
+
+    public static String formResponseCountDbLoad(UUID formId) {
+        return "formResponseCountDbLoadLock" + CommonCacheNames.SEPARATOR + formId;
+    }
+
+    public static String formInfoDbLoad(UUID formId) {
+        return "formInfoDbLoadLock" + CommonCacheNames.SEPARATOR + formId;
+    }
+
+    public static String defaultFormSettingsDbLoad(UUID userId) {
+        return "defaultFormSettingsDbLoadLock" + CommonCacheNames.SEPARATOR + userId;
     }
 }

@@ -180,15 +180,17 @@ public class FormDataServiceImpl implements FormDataService {
 
             CompletableFuture.allOf(questionResponseFutures.toArray(CompletableFuture[]::new)).join();
 
+            var formResponseSavedMessage = new FormResponseSavedMessage(
+                    formId,
+                    savedFormResponse.getKey().getFormResponseId(),
+                    savedFormResponse.getResponderId(),
+                    savedFormResponse.getResponderEmail(),
+                    req.getResponses()
+            );
+
             redisTemplate.opsForStream().add(
                     StreamRecords.newRecord()
-                            .ofMap(Map.of(RedisStreamKeys.FORM_RESPONSE, new FormResponseSavedMessage(
-                                    formId,
-                                    savedFormResponse.getKey().getFormResponseId(),
-                                    savedFormResponse.getResponderId(),
-                                    savedFormResponse.getResponderEmail(),
-                                    req.getResponses()
-                            )))
+                            .ofMap(Map.of(RedisStreamKeys.FORM_RESPONSE, formResponseSavedMessage))
                             .withStreamKey(RedisStreamNames.FORM_RESPONSE_STREAM)
             );
 

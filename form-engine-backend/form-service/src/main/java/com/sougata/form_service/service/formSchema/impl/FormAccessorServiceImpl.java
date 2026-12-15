@@ -150,39 +150,20 @@ public class FormAccessorServiceImpl implements FormAccessorService {
     public SuccessMessageDto removeFormAccessors(UUID formId, FormAccessorsDeleteReq req) {
         formAccessorRepository.deleteByFormIdAndUserEmailIds(formId, req.getAccessorEmails());
 
+        redisTemplate.delete(
+                req.getAccessorEmails()
+                        .stream()
+                        .map(email ->
+                                CacheUtil.buildKey(
+                                        FormCacheNames.FORM_ACCESSOR_ROLE,
+                                        "formId=" + formId,
+                                        "userEmailId=" + email
+                                )
+                        )
+                        .toList()
+        );
+
         return SuccessMessageDto.create("Form accessor removed successfully");
-    }
-
-    @Override
-    public HasFormAccessResDto hasFormAccess(UUID formId, HasFormAccessReqDto req) {
-        var formInfo = formServiceCached.getFormInfo(formId);
-
-        if (req.getNeedAccessFor() == FormAccessorRole.EDITOR && formInfo.getGeneralSettings().getCanAnyoneEdit()) {
-            return new HasFormAccessResDto(true);
-        }
-
-        if (req.getNeedAccessFor() == FormAccessorRole.RESPONDER
-                && (formInfo.getGeneralSettings().getCanAnyoneEdit() || formInfo.getGeneralSettings().getCanAnyoneRespond())
-        ) {
-            return new HasFormAccessResDto(true);
-        }
-
-        if (req.getUserEmailId() == null) {
-            throw new RuntimeException("User needs to be authenticated to access this form");
-        }
-
-        var formAccessorRole = formAccessorRepository.findRoleByFormIdAndUserEmailId(formId, req.getUserEmailId())
-                .orElseThrow(() -> new RuntimeException(
-                        "Form accessor not found with form ID: " + formId + " accessor Email ID: " + req.getUserEmailId()
-                ));
-
-        if (req.getNeedAccessFor() == FormAccessorRole.EDITOR) {
-            return new HasFormAccessResDto(formAccessorRole == FormAccessorRole.OWNER || formAccessorRole == FormAccessorRole.EDITOR);
-        } else if (req.getNeedAccessFor() == FormAccessorRole.RESPONDER) {
-            return new HasFormAccessResDto(formAccessorRole == FormAccessorRole.EDITOR || formAccessorRole == FormAccessorRole.RESPONDER);
-        }
-
-        return new HasFormAccessResDto(false);
     }
 
     @Transactional
@@ -218,10 +199,14 @@ public class FormAccessorServiceImpl implements FormAccessorService {
         var formAccessorsCacheKeyPattern = CacheUtil.buildKey(FormCacheNames.FORM_ACCESSORS, "formId=" + formId + "::*");
         var formAccessorRoleCacheKeyPrevOwner = CacheUtil.buildKey(FormCacheNames.FORM_ACCESSOR_ROLE, "formId=" + formId, "userEmailId=" + prevOwnerSummary.getEmail());
         var formAccessorRoleCacheKeyNewOwner = CacheUtil.buildKey(FormCacheNames.FORM_ACCESSOR_ROLE, "formId=" + formId, "userEmailId=" + newOwnerSummary.getEmail());
+        var formInfoCacheKey = CacheUtil.buildKey(FormCacheNames.FORM_INFO, formId);
+        var formDetailsCacheKey = CacheUtil.buildKey(FormCacheNames.FORM_DETAILS, formId);
 
         var recentFormsPrevOwnerCached = (FormSummariesDto) redisTemplate.opsForValue().get(recentFormsCacheKeyPrevOwner);
-        var formAccessorRolePrevOwnerCached = (FormAccessorRole) redisTemplate.opsForValue().get(formAccessorRoleCacheKeyPrevOwner);
-        var formAccessorRoleNewOwnerCached = (FormAccessorRole) redisTemplate.opsForValue().get(formAccessorRoleCacheKeyNewOwner);
+        var formAccessorRolePrevOwnerCached = (String) redisTemplate.opsForValue().get(formAccessorRoleCacheKeyPrevOwner);
+        var formAccessorRoleNewOwnerCached = (String) redisTemplate.opsForValue().get(formAccessorRoleCacheKeyNewOwner);
+        var formInfoCached = (FormInfoDto) redisTemplate.opsForValue().get(formInfoCacheKey);
+        var formDetailsCached = (FormDetailsDto) redisTemplate.opsForValue().get(formDetailsCacheKey);
 
         if (recentFormsPrevOwnerCached != null) {
             recentFormsPrevOwnerCached.getForms().removeIf(form -> formId.equals(form.getId()));
@@ -236,7 +221,7 @@ public class FormAccessorServiceImpl implements FormAccessorService {
         if (formAccessorRolePrevOwnerCached != null) {
             redisTemplate.opsForValue().set(
                     formAccessorRoleCacheKeyPrevOwner,
-                    FormAccessorRole.EDITOR,
+                    FormAccessorRole.EDITOR.toString(),
                     Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
             );
         }
@@ -244,7 +229,27 @@ public class FormAccessorServiceImpl implements FormAccessorService {
         if (formAccessorRoleNewOwnerCached != null) {
             redisTemplate.opsForValue().set(
                     formAccessorRoleCacheKeyNewOwner,
-                    FormAccessorRole.OWNER,
+                    FormAccessorRole.OWNER.toString(),
+                    Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
+            );
+        }
+
+        if (formInfoCached != null) {
+            formInfoCached.setUserId(newOwnerSummary.getUserId());
+
+            redisTemplate.opsForValue().set(
+                    formInfoCacheKey,
+                    formInfoCached,
+                    Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
+            );
+        }
+
+        if (formDetailsCached != null) {
+            formDetailsCached.getFormInfo().setUserId(newOwnerSummary.getUserId());
+
+            redisTemplate.opsForValue().set(
+                    formDetailsCacheKey,
+                    formDetailsCached,
                     Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
             );
         }

@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -20,10 +20,8 @@ import {
   ApexYAxis,
   ChartComponent,
 } from 'ng-apexcharts';
-import {EditFormResponseSummaryComponent} from '../../../../../type/edit-form-response-summary-component';
-import {
-  CheckboxResponseSummaryRes
-} from '../../../../../model/edit-form/responses/summary/checkbox-response-summary-res';
+import { EditFormResponseSummaryComponent } from '../../../../../type/edit-form-response-summary-component';
+import { CheckboxResponseSummaryRes } from '../../../../../model/edit-form/responses/summary/checkbox-response-summary-res';
 
 type ChartOptions = {
   series?: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -50,27 +48,38 @@ type ChartOptions = {
 
 @Component({
   selector: 'app-edit-form-response-summary-checkbox',
-  imports: [
-    ChartComponent
-  ],
+  imports: [ChartComponent],
   templateUrl: './edit-form-response-summary-checkbox.html',
   styleUrl: './edit-form-response-summary-checkbox.scss',
 })
-export class EditFormResponseSummaryCheckbox extends EditFormResponseSummaryComponent<CheckboxResponseSummaryRes> implements OnInit {
-
-  public chartOptions: Partial<ChartOptions> | null = null
+export class EditFormResponseSummaryCheckbox
+  extends EditFormResponseSummaryComponent<CheckboxResponseSummaryRes>
+  implements OnInit
+{
+  public chartOptions: Partial<ChartOptions> | null = null;
 
   ngOnInit() {
+    this.initialize();
+  }
+
+  override onReesponseSummaryChange(): void {
+    this.initialize(false);
+  }
+
+  private initialize(enableAnimations: boolean = true) {
     this.chartOptions = {
       series: [
         {
           name: 'Count',
-          data: this.responseSummary().responses.map(r => +r.responseCount),
+          data: this.responseSummary().responses.map((r) => +r.responseCount),
         },
       ],
       chart: {
         type: 'bar',
         height: 350,
+        animations: {
+          enabled: enableAnimations
+        }
       },
       plotOptions: {
         bar: {
@@ -83,9 +92,8 @@ export class EditFormResponseSummaryCheckbox extends EditFormResponseSummaryComp
         enabled: false,
       },
       xaxis: {
-        categories: this.responseSummary().responses.map(r => r.option),
+        categories: this.responseSummary().responses.map((r) => r.option),
       },
     };
   }
-
 }

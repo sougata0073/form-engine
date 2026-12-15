@@ -115,7 +115,7 @@
               matButton
               class="option-selector"
               [matMenuTriggerFor]="userAccessSelectorMenu"
-              [disabled]="accessor.role === 'OWNER'"
+              [disabled]="accessor.role === 'OWNER' || ownUserId !== formInfo()?.userId"
             >
               @if (accessor.toBeRemoved) {
                 Remove
@@ -123,7 +123,7 @@
                 {{ formatFormAccessorRole(accessor.role) }}
               }
 
-              @if (accessor.role !== 'OWNER') {
+              @if (accessor.role !== 'OWNER' && ownUserId === formInfo()?.userId) {
                 <mat-icon iconPositionEnd fontIcon="arrow_drop_down" />
               }
             </button>

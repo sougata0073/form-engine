@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -20,10 +20,8 @@ import {
   ApexYAxis,
   NgApexchartsModule,
 } from 'ng-apexcharts';
-import {EditFormResponseSummaryComponent} from '../../../../../type/edit-form-response-summary-component';
-import {
-  MultipleChoiceGridResponseSummaryRes
-} from '../../../../../model/edit-form/responses/summary/multiple-choice-grid-response-summary-res';
+import { EditFormResponseSummaryComponent } from '../../../../../type/edit-form-response-summary-component';
+import { MultipleChoiceGridResponseSummaryRes } from '../../../../../model/edit-form/responses/summary/multiple-choice-grid-response-summary-res';
 
 export type ChartOptions = {
   series?: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -57,24 +55,32 @@ export type ChartOptions = {
 })
 export class EditFormResponseSummaryMultipleChoiceGrid
   extends EditFormResponseSummaryComponent<MultipleChoiceGridResponseSummaryRes>
-  implements OnInit {
-
+  implements OnInit
+{
   public chartOptions: Partial<ChartOptions> | null = null;
 
   ngOnInit(): void {
+    this.initialize();
+  }
 
+  override onReesponseSummaryChange(): void {
+    this.initialize(false);
+  }
+
+  private initialize(enableAnimations: boolean = true) {
     const summary = this.responseSummary();
     const rows = summary.responses;
 
-    const series: ApexAxisChartSeries = rows.length === 0
-      ? []
-      : rows[0].responses.map(column => ({
-        name: column.column,
-        data: rows.map(row => {
-          const response = row.responses.find(r => r.columnId === column.columnId);
-          return Number(response?.responseCount ?? 0);
-        })
-      }));
+    const series: ApexAxisChartSeries =
+      rows.length === 0
+        ? []
+        : rows[0].responses.map((column) => ({
+            name: column.column,
+            data: rows.map((row) => {
+              const response = row.responses.find((r) => r.columnId === column.columnId);
+              return Number(response?.responseCount ?? 0);
+            }),
+          }));
 
     this.chartOptions = {
       series,
@@ -83,8 +89,11 @@ export class EditFormResponseSummaryMultipleChoiceGrid
         type: 'bar',
         height: 450,
         toolbar: {
-          show: true
-        }
+          show: true,
+        },
+        animations: {
+          enabled: enableAnimations,
+        },
       },
 
       plotOptions: {
@@ -92,39 +101,39 @@ export class EditFormResponseSummaryMultipleChoiceGrid
           horizontal: false,
           columnWidth: '60%',
           borderRadius: 4,
-          borderRadiusApplication: 'end'
-        }
+          borderRadiusApplication: 'end',
+        },
       },
 
       dataLabels: {
-        enabled: false
+        enabled: false,
       },
 
       stroke: {
         show: true,
         width: 1,
-        colors: ['transparent']
+        colors: ['transparent'],
       },
 
       fill: {
-        opacity: 1
+        opacity: 1,
       },
 
       xaxis: {
-        categories: rows.map(r => r.row),
+        categories: rows.map((r) => r.row),
       },
 
       yaxis: {
         title: {
-          text: 'Responses'
+          text: 'Responses',
         },
         min: 0,
-        forceNiceScale: true
+        forceNiceScale: true,
       },
 
       legend: {
         position: 'top',
-        horizontalAlign: 'center'
+        horizontalAlign: 'center',
       },
 
       tooltip: {
@@ -132,9 +141,9 @@ export class EditFormResponseSummaryMultipleChoiceGrid
         shared: true,
         intersect: false,
         y: {
-          formatter: (value: number) => `${value} response${value === 1 ? '' : 's'}`
-        }
-      }
-    }
+          formatter: (value: number) => `${value} response${value === 1 ? '' : 's'}`,
+        },
+      },
+    };
   }
 }

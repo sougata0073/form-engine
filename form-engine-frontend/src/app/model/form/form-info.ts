@@ -9,6 +9,7 @@ export interface FormInfo {
   name: string | null;
   title: string | null;
   description: string | null;
+  userId: string;
   lastOpenedOn: string;
   generalSettings: FormGeneralSettings;
   presentationSettings: FormPresentationSettings;

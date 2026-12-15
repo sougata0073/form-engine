@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -18,12 +18,10 @@ import {
   ApexTooltip,
   ApexXAxis,
   ApexYAxis,
-  ChartComponent
+  ChartComponent,
 } from 'ng-apexcharts';
-import {EditFormResponseSummaryComponent} from '../../../../../type/edit-form-response-summary-component';
-import {
-  DropdownResponseSummaryRes
-} from '../../../../../model/edit-form/responses/summary/dropdown-response-summary-res';
+import { EditFormResponseSummaryComponent } from '../../../../../type/edit-form-response-summary-component';
+import { DropdownResponseSummaryRes } from '../../../../../model/edit-form/responses/summary/dropdown-response-summary-res';
 
 type ChartOptions = {
   series?: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -50,24 +48,35 @@ type ChartOptions = {
 
 @Component({
   selector: 'app-edit-form-response-summary-dropdown',
-  imports: [
-    ChartComponent
-  ],
+  imports: [ChartComponent],
   templateUrl: './edit-form-response-summary-dropdown.html',
   styleUrl: './edit-form-response-summary-dropdown.scss',
 })
-export class EditFormResponseSummaryDropdown extends EditFormResponseSummaryComponent<DropdownResponseSummaryRes> implements OnInit {
-
-  public chartOptions: Partial<ChartOptions> | null = null
+export class EditFormResponseSummaryDropdown
+  extends EditFormResponseSummaryComponent<DropdownResponseSummaryRes>
+  implements OnInit
+{
+  public chartOptions: Partial<ChartOptions> | null = null;
 
   ngOnInit() {
+    this.initialize();
+  }
+
+  override onReesponseSummaryChange(): void {
+    this.initialize(false);
+  }
+
+  private initialize(enableAnimations: boolean = true) {
     this.chartOptions = {
-      series: this.responseSummary().responses.map(r => +r.responseCount),
+      series: this.responseSummary().responses.map((r) => +r.responseCount),
       chart: {
         width: 380,
         type: 'pie',
+        animations: {
+          enabled: enableAnimations,
+        },
       },
-      labels: this.responseSummary().responses.map(r => r.option),
+      labels: this.responseSummary().responses.map((r) => r.option),
       responsive: [
         {
           breakpoint: 480,
@@ -83,5 +92,4 @@ export class EditFormResponseSummaryDropdown extends EditFormResponseSummaryComp
       ],
     };
   }
-
 }

@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -20,10 +20,8 @@ import {
   ApexYAxis,
   NgApexchartsModule,
 } from 'ng-apexcharts';
-import {EditFormResponseSummaryComponent} from '../../../../../type/edit-form-response-summary-component';
-import {
-  MultipleChoiceResponseSummaryRes
-} from '../../../../../model/edit-form/responses/summary/multiple-choice-response-summary-res';
+import { EditFormResponseSummaryComponent } from '../../../../../type/edit-form-response-summary-component';
+import { MultipleChoiceResponseSummaryRes } from '../../../../../model/edit-form/responses/summary/multiple-choice-response-summary-res';
 
 type ChartOptions = {
   series?: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -54,18 +52,31 @@ type ChartOptions = {
   templateUrl: './edit-form-response-summary-multiple-choice.html',
   styleUrl: './edit-form-response-summary-multiple-choice.scss',
 })
-export class EditFormResponseSummaryMultipleChoice extends EditFormResponseSummaryComponent<MultipleChoiceResponseSummaryRes> implements OnInit {
-
-  public chartOptions: Partial<ChartOptions> | null = null
+export class EditFormResponseSummaryMultipleChoice
+  extends EditFormResponseSummaryComponent<MultipleChoiceResponseSummaryRes>
+  implements OnInit
+{
+  public chartOptions: Partial<ChartOptions> | null = null;
 
   ngOnInit() {
+    this.initialize();
+  }
+
+  override onReesponseSummaryChange(): void {
+    this.initialize(false);
+  }
+
+  private initialize(enableAnimations: boolean = true) {
     this.chartOptions = {
-      series: this.responseSummary().responses.map(r => +r.responseCount),
+      series: this.responseSummary().responses.map((r) => +r.responseCount),
       chart: {
         width: 380,
         type: 'pie',
+        animations: {
+          enabled: enableAnimations,
+        },
       },
-      labels: this.responseSummary().responses.map(r => r.option),
+      labels: this.responseSummary().responses.map((r) => r.option),
       responsive: [
         {
           breakpoint: 480,
@@ -81,5 +92,4 @@ export class EditFormResponseSummaryMultipleChoice extends EditFormResponseSumma
       ],
     };
   }
-
 }

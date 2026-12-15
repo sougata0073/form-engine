@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -21,10 +21,8 @@ import {
   ChartComponent,
   NgApexchartsModule,
 } from 'ng-apexcharts';
-import {EditFormResponseSummaryComponent} from '../../../../../type/edit-form-response-summary-component';
-import {
-  LinearScaleResponseSummaryRes
-} from '../../../../../model/edit-form/responses/summary/linear-scale-response-summary-res';
+import { EditFormResponseSummaryComponent } from '../../../../../type/edit-form-response-summary-component';
+import { LinearScaleResponseSummaryRes } from '../../../../../model/edit-form/responses/summary/linear-scale-response-summary-res';
 
 export type ChartOptions = {
   series?: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -51,27 +49,38 @@ export type ChartOptions = {
 
 @Component({
   selector: 'app-edit-form-response-summary-linear-scale',
-  imports: [
-    ChartComponent, NgApexchartsModule
-  ],
+  imports: [ChartComponent, NgApexchartsModule],
   templateUrl: './edit-form-response-summary-linear-scale.html',
   styleUrl: './edit-form-response-summary-linear-scale.scss',
 })
-export class EditFormResponseSummaryLinearScale extends EditFormResponseSummaryComponent<LinearScaleResponseSummaryRes> implements OnInit {
-
-  public chartOptions: Partial<ChartOptions> | null = null
+export class EditFormResponseSummaryLinearScale
+  extends EditFormResponseSummaryComponent<LinearScaleResponseSummaryRes>
+  implements OnInit
+{
+  public chartOptions: Partial<ChartOptions> | null = null;
 
   ngOnInit() {
+    this.initialize();
+  }
+
+  override onReesponseSummaryChange(): void {
+    this.initialize(false);
+  }
+
+  private initialize(enableAnimations: boolean = true) {
     this.chartOptions = {
       series: [
         {
           name: 'Count',
-          data: this.responseSummary().responses.map(r => +r.responseCount),
+          data: this.responseSummary().responses.map((r) => +r.responseCount),
         },
       ],
       chart: {
         height: 350,
         type: 'bar',
+        animations: {
+          enabled: enableAnimations,
+        },
       },
       plotOptions: {
         bar: {
@@ -85,11 +94,11 @@ export class EditFormResponseSummaryLinearScale extends EditFormResponseSummaryC
         enabled: true,
         formatter: (val) => {
           if (typeof val === 'number') {
-            const total = +this.responseSummary().numberOfResponses
-            const percent = ((val / total) * 100).toFixed(2)
-            return `${val} (${percent})%`
+            const total = +this.responseSummary().numberOfResponses;
+            const percent = ((val / total) * 100).toFixed(2);
+            return `${val} (${percent})%`;
           }
-          return val.toString()
+          return val.toString();
         },
         offsetY: -20,
         style: {
@@ -99,7 +108,7 @@ export class EditFormResponseSummaryLinearScale extends EditFormResponseSummaryC
       },
 
       xaxis: {
-        categories: this.responseSummary().responses.map(r => r.scale),
+        categories: this.responseSummary().responses.map((r) => r.scale),
         position: 'bottom',
         axisBorder: {
           show: false,
@@ -133,7 +142,7 @@ export class EditFormResponseSummaryLinearScale extends EditFormResponseSummaryC
         labels: {
           show: true,
           formatter: (val) => {
-            return val.toString()
+            return val.toString();
           },
         },
       },
@@ -147,5 +156,4 @@ export class EditFormResponseSummaryLinearScale extends EditFormResponseSummaryC
       },
     };
   }
-
 }

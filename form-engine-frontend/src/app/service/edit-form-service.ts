@@ -22,9 +22,8 @@ import { TickBoxGridUpdateReq } from '../model/edit-form/question/updatereq/tick
 import { FormInfoUpdateReq } from '../model/form/form-info-update-req';
 import { FormDefaultSettings } from '../model/form/form-default-settings';
 import { FormDefaultSettingsUpdateReq } from '../model/form/form-default-settings-update-req';
-import { FormAccessor } from '../model/user/form-accessor';
 import { FormAccessors } from '../model/user/form-accessors';
-import { FormAccessorAddReq, FormAccessorsAddReq } from '../model/form/form-accessors-add-req';
+import { FormAccessorsAddReq } from '../model/form/form-accessors-add-req';
 import { FormAccessorUpdateReq } from '../model/form/form-accessor-update-req';
 import { FormAccessorsDeleteReq } from '../model/form/form-accessors-delete-req';
 import { FormOwnershipTransferReq } from '../model/form/form-ownership-transfer-req';
@@ -172,7 +171,7 @@ export class EditFormService {
     const updateReqFun: () => void = () => {
       const reqMapSnapshot = new Map(this.updateQuestionRequestMap);
 
-      const url = `forms/${this._formRes()!.formInfo.id}/questions`;
+      const url = `forms/${this._formInfo()!.id}/questions`;
 
       const req: MultipleQuestionUpdateReq = {
         questions: [...reqMapSnapshot.values()].map((v) => v.req),
@@ -235,7 +234,7 @@ export class EditFormService {
   }
 
   addQuestion(question: AnyQuestionAddReq, onComplete?: (res: AnyQuestionRes) => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/questions`;
+    const url = `forms/${this._formInfo()!.id}/questions`;
 
     this.http.post<AnyQuestionRes>(url, question).subscribe((res) => {
       this._formRes.update((prev) => {
@@ -249,7 +248,7 @@ export class EditFormService {
   }
 
   copyQuestion(questionId: string, onComplete?: (res: AnyQuestionRes) => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/questions/${questionId}/copy`;
+    const url = `forms/${this._formInfo()!.id}/questions/${questionId}/copy`;
 
     this.http.post<AnyQuestionRes>(url, {}).subscribe((res) => {
       this._formRes.update((prev) => {
@@ -275,7 +274,7 @@ export class EditFormService {
   }
 
   deleteQuestion(question: QuestionRes, onComplete?: () => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/questions/${question.id}`;
+    const url = `forms/${this._formInfo()!.id}/questions/${question.id}`;
 
     this.http.delete<SuccessMessage>(url).subscribe(() => {
       this._formRes.update((prev) => {
@@ -389,7 +388,7 @@ export class EditFormService {
   }
 
   getFormAccessors(pageNumber: number, pageSize: number, onComplete: (res: FormAccessors) => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/accessors`;
+    const url = `forms/${this._formInfo()!.id}/accessors`;
 
     this.http
       .get<FormAccessors>(url, {
@@ -404,7 +403,7 @@ export class EditFormService {
   }
 
   updateFormAccessor(accessorEmailId: string, req: FormAccessorUpdateReq, onComplete?: () => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/accessors/${accessorEmailId}`;
+    const url = `forms/${this._formInfo()!.id}/accessors/${accessorEmailId}`;
 
     this.http.patch(url, req).subscribe(() => {
       onComplete?.();
@@ -412,7 +411,7 @@ export class EditFormService {
   }
 
   addFormAccessors(req: FormAccessorsAddReq, onComplete?: () => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/accessors`;
+    const url = `forms/${this._formInfo()!.id}/accessors`;
 
     this.http.post(url, req).subscribe(() => {
       onComplete?.();
@@ -420,7 +419,7 @@ export class EditFormService {
   }
 
   removeFormAccessors(req: FormAccessorsDeleteReq, onComplete?: () => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/delete-accessors`;
+    const url = `forms/${this._formInfo()!.id}/delete-accessors`;
 
     this.http.post(url, req).subscribe(() => {
       onComplete?.();
@@ -428,7 +427,7 @@ export class EditFormService {
   }
 
   transferFormOwnership(req: FormOwnershipTransferReq, onComplete?: () => void) {
-    const url = `forms/${this._formRes()!.formInfo.id}/transfer-ownership`;
+    const url = `forms/${this._formInfo()!.id}/transfer-ownership`;
 
     this.http.post(url, req).subscribe(() => {
       onComplete?.();

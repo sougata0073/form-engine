@@ -1,4 +1,4 @@
-import {Component, OnInit, signal} from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -20,12 +20,12 @@ import {
   ApexYAxis,
   ChartComponent,
 } from 'ng-apexcharts';
-import {RatingIcon} from '../../../../../type/rating-icon';
-import {kebabCase} from 'lodash';
-import {NgOptimizedImage} from '@angular/common';
-import {EditFormResponseSummaryComponent} from '../../../../../type/edit-form-response-summary-component';
-import {RatingResponseSummaryRes} from '../../../../../model/edit-form/responses/summary/rating-response-summary-res';
-import {ArrayUtil} from '../../../../../util/array-util';
+import { RatingIcon } from '../../../../../type/rating-icon';
+import { kebabCase } from 'lodash';
+import { NgOptimizedImage } from '@angular/common';
+import { EditFormResponseSummaryComponent } from '../../../../../type/edit-form-response-summary-component';
+import { RatingResponseSummaryRes } from '../../../../../model/edit-form/responses/summary/rating-response-summary-res';
+import { ArrayUtil } from '../../../../../util/array-util';
 
 export type ChartOptions = {
   series?: ApexAxisChartSeries | ApexNonAxisChartSeries;
@@ -52,32 +52,50 @@ export type ChartOptions = {
 
 @Component({
   selector: 'app-edit-form-response-summary-rating',
-  imports: [
-    ChartComponent,
-    NgOptimizedImage
-  ],
+  imports: [ChartComponent, NgOptimizedImage],
   templateUrl: './edit-form-response-summary-rating.html',
   styleUrl: './edit-form-response-summary-rating.scss',
 })
-export class EditFormResponseSummaryRating extends EditFormResponseSummaryComponent<RatingResponseSummaryRes> implements OnInit {
-
-  protected chartOptions: Partial<ChartOptions> | null = null
-  protected ratingNums = signal<number[]>([])
-  protected ceilAvgRating = signal<number>(0)
+export class EditFormResponseSummaryRating
+  extends EditFormResponseSummaryComponent<RatingResponseSummaryRes>
+  implements OnInit
+{
+  protected chartOptions: Partial<ChartOptions> | null = null;
+  protected ratingNums = signal<number[]>([]);
+  protected ceilAvgRating = signal<number>(0);
 
   ngOnInit() {
-    this.ratingNums.set(ArrayUtil.fillByNumbers(1, this.responseSummary().maxRatingNumber))
-    this.ceilAvgRating.set(Math.ceil(+this.responseSummary().averageRating))
+    this.initialize();
+  }
+
+  override onReesponseSummaryChange(): void {
+    this.initialize(false);
+  }
+
+  protected ratingIconToPath(
+    ratingIcon: RatingIcon,
+    suffix: 'activated' | 'deactivated' | 'disabled',
+  ) {
+    const pathPrefix = 'assets/images/rating-icons/';
+    return `${pathPrefix}${kebabCase(ratingIcon)}-${suffix}.svg`;
+  }
+
+  private initialize(enableAnimations: boolean = true) {
+    this.ratingNums.set(ArrayUtil.fillByNumbers(1, this.responseSummary().maxRatingNumber));
+    this.ceilAvgRating.set(Math.ceil(+this.responseSummary().averageRating));
     this.chartOptions = {
       series: [
         {
           name: 'Count',
-          data: this.responseSummary().responses.map(r => +r.responseCount),
+          data: this.responseSummary().responses.map((r) => +r.responseCount),
         },
       ],
       chart: {
         height: 350,
         type: 'bar',
+        animations: {
+          enabled: enableAnimations,
+        },
       },
       plotOptions: {
         bar: {
@@ -91,11 +109,11 @@ export class EditFormResponseSummaryRating extends EditFormResponseSummaryCompon
         enabled: true,
         formatter: (val) => {
           if (typeof val === 'number') {
-            const total = +this.responseSummary().numberOfResponses
-            const percent = ((val / total) * 100).toFixed(2)
-            return `${val} (${percent})%`
+            const total = +this.responseSummary().numberOfResponses;
+            const percent = ((val / total) * 100).toFixed(2);
+            return `${val} (${percent})%`;
           }
-          return val.toString()
+          return val.toString();
         },
         offsetY: -20,
         style: {
@@ -105,7 +123,7 @@ export class EditFormResponseSummaryRating extends EditFormResponseSummaryCompon
       },
 
       xaxis: {
-        categories: this.responseSummary().responses.map(r => r.rating),
+        categories: this.responseSummary().responses.map((r) => r.rating),
         position: 'top',
         axisBorder: {
           show: false,
@@ -139,7 +157,7 @@ export class EditFormResponseSummaryRating extends EditFormResponseSummaryCompon
         labels: {
           show: false,
           formatter: (val) => {
-            return val.toString()
+            return val.toString();
           },
         },
       },
@@ -153,10 +171,4 @@ export class EditFormResponseSummaryRating extends EditFormResponseSummaryCompon
       },
     };
   }
-
-  protected ratingIconToPath(ratingIcon: RatingIcon, suffix: 'activated' | 'deactivated' | 'disabled') {
-    const pathPrefix = 'assets/images/rating-icons/'
-    return `${pathPrefix}${kebabCase(ratingIcon)}-${suffix}.svg`
-  }
-
 }

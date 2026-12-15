@@ -13,6 +13,7 @@ import com.sougata.form_engine.dto.question.responseputreqbatch.QuestionResponse
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.repository.FormResponseSummaryRepository;
 import com.sougata.form_response_service.service.responseManager.ResponseManagerFactory;
+import com.sougata.form_response_service.service.streaming.FormResponseSseService;
 import com.sougata.form_response_service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RedissonClient;
@@ -40,6 +41,7 @@ public class ProcessFormResponseTask {
     private final RedisTemplate<String, Object> redisTemplate;
     private final FormResponseSummaryRepository formResponseSummaryRepository;
     private final RedissonClient redissonClient;
+    private final FormResponseSseService formResponseSseService;
 
     @SuppressWarnings("unchecked")
     @Transactional
@@ -192,6 +194,10 @@ public class ProcessFormResponseTask {
         );
 
         evictCache(formResponseSavedMessages);
+
+        formResponseSavedMessages.forEach(formResponseSavedMessage ->
+                formResponseSseService.emitFormResponseChange(formResponseSavedMessage.getFormId())
+        );
     }
 
     private void evictCache(List<FormResponseSavedMessage> formResponseSavedMessages) {
