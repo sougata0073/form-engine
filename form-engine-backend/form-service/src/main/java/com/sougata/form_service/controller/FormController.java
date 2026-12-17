@@ -1,5 +1,6 @@
 package com.sougata.form_service.controller;
 
+import com.sougata.form_engine.constant.FormAccessorRole;
 import com.sougata.form_engine.constant.HttpHeaderConstant;
 import com.sougata.form_engine.constant.cache.FormCacheNames;
 import com.sougata.form_engine.constant.cache.QuestionCacheNames;
@@ -276,6 +277,19 @@ public class FormController {
             @RequestBody @Valid FormOwnershipTransferReqDto req
     ) {
         return formAccessorService.transferFormOwnership(formId, prevOwnerId, req);
+    }
+
+    @PostMapping(path = "{formId}/accessors/{accessorId}/matches-either-role")
+    public MatchesEitherFormAccessorRoleResDto matchesEitherFormAccessorRole(
+            @PathVariable("formId") UUID formId,
+            @PathVariable("accessorId") UUID accessorId,
+            @RequestBody @Valid MatchesEitherFormAccessorRoleReqDto req
+    ) {
+        return formAccessorService.matchesEitherFormAccessorRole(
+                formId,
+                accessorId,
+                req.getRolesToMatch().toArray(new FormAccessorRole[0])
+        );
     }
 
 }

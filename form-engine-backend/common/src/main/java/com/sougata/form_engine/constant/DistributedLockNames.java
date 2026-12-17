@@ -1,7 +1,6 @@
 package com.sougata.form_engine.constant;
 
 import com.sougata.form_engine.constant.cache.CommonCacheNames;
-
 import org.springframework.data.domain.Pageable;
 
 import java.util.Map;
@@ -55,5 +54,33 @@ public final class DistributedLockNames {
 
     public static String defaultFormSettingsDbLoad(UUID userId) {
         return "defaultFormSettingsDbLoadLock" + CommonCacheNames.SEPARATOR + userId;
+    }
+
+    public static String formResponseDbLoad(UUID formId, UUID formResponseId) {
+        return "formResponseDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + formResponseId;
+    }
+
+    public static String isResponseAlreadySubmittedDbLoad(UUID formId, String responderId) {
+        return "isResponseAlreadySubmittedDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + responderId;
+    }
+
+    public static String recentlyUsedTemplatesDbLoad(UUID userId) {
+        return "recentlyUsedTemplatesDbLoadLock" + CommonCacheNames.SEPARATOR + userId;
+    }
+
+    public static String templateDetailsDbLoad(Long templateId) {
+        return "templateDetailsDbLoadLock" + CommonCacheNames.SEPARATOR + templateId;
+    }
+
+    public static String templateSummariesDbLoad() {
+        return "templateSummariesDbLoadLock";
+    }
+
+    public static String formAccessorsDbLoad(UUID formId, Pageable pageable) {
+        return "formAccessorsDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + pageable.getPageNumber() + CommonCacheNames.SEPARATOR + pageable.getPageSize();
+    }
+
+    public static String matchesEitherFormAccessorRoleDbLoad(UUID formId, UUID userId, FormAccessorRole[] rolesToMatch) {
+        return null;
     }
 }

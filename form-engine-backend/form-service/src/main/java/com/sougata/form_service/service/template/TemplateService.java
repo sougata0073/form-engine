@@ -7,5 +7,6 @@ import java.util.UUID;
 
 public interface TemplateService {
     TemplateSummariesDto getAllTemplateSummaries(UUID userId);
+
     TemplateToFormBuildResDto buildFormFromTemplate(Long templateId, UUID userId);
 }

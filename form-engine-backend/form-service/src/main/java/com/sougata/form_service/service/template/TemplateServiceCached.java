@@ -11,5 +11,5 @@ public interface TemplateServiceCached {
 
     TemplateDetails getTemplateDetails(Long templateId);
 
-    TemplateDetails loadTemplateDetailsFromDb(Long templateId);
+    List<TemplateSummaryDto> getAllTemplateSummaries();
 }

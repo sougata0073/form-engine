@@ -4,14 +4,13 @@ import com.sougata.form_data_service.model.FormResponse;
 import com.sougata.form_data_service.model.FormResponseUser;
 import com.sougata.form_data_service.repository.FormResponseRepository;
 import com.sougata.form_data_service.repository.FormResponseUserRepository;
-import com.sougata.form_data_service.service.FormDataServiceCached;
+import com.sougata.form_data_service.service.FormDataServiceAsync;
 import com.sougata.form_data_service.service.responseManager.ResponseManagerFactory;
-import com.sougata.form_engine.constant.cache.FormDataCacheNames;
 import com.sougata.form_engine.dto.formResponse.individual.FormResponseIndividualDtoNoPage;
 import com.sougata.form_engine.dto.formResponse.individual.QuestionResponseIndividualDto;
 import com.sougata.form_engine.dto.others.IsResponseSubmittedDto;
 import lombok.RequiredArgsConstructor;
-import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -20,18 +19,15 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class FormDataServiceCachedImpl implements FormDataServiceCached {
+public class FormDataServiceAsyncImpl implements FormDataServiceAsync {
 
     private final FormResponseRepository formResponseRepository;
     private final ResponseManagerFactory responseManagerFactory;
     private final FormResponseUserRepository formResponseUserRepository;
 
+    @Async
     @Override
-    @Cacheable(
-            cacheNames = {FormDataCacheNames.FORM_RESPONSE_NO_PAGE},
-            key = "'formId=' + #formId + '::formResponseId=' + #formResponseId"
-    )
-    public FormResponseIndividualDtoNoPage getFormResponse(UUID formId, UUID formResponseId) {
+    public CompletableFuture<FormResponseIndividualDtoNoPage> getFormResponse(UUID formId, UUID formResponseId) {
         var formResponseKey = new FormResponse.PartitionKey(formId, formResponseId);
 
         var formResponse = formResponseRepository.findById(formResponseKey)
@@ -60,21 +56,22 @@ public class FormDataServiceCachedImpl implements FormDataServiceCached {
                         .toList()
                 ).join();
 
-        return new FormResponseIndividualDtoNoPage(
-                formResponse.getKey().getFormResponseId(),
-                formResponse.getResponderId(),
-                responses
+        return CompletableFuture.completedFuture(
+                new FormResponseIndividualDtoNoPage(
+                        formResponse.getKey().getFormResponseId(),
+                        formResponse.getResponderId(),
+                        responses
+                )
         );
     }
 
+    @Async
     @Override
-    @Cacheable(
-            cacheNames = {FormDataCacheNames.IS_RESPONSE_ALREADY_SUBMITTED},
-            key = "'formId=' + #formId + '::responderId=' + #responderId"
-    )
-    public IsResponseSubmittedDto getIsResponseAlreadySubmitted(UUID formId, String responderId) {
-        return new IsResponseSubmittedDto(
-                formResponseUserRepository.existsById(new FormResponseUser.PartitionKey(formId, responderId))
+    public CompletableFuture<IsResponseSubmittedDto> getIsResponseAlreadySubmitted(UUID formId, String responderId) {
+        return CompletableFuture.completedFuture(
+                new IsResponseSubmittedDto(
+                        formResponseUserRepository.existsById(new FormResponseUser.PartitionKey(formId, responderId))
+                )
         );
     }
 

@@ -21,7 +21,9 @@ public class TemplateController {
     private final TemplateService templateService;
 
     @GetMapping
-    public TemplateSummariesDto getAllTemplateSummaries(@RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId) {
+    public TemplateSummariesDto getAllTemplateSummaries(
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
+    ) {
         return templateService.getAllTemplateSummaries(userId);
     }
 

@@ -11,7 +11,8 @@ import com.sougata.form_data_service.model.FormResponseUser;
 import com.sougata.form_data_service.repository.FormResponseRepository;
 import com.sougata.form_data_service.repository.FormResponseUserRepository;
 import com.sougata.form_data_service.service.FormDataService;
-import com.sougata.form_data_service.service.FormDataServiceCached;
+import com.sougata.form_data_service.service.FormDataServiceAsync;
+import com.sougata.form_data_service.service.CommonService;
 import com.sougata.form_data_service.service.responseManager.ResponseManagerFactory;
 import com.sougata.form_data_service.util.CacheUtil;
 import com.sougata.form_engine.constant.*;
@@ -20,6 +21,7 @@ import com.sougata.form_engine.constant.cache.FormDataCacheNames;
 import com.sougata.form_engine.constant.messaging.MessagingChannelNames;
 import com.sougata.form_engine.dto.form.FormResponsePutReqDto;
 import com.sougata.form_engine.dto.form.FormResponsePutResDto;
+import com.sougata.form_engine.dto.formResponse.individual.FormResponseIndividualDtoNoPage;
 import com.sougata.form_engine.dto.messaging.FormResponseDeleteMessage;
 import com.sougata.form_engine.dto.messaging.FormResponseSavedMessage;
 import com.sougata.form_engine.dto.others.IsResponseSubmittedDto;
@@ -56,8 +58,9 @@ public class FormDataServiceImpl implements FormDataService {
     private final FormResponseServiceFeignClient formResponseServiceFeignClient;
     private final AppConfiguration appConfiguration;
     private final RedissonClient redissonClient;
-    private final FormDataServiceCached formDataServiceCached;
+    private final FormDataServiceAsync formDataServiceAsync;
     private final AuthServiceFeignClient authServiceFeignClient;
+    private final CommonService commonService;
 
     @Override
     public FormResponsePutResDto saveFormResponse(final UUID formId, final FormResponsePutReqDto req, final UUID responderId, final String clientIps) {
@@ -131,7 +134,7 @@ public class FormDataServiceImpl implements FormDataService {
             formResponseUserRedisLock.lock();
 
             if (formDetails.getFormInfo().getResponseSettings().getSingleResponseOnly()
-                    && formDataServiceCached.getIsResponseAlreadySubmitted(formId, responderId == null ? clientIps : responderId.toString()).getIsSubmitted()
+                    && getIsResponseAlreadySubmitted(formId, responderId == null ? clientIps : responderId.toString()).getIsSubmitted()
             ) {
                 throw new FormSubmitException("You have already submitted a response for this form.");
             }
@@ -224,7 +227,7 @@ public class FormDataServiceImpl implements FormDataService {
 
     @Override
     public SuccessMessageDto deleteFormResponse(UUID formId, UUID formResponseId) {
-        var formResponses = formDataServiceCached.getFormResponse(formId, formResponseId);
+        var formResponses = getFormResponse(formId, formResponseId);
 
         var savedFormResponse = formResponseRepository.findById(new FormResponse.PartitionKey(formId, formResponseId))
                 .orElseThrow(
@@ -256,5 +259,23 @@ public class FormDataServiceImpl implements FormDataService {
         );
 
         return SuccessMessageDto.create("Response deleted successfully. Form id: " + formId + " Form response ID: " + formResponseId);
+    }
+
+    @Override
+    public FormResponseIndividualDtoNoPage getFormResponse(UUID formId, UUID formResponseId) {
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.formResponseDbLoad(formId, formResponseId),
+                CacheUtil.buildKey(FormDataCacheNames.FORM_RESPONSE_NO_PAGE, "formId=" + formId, "formResponseId=" + formResponseId),
+                () -> formDataServiceAsync.getFormResponse(formId, formResponseId)
+        );
+    }
+
+    @Override
+    public IsResponseSubmittedDto getIsResponseAlreadySubmitted(UUID formId, String responderId) {
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.isResponseAlreadySubmittedDbLoad(formId, responderId),
+                CacheUtil.buildKey(FormDataCacheNames.IS_RESPONSE_ALREADY_SUBMITTED, "formId=" + formId, "responderId=" + responderId),
+                () -> formDataServiceAsync.getIsResponseAlreadySubmitted(formId, responderId)
+        );
     }
 }

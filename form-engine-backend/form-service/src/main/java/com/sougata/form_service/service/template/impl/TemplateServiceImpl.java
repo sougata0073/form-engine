@@ -10,7 +10,7 @@ import com.sougata.form_service.repository.template.TemplateRepository;
 import com.sougata.form_service.service.formSchema.FormService;
 import com.sougata.form_service.service.template.TemplateService;
 import com.sougata.form_service.service.template.TemplateServiceCached;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class TemplateServiceImpl implements TemplateService {
 
     private final TemplateRepository templateRepository;
@@ -25,18 +26,10 @@ public class TemplateServiceImpl implements TemplateService {
     private final TemplateServiceCached templateServiceCached;
     private final FormService formService;
 
-    @Autowired
-    public TemplateServiceImpl(TemplateRepository templateRepository, RecentlyUsedTemplateRepository recentlyUsedTemplateRepository, TemplateServiceCached templateServiceCached, FormService formService) {
-        this.templateRepository = templateRepository;
-        this.recentlyUsedTemplateRepository = recentlyUsedTemplateRepository;
-        this.templateServiceCached = templateServiceCached;
-        this.formService = formService;
-    }
-
     @Override
     public TemplateSummariesDto getAllTemplateSummaries(UUID userId) {
         var recentTemplates = templateServiceCached.getRecentlyUsedTemplates(userId);
-        var allTemplates = templateRepository.getAllTemplateSummaries();
+        var allTemplates = templateServiceCached.getAllTemplateSummaries();
 
         var merged = new ArrayList<TemplateSummaryDto>();
 

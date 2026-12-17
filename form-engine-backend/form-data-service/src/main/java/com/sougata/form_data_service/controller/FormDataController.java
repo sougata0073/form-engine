@@ -1,7 +1,6 @@
 package com.sougata.form_data_service.controller;
 
 import com.sougata.form_data_service.service.FormDataService;
-import com.sougata.form_data_service.service.FormDataServiceCached;
 import com.sougata.form_engine.constant.HttpHeaderConstant;
 import com.sougata.form_engine.constant.cache.FormDataCacheNames;
 import com.sougata.form_engine.dto.form.FormResponsePutReqDto;
@@ -24,7 +23,6 @@ import java.util.UUID;
 public class FormDataController {
 
     private final FormDataService formDataService;
-    private final FormDataServiceCached formDataServiceCached;
 
     @PostMapping(path = "{formId}/responses")
     public ResponseEntity<FormResponsePutResDto> saveFormResponse(
@@ -42,7 +40,7 @@ public class FormDataController {
             @PathVariable("formId") UUID formId,
             @PathVariable("formResponseId") UUID formResponseId
     ) {
-        return formDataServiceCached.getFormResponse(formId, formResponseId);
+        return formDataService.getFormResponse(formId, formResponseId);
     }
 
     @DeleteMapping(path = "{formId}/responses/{formResponseId}")
@@ -62,7 +60,7 @@ public class FormDataController {
             @PathVariable("formId") UUID formId,
             @PathVariable("responderId") String responderId
     ) {
-        return formDataServiceCached.getIsResponseAlreadySubmitted(formId, responderId);
+        return formDataService.getIsResponseAlreadySubmitted(formId, responderId);
     }
 
 }

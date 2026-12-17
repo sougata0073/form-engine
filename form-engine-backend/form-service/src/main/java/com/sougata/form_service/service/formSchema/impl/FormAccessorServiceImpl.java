@@ -1,5 +1,6 @@
 package com.sougata.form_service.service.formSchema.impl;
 
+import com.sougata.form_engine.constant.DistributedLockNames;
 import com.sougata.form_engine.constant.FormAccessorRole;
 import com.sougata.form_engine.constant.FormOwnershipFailureReason;
 import com.sougata.form_engine.constant.UserIdType;
@@ -13,8 +14,8 @@ import com.sougata.form_service.configuration.AppConfiguration;
 import com.sougata.form_service.feignClient.AuthServiceFeignClient;
 import com.sougata.form_service.repository.formSchema.FormAccessorRepository;
 import com.sougata.form_service.repository.formSchema.FormRepository;
+import com.sougata.form_service.service.common.CommonService;
 import com.sougata.form_service.service.formSchema.FormAccessorService;
-import com.sougata.form_service.service.formSchema.FormServiceCached;
 import com.sougata.form_service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RedissonClient;
@@ -24,69 +25,81 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class FormAccessorServiceImpl implements FormAccessorService {
 
-    private final FormServiceCached formServiceCached;
     private final RedisTemplate<String, Object> redisTemplate;
     private final AppConfiguration appConfiguration;
     private final FormAccessorRepository formAccessorRepository;
     private final AuthServiceFeignClient authServiceFeignClient;
     private final FormRepository formRepository;
     private final RedissonClient redissonClient;
+    private final CommonService commonService;
 
     @Override
     public FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable) {
-        var formAccessors = formAccessorRepository.findAllByFormId(formId, pageable);
 
-        var userEmailIds = formAccessors
-                .stream()
-                .map(fa -> fa.get("userEmailId", String.class))
-                .toList();
+        Supplier<CompletableFuture<FormAccessorsDto>> dbLoaderFn = () -> {
+            var formAccessors = formAccessorRepository.findAllByFormId(formId, pageable);
 
-        var formAccessorsMap = formAccessors.stream().collect(Collectors.toMap(
-                fa -> fa.get("userEmailId", String.class),
-                Function.identity()
-        ));
+            var userEmailIds = formAccessors
+                    .stream()
+                    .map(fa -> fa.get("userEmailId", String.class))
+                    .toList();
 
-        var userSummaries = authServiceFeignClient.getUserSummaries(userEmailIds, UserIdType.EMAIL)
-                .getUserSummaries();
-
-        var userSummariesMap = userSummaries.stream().filter(Objects::nonNull).collect(Collectors.toMap(
-                UserSummaryDto::getEmail, Function.identity()
-        ));
-
-        var result = userEmailIds.stream().map(email -> {
-
-            var res = new FormAccessorDto();
-            var userSummary = userSummariesMap.get(email);
-
-            if (userSummary == null) {
-                res.setEmail(email);
-                res.setUserName(email);
-            } else {
-                res.setUserId(userSummary.getUserId());
-                res.setEmail(userSummary.getEmail());
-                res.setUserName(userSummary.getUserName());
-                res.setGoogleId(userSummary.getGoogleId());
-                res.setAvatarUrl(userSummary.getAvatarUrl());
-            }
-
-            res.setRole(FormAccessorRole.valueOf(
-                    formAccessorsMap.get(email).get("role", String.class)
+            var formAccessorsMap = formAccessors.stream().collect(Collectors.toMap(
+                    fa -> fa.get("userEmailId", String.class),
+                    Function.identity()
             ));
 
-            return res;
-        }).toList();
+            var userSummaries = authServiceFeignClient.getUserSummaries(userEmailIds, UserIdType.EMAIL)
+                    .getUserSummaries();
 
-        return new FormAccessorsDto(result);
+            var userSummariesMap = userSummaries.stream().filter(Objects::nonNull).collect(Collectors.toMap(
+                    UserSummaryDto::getEmail, Function.identity()
+            ));
+
+            var result = userEmailIds.stream().map(email -> {
+
+                var res = new FormAccessorDto();
+                var userSummary = userSummariesMap.get(email);
+
+                if (userSummary == null) {
+                    res.setEmail(email);
+                    res.setUserName(email);
+                } else {
+                    res.setUserId(userSummary.getUserId());
+                    res.setEmail(userSummary.getEmail());
+                    res.setUserName(userSummary.getUserName());
+                    res.setGoogleId(userSummary.getGoogleId());
+                    res.setAvatarUrl(userSummary.getAvatarUrl());
+                }
+
+                res.setRole(FormAccessorRole.valueOf(
+                        formAccessorsMap.get(email).get("role", String.class)
+                ));
+
+                return res;
+            }).toList();
+
+            return CompletableFuture.completedFuture(new FormAccessorsDto(result));
+        };
+
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.formAccessorsDbLoad(formId, pageable),
+                CacheUtil.buildKey(FormCacheNames.FORM_ACCESSORS, "formId=" + formId, "pageNumber=" + pageable.getPageNumber(), "pageSize=" + pageable.getPageSize()),
+                dbLoaderFn
+        );
     }
 
     @Override
@@ -260,5 +273,19 @@ public class FormAccessorServiceImpl implements FormAccessorService {
         rKeys.deleteByPattern(formAccessorsCacheKeyPattern);
 
         return new FormOwnershipTransferResDto(true, null);
+    }
+
+    // TODO: Dont cache in repository
+    @Override
+    public MatchesEitherFormAccessorRoleResDto matchesEitherFormAccessorRole(UUID formId, UUID userId, FormAccessorRole... rolesToMatch) {
+        var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
+
+        var roleOptional = formAccessorRepository.findRoleByFormIdAndUserEmailId(formId, userSummary.getEmail());
+
+        var matches = roleOptional.filter(formAccessorRole ->
+                Arrays.stream(rolesToMatch).anyMatch(role -> role == FormAccessorRole.valueOf(formAccessorRole))
+        ).isPresent();
+
+        return new MatchesEitherFormAccessorRoleResDto(matches);
     }
 }

@@ -1,12 +1,9 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FormResponseCount } from '../model/form/form-response-count';
 import { QuestionSummariesRes } from '../model/question/question-summaries-res';
 import { ResponseSummaryRes } from '../model/edit-form/responses/summary/response-summary-res';
-import { AnyResponseQuestionSummary } from '../type/any-response-question-summary';
 import { FormResponseSummaries } from '../model/form/form-response-summaries';
 import { ResponseSummary } from '../model/edit-form/responses/summary/response-summary';
-import { FormDetails } from '../model/form/form-details';
 import { ResponseIndividualRes } from '../model/edit-form/responses/individual/response-individual-res';
 import { SuccessMessage } from '../model/common/success-message';
 
