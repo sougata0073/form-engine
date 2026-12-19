@@ -80,7 +80,7 @@ public final class DistributedLockNames {
         return "formAccessorsDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + pageable.getPageNumber() + CommonCacheNames.SEPARATOR + pageable.getPageSize();
     }
 
-    public static String matchesEitherFormAccessorRoleDbLoad(UUID formId, UUID userId, FormAccessorRole[] rolesToMatch) {
-        return null;
+    public static String formAccessorRoleDbLoad(UUID formId, String email) {
+        return "formAccessorRoleDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + email;
     }
 }

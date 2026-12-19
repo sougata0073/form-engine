@@ -21,6 +21,7 @@ import { DatePipe } from '@angular/common';
 import { FormInfoUpdateReq } from '../../model/form/form-info-update-req';
 import { FormGeneralSettingsUpdateReq } from '../../model/form/form-general-settings-update-req';
 import { EditFormStateService } from '../../service/edit-form-state-service';
+import { ShareFormDialog } from '../share-form-dialog/share-form-dialog';
 
 @Component({
   selector: 'app-published-options-dialog',
@@ -122,6 +123,14 @@ export class PublishedOptionsDialog implements OnInit {
         .subscribe(() => {
           this.dialogRef.close();
         });
+    });
+  }
+
+  protected onManageRespondersClick() {
+    const ref = this.dialog.open(ShareFormDialog);
+
+    ref.afterOpened().subscribe(() => {
+      this.dialogRef.close();
     });
   }
 }

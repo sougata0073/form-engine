@@ -28,6 +28,8 @@ export class EditFormResponseSummaryParagraph
     this.isNextPageLoading.set(false);
 
     this.responses.set([]);
+
+    this.loadNextPage()
   }
 
   loadNextPage() {

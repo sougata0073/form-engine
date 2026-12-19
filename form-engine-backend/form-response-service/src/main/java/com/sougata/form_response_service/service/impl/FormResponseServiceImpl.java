@@ -40,7 +40,7 @@ public class FormResponseServiceImpl implements FormResponseService {
     public ResponseSummaryDto<?> getResponseSummary(UUID formId, Long questionId, Pageable pageable) {
         return commonService.cacheInFlightWrapper(
                 DistributedLockNames.responseSummaryDbLoad(formId, questionId, pageable),
-                CacheUtil.buildKey(FormResponseCacheNames.RESPONSE_SUMMARY, "formId=" + formId + "questionId=" + questionId, "pageNumber=" + pageable.getPageNumber(), "pageSize=" + pageable.getPageSize()),
+                CacheUtil.buildKey(FormResponseCacheNames.RESPONSE_SUMMARY, "formId=" + formId, "questionId=" + questionId, "pageNumber=" + pageable.getPageNumber(), "pageSize=" + pageable.getPageSize()),
                 () -> formResponseServiceAsync.getResponseSummary(formId, questionId, pageable)
         );
     }
@@ -49,7 +49,7 @@ public class FormResponseServiceImpl implements FormResponseService {
     public FormResponseSummariesDto getFormResponseSummaries(UUID formId, Long questionId, String formResponsesIdentifier, Pageable pageable) {
         return commonService.cacheInFlightWrapper(
                 DistributedLockNames.formResponseSummariesDbLoad(formId, questionId, formResponsesIdentifier, pageable),
-                CacheUtil.buildKey(FormResponseCacheNames.FORM_RESPONSE_SUMMARIES, "formId=" + formId, "questionId=" + questionId, "formResponseIdentifier=" + formResponsesIdentifier),
+                CacheUtil.buildKey(FormResponseCacheNames.FORM_RESPONSE_SUMMARIES, "formId=" + formId, "questionId=" + questionId, "formResponseIdentifier=" + formResponsesIdentifier, "pageNumber=" + pageable.getPageNumber(), "pageSize=" + pageable.getPageSize()),
                 () -> formResponseServiceAsync.getFormResponseSummaries(formId, questionId, formResponsesIdentifier, pageable)
         );
     }
@@ -67,7 +67,7 @@ public class FormResponseServiceImpl implements FormResponseService {
     public FormResponseIndividualDto getIndividualFormResponseByPage(UUID formId, Long page) {
         return commonService.cacheInFlightWrapper(
                 DistributedLockNames.individualFormResponseByPageDbLoad(formId, page),
-                CacheUtil.buildKey(FormResponseCacheNames.RESPONSE_SUMMARIES, formId),
+                CacheUtil.buildKey(FormResponseCacheNames.FORM_RESPONSE_BY_PAGE, "formId=" + formId, "page=" + page),
                 () -> formResponseServiceAsync.getIndividualFormResponseByPage(formId, page)
         );
     }

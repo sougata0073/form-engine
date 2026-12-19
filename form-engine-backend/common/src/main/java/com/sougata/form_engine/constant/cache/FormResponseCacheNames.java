@@ -8,6 +8,6 @@ public final class FormResponseCacheNames {
     public static final String FORM_RESPONSE_SUMMARIES = "formResponseSummaries";
     public static final String RESPONSE_SUMMARY = "responseSummary";
     public static final String FORM_RESPONSE = "formResponse";
-    public static final String FORM_RESPONSE_BY_PAGE = "FormResponseByPage";
+    public static final String FORM_RESPONSE_BY_PAGE = "formResponseByPage";
 
 }

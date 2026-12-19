@@ -64,11 +64,13 @@ public class CommonServiceImpl implements CommonService {
 
             var dbResult = (T) future.join();
 
-            redisTemplate.opsForValue().set(
-                    cacheKey,
-                    dbResult,
-                    Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
-            );
+            if (dbResult != null) {
+                redisTemplate.opsForValue().set(
+                        cacheKey,
+                        dbResult,
+                        Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
+                );
+            }
 
             return dbResult;
 

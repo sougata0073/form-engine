@@ -1,9 +1,7 @@
 package com.sougata.form_service.repository.formSchema;
 
-import com.sougata.form_engine.constant.cache.FormCacheNames;
 import com.sougata.form_service.model.formSchema.FormAccessor;
 import jakarta.persistence.Tuple;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -59,17 +57,12 @@ public interface FormAccessorRepository extends JpaRepository<FormAccessor, Long
             """, nativeQuery = true)
     void insertUpdateFormAccessors(UUID formId, String formAccessorsJson);
 
-    @Cacheable(
-            cacheNames = {FormCacheNames.FORM_ACCESSOR_ROLE},
-            key = "'formId=' + #formId + '::userEmailId=' + #userEmailId",
-            unless = "#result == null"
-    )
     @Query(value = """
             select fa.role
             from form_schema.form_accessors fa
             where fa.form_id = :formId
             and fa.user_email_id = :userEmailId
             """, nativeQuery = true)
-    Optional<String> findRoleByFormIdAndUserEmailId(UUID formId, String userEmailId);
+    String findRoleByFormIdAndUserEmailId(UUID formId, String userEmailId);
 
 }

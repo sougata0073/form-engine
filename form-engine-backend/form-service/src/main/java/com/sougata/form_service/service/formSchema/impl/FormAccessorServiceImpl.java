@@ -25,10 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -275,14 +272,22 @@ public class FormAccessorServiceImpl implements FormAccessorService {
         return new FormOwnershipTransferResDto(true, null);
     }
 
-    // TODO: Dont cache in repository
     @Override
     public MatchesEitherFormAccessorRoleResDto matchesEitherFormAccessorRole(UUID formId, UUID userId, FormAccessorRole... rolesToMatch) {
         var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
 
-        var roleOptional = formAccessorRepository.findRoleByFormIdAndUserEmailId(formId, userSummary.getEmail());
+        Supplier<CompletableFuture<String>> roleDbLoaderFn = () ->
+                CompletableFuture.completedFuture(
+                        formAccessorRepository.findRoleByFormIdAndUserEmailId(formId, userSummary.getEmail())
+                );
 
-        var matches = roleOptional.filter(formAccessorRole ->
+        var dbRole = commonService.cacheInFlightWrapper(
+                DistributedLockNames.formAccessorRoleDbLoad(formId, userSummary.getEmail()),
+                CacheUtil.buildKey(FormCacheNames.FORM_ACCESSOR_ROLE, "formId=" + formId, "userEmailId=" + userSummary.getEmail()),
+                roleDbLoaderFn
+        );
+
+        var matches = Optional.ofNullable(dbRole).filter(formAccessorRole ->
                 Arrays.stream(rolesToMatch).anyMatch(role -> role == FormAccessorRole.valueOf(formAccessorRole))
         ).isPresent();
 

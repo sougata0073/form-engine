@@ -29,7 +29,13 @@ export class EditFormResponseSummaryFileUpload extends EditFormResponseSummaryCo
   }
 
   override onReesponseSummaryChange(): void {
-    
+    this.pageNumber = 0;
+    this.hasMoreItems = true;
+    this.isNextPageLoading.set(false);
+
+    this.responses.set([]);
+
+    this.loadNextPage()
   }
 
   loadNextPage() {

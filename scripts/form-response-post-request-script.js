@@ -10,7 +10,7 @@ const JWT_TOKENS = [
 const VIEW_URL = "http://localhost:8083/api/v1/forms";
 const RESPONSE_URL = "http://localhost:8083/api/v1/form-data";
 
-const NUMBER_OF_REQUESTS = 5000;
+const NUMBER_OF_REQUESTS = 10000;
 const CONCURRENCY = 1000;
 
 const RESPOND_TO_ALL_QUESTIONS = true;
@@ -208,7 +208,8 @@ function generatePayload(form, index) {
       const maxRating = question.maxRatingNumber ?? 10;
 
       response = {
-        rating: Math.floor(Math.random() * maxRating) + 1,
+        // rating: Math.floor(Math.random() * maxRating) + 1,
+        rating: 1,
         questionId,
         questionType,
       };

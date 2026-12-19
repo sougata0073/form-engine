@@ -38,7 +38,7 @@ export class EditFormResponseSummaryDateTime extends EditFormResponseSummaryComp
 
     this.responses.set([]);
 
-    // this.loadNextPage()
+    this.loadNextPage()
   }
 
   loadNextPage() {

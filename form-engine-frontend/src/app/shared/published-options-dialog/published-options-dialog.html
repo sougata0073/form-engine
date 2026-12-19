@@ -78,10 +78,15 @@
       <p>Responders</p>
       <div class="responder-manage-action">
         <div class="responder-manage-action-label-container">
-          <mat-icon fontIcon="public" />
-          <p>Anyone with the link</p>
+          @if (formInfo()?.generalSettings?.canAnyoneRespond) { 
+            <mat-icon fontIcon="public" />
+            <p>Anyone with the link</p>
+          } @else {
+            <mat-icon fontIcon="group" />
+            <p>Specific people</p>
+          }
         </div>
-        <button matButton>Manage</button>
+        <button matButton (click)="onManageRespondersClick()">Manage</button>
       </div>
     </div>
   </div>

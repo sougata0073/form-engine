@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal } from '@angular/core';
 import {
   ApexAnnotations,
   ApexAxisChartSeries,
@@ -62,7 +62,7 @@ export class EditFormResponseSummaryRating
 {
   protected chartOptions: Partial<ChartOptions> | null = null;
   protected ratingNums = signal<number[]>([]);
-  protected ceilAvgRating = signal<number>(0);
+  protected ceilAvgRating = computed(() => Math.ceil(+this.responseSummary().averageRating));
 
   ngOnInit() {
     this.initialize();
@@ -82,7 +82,6 @@ export class EditFormResponseSummaryRating
 
   private initialize(enableAnimations: boolean = true) {
     this.ratingNums.set(ArrayUtil.fillByNumbers(1, this.responseSummary().maxRatingNumber));
-    this.ceilAvgRating.set(Math.ceil(+this.responseSummary().averageRating));
     this.chartOptions = {
       series: [
         {
