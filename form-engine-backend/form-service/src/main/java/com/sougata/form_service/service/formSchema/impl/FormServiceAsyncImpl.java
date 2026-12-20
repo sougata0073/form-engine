@@ -1,8 +1,6 @@
 package com.sougata.form_service.service.formSchema.impl;
 
-import com.sougata.form_engine.dto.form.FormDefaultSettingsDto;
-import com.sougata.form_engine.dto.form.FormDetailsDto;
-import com.sougata.form_engine.dto.form.FormInfoDto;
+import com.sougata.form_engine.dto.form.*;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_service.exception.FormNotFoundException;
 import com.sougata.form_service.model.formSchema.Form;
@@ -15,7 +13,6 @@ import com.sougata.form_service.service.formSchema.FormServiceAsync;
 import com.sougata.form_service.service.formSchema.questionManager.QuestionManagerFactory;
 import com.sougata.form_service.util.MappingUtil;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +35,6 @@ public class FormServiceAsyncImpl implements FormServiceAsync {
     private final FormDefaultSettingsRepository formDefaultSettingsRepository;
 
     @Override
-    @Async
     public CompletableFuture<FormInfoDto> loadFormInfoFromDb(UUID formId) {
         Form f = formRepository.findById(formId).orElseThrow(() -> new FormNotFoundException(formId));
 
@@ -46,7 +42,6 @@ public class FormServiceAsyncImpl implements FormServiceAsync {
     }
 
     @Override
-    @Async
     @SuppressWarnings("unchecked")
     @Transactional(readOnly = true)
     public CompletableFuture<FormDetailsDto> loadFormDetailsFromDb(UUID formId) {
@@ -90,7 +85,6 @@ public class FormServiceAsyncImpl implements FormServiceAsync {
     }
 
     @Override
-    @Async
     public CompletableFuture<FormDefaultSettingsDto> loadDefaultFormSettingsFromDb(UUID userId) {
         var defSettings = formDefaultSettingsRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("Form default settings not found for user ID: " + userId));
@@ -102,4 +96,14 @@ public class FormServiceAsyncImpl implements FormServiceAsync {
         );
     }
 
+    @Override
+    public CompletableFuture<FormSummariesDto> getRecentForms(UUID userId) {
+        var forms = formRepository.findByUserIdOrderByLastOpenedOnDesc(userId)
+                .stream()
+                .map(f ->
+                        new FormSummaryDto(f.getId(), f.getName(), f.getLastOpenedOn())
+                ).toList();
+
+        return CompletableFuture.completedFuture(new FormSummariesDto(forms));
+    }
 }

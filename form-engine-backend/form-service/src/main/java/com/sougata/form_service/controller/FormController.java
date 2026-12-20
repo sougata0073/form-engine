@@ -18,7 +18,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -198,11 +197,10 @@ public class FormController {
     }
 
     @GetMapping(path = "recent")
-    @Cacheable(cacheNames = {FormCacheNames.RECENT_FORMS}, key = "#userId")
     public FormSummariesDto getRecentForms(
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
-        return formService.getRecentForms(userId);
+        return formServiceCached.getRecentForms(userId);
     }
 
     @GetMapping(path = "default-settings")
@@ -222,10 +220,6 @@ public class FormController {
     }
 
     @GetMapping(path = "{formId}/accessors")
-    @Cacheable(
-            cacheNames = {FormCacheNames.FORM_ACCESSORS},
-            key = "'formId=' + #formId + '::pageNumber=' + #pageable.pageNumber + '::pageSize=' + #pageable.pageSize"
-    )
     @PreAuthorize("@formSecurityService.canGetFormAccessors(#formId, #userId)")
     public FormAccessorsDto getFormAccessors(
             @PathVariable("formId") UUID formId,

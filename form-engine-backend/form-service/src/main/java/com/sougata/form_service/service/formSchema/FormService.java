@@ -18,8 +18,6 @@ public interface FormService {
 
     FormDetailsDto viewForm(UUID id, UUID userId, String clientIps);
 
-    FormSummariesDto getRecentForms(UUID userId);
-
     Form getFormById(UUID id);
 
     SuccessMessageDto deleteForm(UUID formId, UUID userId);

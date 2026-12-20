@@ -83,4 +83,24 @@ public final class DistributedLockNames {
     public static String formAccessorRoleDbLoad(UUID formId, String email) {
         return "formAccessorRoleDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + email;
     }
+
+    public static String questionDetailsDbLoad(UUID formId, Long questionId) {
+        return "questionDetailsDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + questionId;
+    }
+
+    public static String questionSummariesDbLoad(UUID formId) {
+        return "questionSummariesDbLoadLock" + CommonCacheNames.SEPARATOR + formId;
+    }
+
+    public static String questionSummaryDbLoad(UUID formId, Long questionId) {
+        return "questionSummaryDbLoadLock" + CommonCacheNames.SEPARATOR + formId + CommonCacheNames.SEPARATOR + questionId;
+    }
+
+    public static String fileTypeDbLoad(String category) {
+        return "fileTypeDbLoadLock" + CommonCacheNames.SEPARATOR + category;
+    }
+
+    public static String recentFormsDbLoad(UUID userId) {
+        return "recentFormsDbLoadLock" + CommonCacheNames.SEPARATOR + userId;
+    }
 }

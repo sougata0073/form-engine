@@ -17,7 +17,6 @@ import com.sougata.form_response_service.service.FormResponseServiceAsync;
 import com.sougata.form_response_service.service.responseManager.ResponseManagerFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,7 +38,6 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
     private final FormResponseIndividualRepository formResponseIndividualRepository;
 
     @Override
-    @Async
     @Transactional(readOnly = true)
     public CompletableFuture<ResponseSummaryResDto> getResponseSummaries(UUID formId) {
         var questions = formServiceFeignClient.getFormDetails(formId).getQuestions();
@@ -65,7 +63,6 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
     }
 
     @Override
-    @Async
     public CompletableFuture<ResponseSummaryDto<?>> getResponseSummary(UUID formId, Long questionId, Pageable pageable) {
         var question = formServiceFeignClient.getQuestionDetails(formId, questionId);
         var manager = responseManagerFactory.get(question.getQuestionType());
@@ -81,7 +78,6 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
     }
 
     @Override
-    @Async
     public CompletableFuture<FormResponseSummariesDto> getFormResponseSummaries(UUID formId, Long questionId, String formResponsesIdentifier, Pageable pageable) {
         var questionSummary = formServiceFeignClient.getQuestionSummary(formId, questionId);
         var manager = responseManagerFactory.get(questionSummary.getQuestionType());
@@ -116,7 +112,6 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
     }
 
     @Override
-    @Async
     public CompletableFuture<FormResponseIndividualDto> getIndividualFormResponse(UUID formId, UUID formResponseId) {
         var formResponsePage = formResponseIndividualRepository.getFormResponsePageByFormResponseId(formId, formResponseId);
 
@@ -137,7 +132,6 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
     }
 
     @Override
-    @Async
     public CompletableFuture<FormResponseIndividualDto> getIndividualFormResponseByPage(UUID formId, Long page) {
         var formResponseId = formResponseIndividualRepository.getFormResponseIdByFormResponsePage(formId, page);
 
@@ -154,22 +148,10 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
                 formResponseNoPage.getResponses()
         );
 
-//        // TODO
-//        var individualFormResponseByPageCacheKey = CacheUtil.buildKey(
-//                FormResponseCacheNames.FORM_RESPONSE_BY_PAGE, "formId=" + formId, "formResponseId=" + formResponseId, "page=" + page
-//        );
-//
-//        redisTemplate.opsForValue().set(
-//                individualFormResponseByPageCacheKey,
-//                individualFormResponse,
-//                Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
-//        );
-
         return CompletableFuture.completedFuture(individualFormResponse);
     }
 
     @Override
-    @Async
     public CompletableFuture<ResponseQuestionDto<? extends ResponseByQuestionResponse>> getResponseByQuestion(UUID formId, Long questionId, Map<String, String> extraParams, Pageable pageable) {
         var qSummary = formServiceFeignClient.getQuestionSummary(formId, questionId);
         var manager = responseManagerFactory.get(qSummary.getQuestionType());
@@ -188,7 +170,6 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
     }
 
     @Override
-    @Async
     public CompletableFuture<FormResponseCountDto> getFormResponseCount(UUID formId) {
         return CompletableFuture.completedFuture(
                 new FormResponseCountDto(

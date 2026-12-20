@@ -10,7 +10,6 @@ import com.sougata.form_engine.dto.formResponse.individual.FormResponseIndividua
 import com.sougata.form_engine.dto.formResponse.individual.QuestionResponseIndividualDto;
 import com.sougata.form_engine.dto.others.IsResponseSubmittedDto;
 import lombok.RequiredArgsConstructor;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -25,7 +24,6 @@ public class FormDataServiceAsyncImpl implements FormDataServiceAsync {
     private final ResponseManagerFactory responseManagerFactory;
     private final FormResponseUserRepository formResponseUserRepository;
 
-    @Async
     @Override
     public CompletableFuture<FormResponseIndividualDtoNoPage> getFormResponse(UUID formId, UUID formResponseId) {
         var formResponseKey = new FormResponse.PartitionKey(formId, formResponseId);
@@ -65,7 +63,6 @@ public class FormDataServiceAsyncImpl implements FormDataServiceAsync {
         );
     }
 
-    @Async
     @Override
     public CompletableFuture<IsResponseSubmittedDto> getIsResponseAlreadySubmitted(UUID formId, String responderId) {
         return CompletableFuture.completedFuture(

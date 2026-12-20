@@ -426,17 +426,6 @@ public class FormServiceImpl implements FormService {
     }
 
     @Override
-    public FormSummariesDto getRecentForms(UUID userId) {
-        var forms = formRepository.findByUserIdOrderByLastOpenedOnDesc(userId)
-                .stream()
-                .map(f ->
-                        new FormSummaryDto(f.getId(), f.getName(), f.getLastOpenedOn())
-                ).toList();
-
-        return new FormSummariesDto(forms);
-    }
-
-    @Override
     public Form getFormById(UUID id) {
         return formRepository.findById(id).orElseThrow(() -> new FormNotFoundException(id));
     }

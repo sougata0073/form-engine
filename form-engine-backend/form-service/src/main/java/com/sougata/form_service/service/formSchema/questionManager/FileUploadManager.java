@@ -12,9 +12,9 @@ import com.sougata.form_service.model.FileType;
 import com.sougata.form_service.model.formSchema.FileUpload;
 import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.model.formSchema.Question;
-import com.sougata.form_service.repository.FileTypeRepository;
 import com.sougata.form_service.repository.formSchema.FileUploadRepository;
 import com.sougata.form_service.repository.formSchema.QuestionRepository;
+import com.sougata.form_service.service.common.CommonService;
 import com.sougata.form_service.service.formSchema.FormService;
 import com.sougata.form_service.service.formSchema.FormServiceCached;
 import com.sougata.form_service.service.formSchema.QuestionManager;
@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -30,12 +31,12 @@ import java.util.stream.Collectors;
 public class FileUploadManager extends QuestionManager<FileUpload, FileUploadAddReqDto, FileUploadUpdateReqDto, FileUploadDetailsDto, FileUploadTemplateDetails> {
 
     private final FileUploadRepository fileUploadRepository;
-    private final FileTypeRepository fileTypeRepository;
+    private final CommonService commonService;
 
-    public FileUploadManager(FileUploadRepository fileUploadRepository, FileTypeRepository fileTypeRepository, FormService formService, QuestionRepository questionRepository, FormServiceCached formServiceCached) {
+    public FileUploadManager(FileUploadRepository fileUploadRepository, FormService formService, QuestionRepository questionRepository, FormServiceCached formServiceCached, CommonService commonService) {
         super(questionRepository, formService, formServiceCached);
         this.fileUploadRepository = fileUploadRepository;
-        this.fileTypeRepository = fileTypeRepository;
+        this.commonService = commonService;
     }
 
     @Override
@@ -45,7 +46,7 @@ public class FileUploadManager extends QuestionManager<FileUpload, FileUploadAdd
 
     @Override
     @Transactional
-    public FileUploadDetailsDto create(UUID formId,UUID userId, FileUploadAddReqDto questionAddReq) {
+    public FileUploadDetailsDto create(UUID formId, UUID userId, FileUploadAddReqDto questionAddReq) {
         var newFu = new FileUpload();
 
         var question = createQuestion(questionAddReq, formId, userId);
@@ -87,7 +88,7 @@ public class FileUploadManager extends QuestionManager<FileUpload, FileUploadAdd
                 var categories = questionUpdateReq.getAllowedFileCategories();
                 var fileTypes = categories.stream()
                         .map(category ->
-                                fileTypeRepository.findByCategory(category)
+                                Optional.ofNullable(commonService.getFileTypeByCategory(category))
                                         .orElseThrow(() -> new FileTypeNotFoundException(category))
                         ).collect(Collectors.toList());
 
@@ -146,7 +147,7 @@ public class FileUploadManager extends QuestionManager<FileUpload, FileUploadAdd
         f.setQuestion(question);
         f.setMaxFileSize(template.getMaxFileSize());
         f.setAllowedFileTypes(template.getAllowedFileTypes().stream().map(ft ->
-                        fileTypeRepository.findByCategory(ft.getCategory())
+                        Optional.ofNullable(commonService.getFileTypeByCategory(ft.getCategory()))
                                 .orElseThrow(() -> new FileTypeNotFoundException(ft.getCategory()))
                 ).toList()
         );
@@ -168,7 +169,7 @@ public class FileUploadManager extends QuestionManager<FileUpload, FileUploadAdd
         List<String> categories = source.getAllowedFileCategories();
         List<FileType> fileTypes = categories.stream()
                 .map(category ->
-                        fileTypeRepository.findByCategory(category)
+                        Optional.ofNullable(commonService.getFileTypeByCategory(category))
                                 .orElseThrow(() -> new FileTypeNotFoundException(category))
                 ).collect(Collectors.toList());
 

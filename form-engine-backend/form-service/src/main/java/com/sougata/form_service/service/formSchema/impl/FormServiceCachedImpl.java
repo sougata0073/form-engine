@@ -5,6 +5,7 @@ import com.sougata.form_engine.constant.cache.FormCacheNames;
 import com.sougata.form_engine.dto.form.FormDefaultSettingsDto;
 import com.sougata.form_engine.dto.form.FormDetailsDto;
 import com.sougata.form_engine.dto.form.FormInfoDto;
+import com.sougata.form_engine.dto.form.FormSummariesDto;
 import com.sougata.form_service.service.common.CommonService;
 import com.sougata.form_service.service.formSchema.FormServiceAsync;
 import com.sougata.form_service.service.formSchema.FormServiceCached;
@@ -46,6 +47,15 @@ public class FormServiceCachedImpl implements FormServiceCached {
                 DistributedLockNames.defaultFormSettingsDbLoad(userId),
                 CacheUtil.buildKey(FormCacheNames.FORM_DEFAULT_SETTINGS, userId),
                 () -> formServiceAsync.loadDefaultFormSettingsFromDb(userId)
+        );
+    }
+
+    @Override
+    public FormSummariesDto getRecentForms(UUID userId) {
+        return commonService.cacheInFlightWrapper(
+                DistributedLockNames.recentFormsDbLoad(userId),
+                CacheUtil.buildKey(FormCacheNames.RECENT_FORMS, userId),
+                () -> formServiceAsync.getRecentForms(userId)
         );
     }
 }

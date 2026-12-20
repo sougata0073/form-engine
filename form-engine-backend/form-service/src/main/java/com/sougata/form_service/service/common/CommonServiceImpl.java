@@ -1,6 +1,11 @@
 package com.sougata.form_service.service.common;
 
+import com.sougata.form_engine.constant.DistributedLockNames;
+import com.sougata.form_engine.constant.cache.CommonCacheNames;
 import com.sougata.form_service.configuration.AppConfiguration;
+import com.sougata.form_service.model.FileType;
+import com.sougata.form_service.repository.FileTypeRepository;
+import com.sougata.form_service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -19,6 +24,7 @@ public class CommonServiceImpl implements CommonService {
     private final RedisTemplate<String, Object> redisTemplate;
     private final RedissonClient redissonClient;
     private final AppConfiguration appConfiguration;
+    private final FileTypeRepository fileTypeRepository;
 
     private final Map<String, Map<String, CompletableFuture<?>>> inFlightMap = new ConcurrentHashMap<>();
 
@@ -82,6 +88,19 @@ public class CommonServiceImpl implements CommonService {
                 lock.unlock();
             }
         }
+    }
+
+    @Override
+    public FileType getFileTypeByCategory(String category) {
+
+        Supplier<CompletableFuture<FileType>> dbLoaderFn = () ->
+                CompletableFuture.completedFuture(fileTypeRepository.findByCategory(category));
+
+        return cacheInFlightWrapper(
+                DistributedLockNames.fileTypeDbLoad(category),
+                CacheUtil.buildKey(CommonCacheNames.FILE_TYPE, category),
+                dbLoaderFn
+        );
     }
 
 }
