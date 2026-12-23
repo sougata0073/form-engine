@@ -10,6 +10,7 @@ import com.sougata.form_engine.dto.pgfunctionparameter.FormResponseInfos;
 import com.sougata.form_engine.dto.pgfunctionparameter.QuestionResponseCounts;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.QuestionResponseBatch;
+import com.sougata.form_engine.exception.SystemException;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.repository.FormResponseSummaryRepository;
 import com.sougata.form_response_service.service.responseManager.ResponseManagerFactory;
@@ -131,7 +132,7 @@ public class ProcessFormResponseTask {
                                 var firstQuestionType = questionResponseManagerBatchInputs
                                         .stream()
                                         .findFirst()
-                                        .orElseThrow(() -> new RuntimeException(
+                                        .orElseThrow(() -> new SystemException(
                                                 "Found empty question response put request list found for question ID: " + questionId
                                         ))
                                         .getQuestionResponsePutReq()
@@ -144,7 +145,7 @@ public class ProcessFormResponseTask {
                                         );
 
                                 if (!areAllQuestionTypeSame) {
-                                    throw new RuntimeException("All question types are not same for question ID: " + questionId);
+                                    throw new SystemException("All question types are not same for question ID: " + questionId);
                                 }
 
                                 var manager = responseManagerFactory.get(firstQuestionType);

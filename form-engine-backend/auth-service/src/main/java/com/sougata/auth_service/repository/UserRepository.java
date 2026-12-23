@@ -6,17 +6,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
 
-    Optional<UserProjection> findUserById(UUID userId);
+    UserProjection findUserById(UUID userId);
 
-    Optional<UserProjection> findUserByEmail(String email);
+    UserProjection findUserByEmail(String email);
 
-    Optional<UserProjection> findUserByGoogleId(String googleId);
+    UserProjection findUserByGoogleId(String googleId);
 
     List<UserProjection> findUsersByIdIn(List<UUID> ids);
 

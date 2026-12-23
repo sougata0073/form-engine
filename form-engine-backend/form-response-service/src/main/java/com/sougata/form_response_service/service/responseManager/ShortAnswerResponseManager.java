@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.ShortAnswerDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.ShortAnswerResponseBatch;
 import com.sougata.form_engine.dto.question.responseputrequest.ShortAnswerResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_engine.util.StringUtil;
@@ -133,7 +134,7 @@ public class ShortAnswerResponseManager extends ResponseManager<
         var text = map.get("text");
 
         if (text.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = text.getFirst();

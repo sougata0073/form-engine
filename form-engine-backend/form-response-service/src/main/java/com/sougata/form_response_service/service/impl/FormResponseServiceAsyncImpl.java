@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.formResponse.question.ResponseQuestionDto;
 import com.sougata.form_engine.dto.formResponse.summary.ResponseSummaryDto;
 import com.sougata.form_engine.dto.formResponse.summary.ResponseSummaryResDto;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
+import com.sougata.form_engine.exception.FormResponsePageNotFoundException;
 import com.sougata.form_response_service.feignClient.FormDataServiceFeignClient;
 import com.sougata.form_response_service.feignClient.FormServiceFeignClient;
 import com.sougata.form_response_service.repository.FormResponseIndividualRepository;
@@ -116,7 +117,9 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
         var formResponsePage = formResponseIndividualRepository.getFormResponsePageByFormResponseId(formId, formResponseId);
 
         if (formResponsePage == null) {
-            throw new RuntimeException("Form response page not found for form ID: " + formId + " and form response ID: " + formResponseId);
+            throw new FormResponsePageNotFoundException(
+                    "Form response page not found for form ID: " + formId + " and form response ID: " + formResponseId
+            );
         }
 
         var formResponseNoPage = formDataServiceFeignClient.getFormResponse(formId, formResponseId);
@@ -136,7 +139,9 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
         var formResponseId = formResponseIndividualRepository.getFormResponseIdByFormResponsePage(formId, page);
 
         if (formResponseId == null) {
-            throw new RuntimeException("Form response page not found for form ID: " + formId + " and form response page: " + page);
+            throw new FormResponsePageNotFoundException(
+                    "Form response page not found for form ID: " + formId + " and form response page: " + page
+            );
         }
 
         var formResponseNoPage = formDataServiceFeignClient.getFormResponse(formId, formResponseId);

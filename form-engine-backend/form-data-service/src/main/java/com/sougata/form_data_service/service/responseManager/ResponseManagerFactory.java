@@ -1,6 +1,6 @@
 package com.sougata.form_data_service.service.responseManager;
 
-import com.sougata.form_data_service.exception.NoResponseManagerFoundException;
+import com.sougata.form_engine.exception.NoQuestionDataManagerFoundException;
 import com.sougata.form_engine.constant.QuestionType;
 import com.sougata.form_engine.dto.formResponse.individual.QuestionResponseIndividualDto;
 import com.sougata.form_engine.dto.question.responseputrequest.QuestionResponsePutReqDto;
@@ -20,11 +20,11 @@ public class ResponseManagerFactory {
     ResponseManager<QR, QRID> get(QuestionType questionType) {
         try {
             return applicationContext.getBean(
-                    String.format("%s_RESPONSE_MANAGER", questionType.name()),
+                    String.format("%s_DATA_MANAGER", questionType.name()),
                     ResponseManager.class
             );
         } catch (BeansException e) {
-            throw new NoResponseManagerFoundException(questionType);
+            throw new NoQuestionDataManagerFoundException(questionType);
         }
     }
 

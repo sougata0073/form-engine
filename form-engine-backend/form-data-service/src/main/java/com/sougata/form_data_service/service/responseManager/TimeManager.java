@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("TIME_RESPONSE_MANAGER")
+@Service("TIME_DATA_MANAGER")
 public class TimeManager extends ResponseManager<TimeResponsePutReqDto, TimeResponseIndividualDto> {
 
     private final TimeRepository timeRepository;

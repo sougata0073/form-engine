@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.DurationDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.DurationResponseBatch;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputrequest.DurationResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.QuestionResponseSummary;
@@ -171,7 +172,7 @@ public class DurationResponseManager extends ResponseManager<
         var seconds = map.get("seconds");
 
         if (hours.isEmpty() || minutes.isEmpty() || seconds.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var h = hours.getFirst() == null ? null : Integer.parseInt(hours.getFirst());

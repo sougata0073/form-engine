@@ -1,5 +1,6 @@
 package com.sougata.form_data_service.messaging.subscriber;
 
+import com.sougata.form_engine.exception.SystemException;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationContext;
@@ -26,7 +27,7 @@ public class RedisSubscriber {
                         handler, new ChannelTopic(channelName)
                 );
             } catch (ArrayIndexOutOfBoundsException e) {
-                throw new IllegalArgumentException("Invalid message handler name");
+                throw new SystemException("Invalid message handler name. Message handler name: " + handlerName);
             }
         });
     }

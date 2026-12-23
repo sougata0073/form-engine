@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.RatingDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.RatingResponseBatch;
 import com.sougata.form_engine.dto.question.responseputrequest.RatingResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.AnyTypeQuestionResponse;
@@ -168,7 +169,7 @@ public class RatingResponseManager extends ResponseManager<
         var rating = map.get("rating");
 
         if (rating.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = rating.getFirst() == null ? null : Integer.parseInt(rating.getFirst());

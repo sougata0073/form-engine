@@ -1,5 +1,4 @@
-package com.sougata.form_data_service.exception;
-
+package com.sougata.form_engine.exception;
 
 public class JsonParsingException extends RuntimeException {
     public JsonParsingException(String json) {

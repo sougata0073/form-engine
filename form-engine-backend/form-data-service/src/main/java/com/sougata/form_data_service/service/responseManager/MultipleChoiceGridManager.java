@@ -16,7 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-@Service("MULTIPLE_CHOICE_GRID_RESPONSE_MANAGER")
+@Service("MULTIPLE_CHOICE_GRID_DATA_MANAGER")
 public class MultipleChoiceGridManager extends ResponseManager<MultipleChoiceGridResponsePutReqDto, MultipleChoiceGridResponseIndividualDto> {
 
     private final MultipleChoiceGridRepository multipleChoiceGridRepository;

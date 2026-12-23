@@ -5,7 +5,7 @@ import com.sougata.form_engine.dto.question.details.LinearScaleDetailsDto;
 import com.sougata.form_engine.dto.question.schemaaddrequest.LinearScaleAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.LinearScaleUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.LinearScaleTemplateDetails;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.model.formSchema.LinearScale;
 import com.sougata.form_service.model.formSchema.Question;

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("RATING_RESPONSE_REPOSITORY")
+@Repository("RATING_DATA_REPOSITORY")
 public interface RatingRepository extends AnyTypeQuestionResponseRepository<Rating, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from ratings where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

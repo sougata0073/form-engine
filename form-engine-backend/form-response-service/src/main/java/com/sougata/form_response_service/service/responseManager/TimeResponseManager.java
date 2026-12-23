@@ -9,6 +9,8 @@ import com.sougata.form_engine.dto.question.details.TimeDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.TimeResponseBatch;
 import com.sougata.form_engine.dto.question.responseputrequest.TimeResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
+import com.sougata.form_engine.exception.SystemException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.QuestionResponseSummary;
@@ -103,7 +105,7 @@ public class TimeResponseManager extends ResponseManager<
                     var timeCounts = tuple.get("timeCounts", Long[].class);
 
                     if (times.length != timeCounts.length) {
-                        throw new RuntimeException("Time and time count array length mismatch. Time array length: " + times.length + ". Time count array length: " + timeCounts.length);
+                        throw new SystemException("Time and time count array length mismatch. Time array length: " + times.length + ". Time count array length: " + timeCounts.length);
                     }
 
                     var timeCountPairs = new ArrayList<TimeResponseSummaryDto.TimeCountPair>();
@@ -161,7 +163,7 @@ public class TimeResponseManager extends ResponseManager<
         var time = map.get("time");
 
         if (time.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = time.getFirst() == null ? null : Instant.parse(time.getFirst());

@@ -17,7 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-@Service("TICK_BOX_GRID_RESPONSE_MANAGER")
+@Service("TICK_BOX_GRID_DATA_MANAGER")
 public class TickBoxGridManager extends ResponseManager<TickBoxGridResponsePutReqDto, TickBoxGridResponseIndividualDto> {
 
     private final TickBoxGridRepository tickBoxGridRepository;

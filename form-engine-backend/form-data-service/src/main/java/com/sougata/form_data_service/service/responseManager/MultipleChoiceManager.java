@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("MULTIPLE_CHOICE_RESPONSE_MANAGER")
+@Service("MULTIPLE_CHOICE_DATA_MANAGER")
 public class MultipleChoiceManager extends ResponseManager<MultipleChoiceResponsePutReqDto, MultipleChoiceResponseIndividualDto> {
 
     private final MultipleChoiceRepository multipleChoiceRepository;

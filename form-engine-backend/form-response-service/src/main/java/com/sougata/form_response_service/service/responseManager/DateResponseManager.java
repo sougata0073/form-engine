@@ -9,6 +9,8 @@ import com.sougata.form_engine.dto.question.details.DateDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.DateResponseBatch;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputrequest.DateResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
+import com.sougata.form_engine.exception.SystemException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.QuestionResponseSummary;
@@ -105,7 +107,9 @@ public class DateResponseManager extends ResponseManager<
             var dateCounts = tuple.get("dateCounts", Long[].class);
 
             if (dates.length != dateCounts.length) {
-                throw new RuntimeException("Date and date count array length mismatch. Date array length: " + dates.length + ". Date count array length: " + dateCounts.length);
+                throw new SystemException(
+                        "Date and date count array length mismatch. Date array length: " + dates.length + ". Date count array length: " + dateCounts.length
+                );
             }
 
             var dateCountPairs = new ArrayList<DateResponseSummaryDto.DateCountPair>();
@@ -164,7 +168,7 @@ public class DateResponseManager extends ResponseManager<
         var date = map.get("date");
 
         if (date.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = date.getFirst() == null ? null :  Instant.parse(date.getFirst());

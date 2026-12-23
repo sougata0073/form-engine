@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("SHORT_ANSWER_RESPONSE_REPOSITORY")
+@Repository("SHORT_ANSWER_DATA_REPOSITORY")
 public interface ShortAnswerRepository extends AnyTypeQuestionResponseRepository<ShortAnswer, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from short_answers where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

@@ -1,7 +1,6 @@
 package com.sougata.form_data_service.service.impl;
 
 import com.sougata.form_data_service.configuration.AppConfiguration;
-import com.sougata.form_data_service.exception.FormSubmitException;
 import com.sougata.form_data_service.feignClient.AuthServiceFeignClient;
 import com.sougata.form_data_service.feignClient.FormResponseServiceFeignClient;
 import com.sougata.form_data_service.feignClient.FormServiceFeignClient;
@@ -10,9 +9,9 @@ import com.sougata.form_data_service.model.FormResponse;
 import com.sougata.form_data_service.model.FormResponseUser;
 import com.sougata.form_data_service.repository.FormResponseRepository;
 import com.sougata.form_data_service.repository.FormResponseUserRepository;
+import com.sougata.form_data_service.service.CommonService;
 import com.sougata.form_data_service.service.FormDataService;
 import com.sougata.form_data_service.service.FormDataServiceAsync;
-import com.sougata.form_data_service.service.CommonService;
 import com.sougata.form_data_service.service.responseManager.ResponseManagerFactory;
 import com.sougata.form_data_service.util.CacheUtil;
 import com.sougata.form_engine.constant.*;
@@ -21,6 +20,7 @@ import com.sougata.form_engine.constant.cache.FormDataCacheNames;
 import com.sougata.form_engine.constant.messaging.MessagingChannelNames;
 import com.sougata.form_engine.dto.form.FormResponsePutReqDto;
 import com.sougata.form_engine.dto.form.FormResponsePutResDto;
+import com.sougata.form_engine.dto.form.ViewFormErrorResDto;
 import com.sougata.form_engine.dto.formResponse.individual.FormResponseIndividualDtoNoPage;
 import com.sougata.form_engine.dto.messaging.FormResponseDeleteMessage;
 import com.sougata.form_engine.dto.messaging.FormResponseSavedMessage;
@@ -29,6 +29,9 @@ import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.question.responseputrequest.QuestionResponsePutReqDto;
 import com.sougata.form_engine.dto.validation.request.ResponseValidationRequestDto;
 import com.sougata.form_engine.exception.FormDetailsMayChangedException;
+import com.sougata.form_engine.exception.FormNotAcceptingResponseException;
+import com.sougata.form_engine.exception.FormNotPublishedException;
+import com.sougata.form_engine.exception.FormSubmitException;
 import lombok.RequiredArgsConstructor;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.connection.stream.StreamRecords;
@@ -72,19 +75,25 @@ public class FormDataServiceImpl implements FormDataService {
         }
 
         if (formDetails.getFormInfo().getGeneralSettings().getResponderNeedsToBeAuthenticated() && responderId == null) {
-            throw new RuntimeException("User ID is required for verified email collection.");
+            throw new FormSubmitException("User ID is required for verified email collection.");
         }
 
         if (formDetails.getFormInfo().getResponseSettings().getEmailCollectionOption() == FormEmailCollectionOption.RESPONDER_INPUT && req.getEmail() == null) {
-            throw new RuntimeException("Email is required for responder input email collection.");
+            throw new FormSubmitException("Email is required for responder input email collection.");
         }
 
         if (!formDetails.getFormInfo().getGeneralSettings().getPublished()) {
-            throw new FormSubmitException("This form is not published yet.");
+            throw new FormNotPublishedException("We're sorry. This document is not published.");
         }
 
         if (!formDetails.getFormInfo().getGeneralSettings().getAcceptingResponse()) {
-            throw new FormSubmitException("This form is not accepting response.");
+            throw new FormNotAcceptingResponseException(
+                    new ViewFormErrorResDto(
+                            formDetails.getFormInfo().getTitle(),
+                            ViewFormErrorReason.NOT_ACCEPTING_RESPONSE,
+                            "This form is not accepting response."
+                    )
+            );
         }
 
         boolean isAcceptingDateExceeded =
@@ -92,7 +101,13 @@ public class FormDataServiceImpl implements FormDataService {
                         Instant.now().isAfter(formDetails.getFormInfo().getGeneralSettings().getStopAcceptingResponseOn());
 
         if (isAcceptingDateExceeded) {
-            throw new FormSubmitException("This form is no longer accepting responses.");
+            throw new FormNotAcceptingResponseException(
+                    new ViewFormErrorResDto(
+                            formDetails.getFormInfo().getTitle(),
+                            ViewFormErrorReason.ACCEPTING_DATE_EXCEEDED,
+                            "This form is no longer accepting responses."
+                    )
+            );
         }
 
         var formResponseCountRedisKey = CommonCacheNames.FORM_RESPONSE_COUNT + "::" + formId;
@@ -117,7 +132,13 @@ public class FormDataServiceImpl implements FormDataService {
 
             stringRedisTemplate.opsForValue().decrement(formResponseCountRedisKey);
 
-            throw new FormSubmitException("This form has reached its maximum response limit and is no longer accepting responses.");
+            throw new FormNotAcceptingResponseException(
+                    new ViewFormErrorResDto(
+                            formDetails.getFormInfo().getTitle(),
+                            ViewFormErrorReason.RESPONSE_LIMIT_EXCEEDED,
+                            "This form has reached its maximum response limit and is no longer accepting responses."
+                    )
+            );
         }
 
         var formResponseUserRedisLockKey = DistributedLockNames.formMultipleResponse(
@@ -136,7 +157,13 @@ public class FormDataServiceImpl implements FormDataService {
             if (formDetails.getFormInfo().getResponseSettings().getSingleResponseOnly()
                     && getIsResponseAlreadySubmitted(formId, responderId == null ? clientIps : responderId.toString()).getIsSubmitted()
             ) {
-                throw new FormSubmitException("You have already submitted a response for this form.");
+                throw new FormNotAcceptingResponseException(
+                        new ViewFormErrorResDto(
+                                formDetails.getFormInfo().getTitle(),
+                                ViewFormErrorReason.RESPONSE_ALREADY_SUBMITTED,
+                                "You have already submitted a response for this form."
+                        )
+                );
             }
 
             var formResponsePartitionKey = new FormResponse.PartitionKey();

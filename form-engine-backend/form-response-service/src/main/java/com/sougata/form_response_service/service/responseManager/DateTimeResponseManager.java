@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.DateTimeDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.DateTimeResponseBatch;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputrequest.DateTimeResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.QuestionResponseSummary;
@@ -148,7 +149,7 @@ public class DateTimeResponseManager extends ResponseManager<
         var dateTime = map.get("dateTime");
 
         if (dateTime.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = dateTime.getFirst() == null ? null : Instant.parse(dateTime.getFirst());

@@ -1,4 +1,4 @@
-package com.sougata.form_data_service.exception;
+package com.sougata.form_engine.exception;
 
 public class FormSubmitException extends RuntimeException {
     public FormSubmitException(String message) {

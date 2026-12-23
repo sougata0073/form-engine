@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("CHECKBOX_RESPONSE_REPOSITORY")
+@Repository("CHECKBOX_DATA_REPOSITORY")
 public interface CheckboxRepository extends AnyTypeQuestionResponseRepository<Checkbox, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from checkboxes where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

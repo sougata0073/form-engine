@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("FILE_UPLOAD_RESPONSE_REPOSITORY")
+@Repository("FILE_UPLOAD_DATA_REPOSITORY")
 public interface FileUploadRepository extends AnyTypeQuestionResponseRepository<FileUpload, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from file_uploads where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

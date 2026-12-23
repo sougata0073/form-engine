@@ -103,4 +103,8 @@ public final class DistributedLockNames {
     public static String recentFormsDbLoad(UUID userId) {
         return "recentFormsDbLoadLock" + CommonCacheNames.SEPARATOR + userId;
     }
+
+    public static String userSummaryDbLoad(String id, UserIdType userIdType) {
+        return "userSummaryDbLoadLock" + CommonCacheNames.SEPARATOR + id + CommonCacheNames.SEPARATOR + userIdType;
+    }
 }

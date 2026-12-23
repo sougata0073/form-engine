@@ -8,9 +8,10 @@ import com.sougata.form_engine.dto.question.schemaaddrequest.CheckboxAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.CheckboxUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.CheckboxTemplateDetails;
 import com.sougata.form_engine.dto.validation.config.ValidationConfig;
+import com.sougata.form_engine.exception.JsonParsingException;
+import com.sougata.form_engine.exception.OptionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_engine.util.JsonUtil;
-import com.sougata.form_service.exception.JsonParsingException;
-import com.sougata.form_service.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.Checkbox;
 import com.sougata.form_service.model.formSchema.CheckboxOption;
 import com.sougata.form_service.model.formSchema.Form;
@@ -112,7 +113,7 @@ public class CheckboxManager extends QuestionManager<Checkbox, CheckboxAddReqDto
                                 .stream()
                                 .filter(op -> op.getId().equals(option.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Checkbox option not found for Id: " + option.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Checkbox option not found for Id: " + option.getId()));
 
                         cOption.setOption(option.getOption());
 
@@ -122,7 +123,7 @@ public class CheckboxManager extends QuestionManager<Checkbox, CheckboxAddReqDto
                                 .stream()
                                 .filter(op -> op.getId().equals(option.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Checkbox option not found for Id: " + option.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Checkbox option not found for Id: " + option.getId()));
 
                         prevOptions.remove(optionToDelete);
 

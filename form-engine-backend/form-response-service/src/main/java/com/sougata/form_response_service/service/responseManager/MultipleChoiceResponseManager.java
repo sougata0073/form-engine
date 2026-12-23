@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.MultipleChoiceDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.MultipleChoiceResponseBatch;
 import com.sougata.form_engine.dto.question.responseputrequest.MultipleChoiceResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.AnyTypeQuestionResponse;
@@ -157,7 +158,7 @@ public class MultipleChoiceResponseManager extends ResponseManager<
         var optionId = map.get("optionId");
 
         if (optionId.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = optionId.getFirst() == null ? null : Long.parseLong(optionId.getFirst());

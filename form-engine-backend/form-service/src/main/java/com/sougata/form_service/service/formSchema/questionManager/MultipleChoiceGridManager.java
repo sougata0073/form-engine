@@ -6,7 +6,8 @@ import com.sougata.form_engine.dto.question.details.MultipleChoiceGridDetailsDto
 import com.sougata.form_engine.dto.question.schemaaddrequest.MultipleChoiceGridAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.MultipleChoiceGridUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.MultipleChoiceGridTemplateDetails;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.OptionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.*;
 import com.sougata.form_service.repository.formSchema.MultipleChoiceGridRepository;
 import com.sougata.form_service.repository.formSchema.QuestionRepository;
@@ -99,7 +100,7 @@ public class MultipleChoiceGridManager extends QuestionManager<MultipleChoiceGri
                                 .stream()
                                 .filter(op -> op.getId().equals(row.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Multiple choice grid row not found for Id: " + row.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Multiple choice grid row not found for Id: " + row.getId()));
 
                         mcgRow.setRowName(row.getRow());
 
@@ -109,7 +110,7 @@ public class MultipleChoiceGridManager extends QuestionManager<MultipleChoiceGri
                                 .stream()
                                 .filter(op -> op.getId().equals(row.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Multiple choice grid row not found for Id: " + row.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Multiple choice grid row not found for Id: " + row.getId()));
 
                         prevRows.remove(rowToDelete);
 
@@ -151,7 +152,7 @@ public class MultipleChoiceGridManager extends QuestionManager<MultipleChoiceGri
                                 .stream()
                                 .filter(op -> op.getId().equals(column.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Multiple choice grid column not found for Id: " + column.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Multiple choice grid column not found for Id: " + column.getId()));
 
                         mcgColumn.setColumnName(column.getColumn());
 
@@ -161,7 +162,7 @@ public class MultipleChoiceGridManager extends QuestionManager<MultipleChoiceGri
                                 .stream()
                                 .filter(op -> op.getId().equals(column.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Multiple choice grid column not found for Id: " + column.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Multiple choice grid column not found for Id: " + column.getId()));
 
                         prevColumns.remove(columnToDelete);
 

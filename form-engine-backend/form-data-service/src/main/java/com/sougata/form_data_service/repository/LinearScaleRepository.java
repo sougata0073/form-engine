@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("LINEAR_SCALE_RESPONSE_REPOSITORY")
+@Repository("LINEAR_SCALE_DATA_REPOSITORY")
 public interface LinearScaleRepository extends AnyTypeQuestionResponseRepository<LinearScale, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from linear_scales where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

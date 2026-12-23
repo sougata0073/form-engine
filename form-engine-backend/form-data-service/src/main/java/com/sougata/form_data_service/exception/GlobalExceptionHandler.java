@@ -1,13 +1,18 @@
 package com.sougata.form_data_service.exception;
 
+import com.sougata.form_engine.constant.ProblemDetailProperty;
 import com.sougata.form_engine.constant.ProblemDetailTitle;
-import com.sougata.form_engine.exception.FormDetailsMayChangedException;
+import com.sougata.form_engine.exception.*;
+import com.sougata.form_engine.util.JsonUtil;
+import feign.FeignException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormDetailsMayChangedException.class)
@@ -27,6 +32,51 @@ public class GlobalExceptionHandler {
         );
 
         pb.setTitle(ProblemDetailTitle.FORM_CAN_NOT_BE_SUBMITTED);
+
+        return pb;
+    }
+
+    @ExceptionHandler(FormNotPublishedException.class)
+    public ProblemDetail handleFormNotPublishedException(FormNotPublishedException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.FORM_NOT_PUBLISHED);
+
+        return pb;
+    }
+
+    @ExceptionHandler(FormNotAcceptingResponseException.class)
+    public ProblemDetail handleFormNotAcceptingResponseException(FormNotAcceptingResponseException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getDto().getMessage()
+        );
+
+        pb.setTitle(ex.getDto().getReason().name());
+        pb.setProperty(ProblemDetailProperty.FORM_TITLE, ex.getDto().getFormTitle());
+
+        return pb;
+    }
+
+    @ExceptionHandler(FeignException.class)
+    public ProblemDetail handleFeignException(FeignException ex) {
+        return JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleInternalSystemError(Exception ex) {
+
+        log.error(ex.getMessage());
+
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected internal error occurred."
+        );
+
+        pb.setTitle(ProblemDetailTitle.INTERNAL_SERVER_ERROR);
 
         return pb;
     }

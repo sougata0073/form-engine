@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.ParagraphDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.ParagraphResponseBatch;
 import com.sougata.form_engine.dto.question.responseputrequest.ParagraphResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_engine.util.StringUtil;
@@ -132,7 +133,7 @@ public class ParagraphResponseManager extends ResponseManager<
         var text = map.get("text");
 
         if (text.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = text.getFirst();

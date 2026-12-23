@@ -5,7 +5,7 @@ import com.sougata.form_engine.constant.cache.QuestionCacheNames;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummariesDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummaryDto;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.projection.QuestionSummaryProjection;
 import com.sougata.form_service.repository.formSchema.QuestionRepository;
 import com.sougata.form_service.service.common.CommonService;

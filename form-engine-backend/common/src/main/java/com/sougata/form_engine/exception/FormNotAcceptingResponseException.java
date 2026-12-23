@@ -1,4 +1,4 @@
-package com.sougata.form_service.exception;
+package com.sougata.form_engine.exception;
 
 import com.sougata.form_engine.dto.form.ViewFormErrorResDto;
 import lombok.Getter;

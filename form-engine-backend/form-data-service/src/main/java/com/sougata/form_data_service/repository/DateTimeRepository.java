@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("DATE_TIME_RESPONSE_REPOSITORY")
+@Repository("DATE_TIME_DATA_REPOSITORY")
 public interface DateTimeRepository extends AnyTypeQuestionResponseRepository<DateTime, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from date_times where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

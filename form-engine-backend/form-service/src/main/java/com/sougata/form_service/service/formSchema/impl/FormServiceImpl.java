@@ -10,10 +10,8 @@ import com.sougata.form_engine.dto.messaging.FormDeletedMessage;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_engine.dto.template.TemplateDetails;
+import com.sougata.form_engine.exception.*;
 import com.sougata.form_service.configuration.AppConfiguration;
-import com.sougata.form_service.exception.FormNotAcceptingResponseException;
-import com.sougata.form_service.exception.FormNotFoundException;
-import com.sougata.form_service.exception.FormResponseAlreadySubmittedException;
 import com.sougata.form_service.feignClient.AuthServiceFeignClient;
 import com.sougata.form_service.feignClient.FormDataServiceFeignClient;
 import com.sougata.form_service.feignClient.FormResponseServiceFeignClient;
@@ -287,7 +285,7 @@ public class FormServiceImpl implements FormService {
                                             : formToUpdateResponseSettings.getEmailCollectionOption();
 
                                     if (emailCollectionOption == FormEmailCollectionOption.OFF && dtoResponseSettings.getResponseCopySendOption() != ResponseCopySendOption.OFF) {
-                                        throw new RuntimeException("Enable email collection to allow sending response copies.");
+                                        throw new BadRequestException("Enable email collection to allow sending response copies.");
                                     }
 
                                     formToUpdateResponseSettings.setResponseCopySendOption(dtoResponseSettings.getResponseCopySendOption());
@@ -363,13 +361,7 @@ public class FormServiceImpl implements FormService {
         var formDetails = formServiceCached.getFormDetails(formId);
 
         if (!formDetails.getFormInfo().getGeneralSettings().getPublished()) {
-            throw new FormNotAcceptingResponseException(
-                    new ViewFormErrorResDto(
-                            null,
-                            ViewFormErrorReason.NOT_PUBLISHED,
-                            "We're sorry. This document is not published."
-                    )
-            );
+            throw new FormNotPublishedException("We're sorry. This document is not published.");
         }
 
         boolean isAcceptingDateExceeded =
@@ -506,7 +498,7 @@ public class FormServiceImpl implements FormService {
     @Override
     public FormDefaultSettingsDto updateDefaultFormSettings(UUID userId, FormDefaultSettingsUpdateReqDto req) {
         var defaultSettings = formDefaultSettingsRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Form default settings not found for user ID: " + userId));
+                .orElseThrow(() -> new FormDefaultSettingsNotFoundException(userId));
 
         req.getUpdateFields().forEach(field -> {
             switch (field) {

@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("DATE_RESPONSE_MANAGER")
+@Service("DATE_DATA_MANAGER")
 @RequiredArgsConstructor
 public class DateManager extends ResponseManager<DateResponsePutReqDto, DateResponseIndividualDto> {
 

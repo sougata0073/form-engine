@@ -1,24 +1,183 @@
 package com.sougata.form_service.exception;
 
-import com.sougata.form_engine.dto.form.ViewFormErrorResDto;
+import com.sougata.form_engine.constant.ProblemDetailProperty;
+import com.sougata.form_engine.constant.ProblemDetailTitle;
+import com.sougata.form_engine.exception.*;
+import com.sougata.form_engine.util.JsonUtil;
+import feign.FeignException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormNotAcceptingResponseException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public ViewFormErrorResDto handleFormNotAcceptingResponseException(FormNotAcceptingResponseException e) {
-        return e.getDto();
+    public ProblemDetail handleFormNotAcceptingResponseException(FormNotAcceptingResponseException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getDto().getMessage()
+        );
+
+        pb.setTitle(ex.getDto().getReason().name());
+        pb.setProperty(ProblemDetailProperty.FORM_TITLE, ex.getDto().getFormTitle());
+
+        return pb;
     }
 
     @ExceptionHandler(FormResponseAlreadySubmittedException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public ViewFormErrorResDto handleFormResponseAlreadySubmittedException(FormResponseAlreadySubmittedException e) {
-        return e.getDto();
+    public ProblemDetail handleFormResponseAlreadySubmittedException(FormResponseAlreadySubmittedException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getDto().getMessage()
+        );
+
+        pb.setTitle(ex.getDto().getReason().name());
+        pb.setProperty(ProblemDetailProperty.FORM_TITLE, ex.getDto().getFormTitle());
+
+        return pb;
     }
 
+    @ExceptionHandler(FormAccessorNotFoundException.class)
+    public ProblemDetail handleFormAccessorNotFoundException(FormAccessorNotFoundException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.FORM_ACCESSOR_NOT_FOUND);
+
+        return pb;
+    }
+
+    @ExceptionHandler(FormNotFoundException.class)
+    public ProblemDetail handleFormNotFoundException(FormNotFoundException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.FORM_NOT_FOUND);
+
+        return pb;
+    }
+
+    @ExceptionHandler(QuestionNotFoundException.class)
+    public ProblemDetail handleQuestionNotFoundException(QuestionNotFoundException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.QUESTION_NOT_FOUND);
+
+        return pb;
+    }
+
+    @ExceptionHandler(OptionNotFoundException.class)
+    public ProblemDetail handleOptionNotFoundException(OptionNotFoundException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.OPTION_NOT_FOUND);
+
+        return pb;
+    }
+
+    @ExceptionHandler(FormDefaultSettingsNotFoundException.class)
+    public ProblemDetail handleFormDefaultSettingsNotFoundException(FormDefaultSettingsNotFoundException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.FORM_DEFAULT_SETTINGS_NOT_FOUND);
+
+        return pb;
+    }
+
+    @ExceptionHandler(BadRequestException.class)
+    public ProblemDetail handleBadRequestException(BadRequestException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.BAD_REQUEST);
+
+        return pb;
+    }
+
+    @ExceptionHandler(FormNotPublishedException.class)
+    public ProblemDetail handleFormNotPublishedException(FormNotPublishedException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.FORM_NOT_PUBLISHED);
+
+        return pb;
+    }
+
+    @ExceptionHandler(JsonParsingException.class)
+    public ProblemDetail handleJsonParsingException(JsonParsingException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.BAD_JSON);
+
+        return pb;
+    }
+
+    @ExceptionHandler(FileTypeNotFoundException.class)
+    public ProblemDetail handleFileTypeNotFoundException(FileTypeNotFoundException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.FILE_TYPE_NOT_FOUND);
+
+        return pb;
+    }
+
+    @ExceptionHandler(TemplateNotFoundException.class)
+    public ProblemDetail handleTemplateNotFoundException(TemplateNotFoundException ex) {
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pb.setTitle(ProblemDetailTitle.TEMPLATE_NOT_FOUND);
+
+        return pb;
+    }
+
+    @ExceptionHandler(FeignException.class)
+    public ProblemDetail handleFeignException(FeignException ex) {
+        return JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleInternalSystemError(Exception ex) {
+
+        log.error(ex.getMessage());
+
+        var pb = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected internal error occurred."
+        );
+
+        pb.setTitle(ProblemDetailTitle.INTERNAL_SERVER_ERROR);
+
+        return pb;
+    }
 }

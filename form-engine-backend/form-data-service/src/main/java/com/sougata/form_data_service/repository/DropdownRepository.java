@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("DROPDOWN_RESPONSE_REPOSITORY")
+@Repository("DROPDOWN_DATA_REPOSITORY")
 public interface DropdownRepository extends AnyTypeQuestionResponseRepository<Dropdown, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from dropdowns where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("DURATION_RESPONSE_MANAGER")
+@Service("DURATION_DATA_MANAGER")
 public class DurationManager extends ResponseManager<DurationResponsePutReqDto, DurationResponseIndividualDto> {
 
     private final DurationRepository durationRepository;

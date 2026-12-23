@@ -1,6 +1,6 @@
 package com.sougata.form_data_service.repository;
 
-import com.sougata.form_data_service.exception.NoQuestionResponseRepositoryFoundException;
+import com.sougata.form_engine.exception.NoQuestionDataRepositoryFoundException;
 import com.sougata.form_data_service.model.AnyTypeQuestionResponse;
 import com.sougata.form_engine.constant.QuestionType;
 import lombok.RequiredArgsConstructor;
@@ -18,11 +18,11 @@ public class QuestionResponseRepositoryFactory {
     public <Q extends AnyTypeQuestionResponse, ID> AnyTypeQuestionResponseRepository<Q, ID> get(QuestionType questionType) {
         try {
             return applicationContext.getBean(
-                    String.format("%s_RESPONSE_REPOSITORY", questionType.name()),
+                    String.format("%s_DATA_REPOSITORY", questionType.name()),
                     AnyTypeQuestionResponseRepository.class
             );
         } catch (BeansException e) {
-            throw new NoQuestionResponseRepositoryFoundException(questionType);
+            throw new NoQuestionDataRepositoryFoundException(questionType);
         }
     }
 

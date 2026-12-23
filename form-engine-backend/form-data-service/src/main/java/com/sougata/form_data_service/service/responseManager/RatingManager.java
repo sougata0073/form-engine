@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("RATING_RESPONSE_MANAGER")
+@Service("RATING_DATA_MANAGER")
 public class RatingManager extends ResponseManager<RatingResponsePutReqDto, RatingResponseIndividualDto> {
 
     private final RatingRepository ratingRepository;

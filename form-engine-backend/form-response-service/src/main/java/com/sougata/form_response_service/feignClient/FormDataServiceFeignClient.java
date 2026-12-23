@@ -11,6 +11,9 @@ import java.util.UUID;
 public interface FormDataServiceFeignClient {
 
     @GetMapping(path = "{formId}/responses/{formResponseId}")
-    FormResponseIndividualDtoNoPage getFormResponse(@PathVariable("formId") UUID formId, @PathVariable("formResponseId") UUID formResponseId);
+    FormResponseIndividualDtoNoPage getFormResponse(
+            @PathVariable("formId") UUID formId,
+            @PathVariable("formResponseId") UUID formResponseId
+    );
 
 }

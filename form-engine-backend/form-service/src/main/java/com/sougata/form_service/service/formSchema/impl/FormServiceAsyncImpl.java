@@ -2,7 +2,8 @@ package com.sougata.form_service.service.formSchema.impl;
 
 import com.sougata.form_engine.dto.form.*;
 import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
-import com.sougata.form_service.exception.FormNotFoundException;
+import com.sougata.form_engine.exception.FormDefaultSettingsNotFoundException;
+import com.sougata.form_engine.exception.FormNotFoundException;
 import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.model.formSchema.Question;
 import com.sougata.form_service.repository.formSchema.AnyTypeQuestionRepositoryFactory;
@@ -87,7 +88,7 @@ public class FormServiceAsyncImpl implements FormServiceAsync {
     @Override
     public CompletableFuture<FormDefaultSettingsDto> loadDefaultFormSettingsFromDb(UUID userId) {
         var defSettings = formDefaultSettingsRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("Form default settings not found for user ID: " + userId));
+                .orElseThrow(() -> new FormDefaultSettingsNotFoundException(userId));
 
         return CompletableFuture.completedFuture(
                 new FormDefaultSettingsDto(

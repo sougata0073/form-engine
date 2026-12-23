@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("MULTIPLE_CHOICE_GRID_RESPONSE_REPOSITORY")
+@Repository("MULTIPLE_CHOICE_GRID_DATA_REPOSITORY")
 public interface MultipleChoiceGridRepository extends AnyTypeQuestionResponseRepository<MultipleChoiceGrid, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from multiple_choice_grids where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

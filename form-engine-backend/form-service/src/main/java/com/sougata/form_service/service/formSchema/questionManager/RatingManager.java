@@ -5,7 +5,7 @@ import com.sougata.form_engine.dto.question.details.RatingDetailsDto;
 import com.sougata.form_engine.dto.question.schemaaddrequest.RatingAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.RatingUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.RatingTemplateDetails;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.model.formSchema.Question;
 import com.sougata.form_service.model.formSchema.Rating;

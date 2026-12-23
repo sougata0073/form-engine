@@ -6,7 +6,8 @@ import com.sougata.form_engine.dto.question.details.TickBoxGridDetailsDto;
 import com.sougata.form_engine.dto.question.schemaaddrequest.TickBoxGridAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.TickBoxGridUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.TickBoxGridTemplateDetails;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.OptionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.*;
 import com.sougata.form_service.repository.formSchema.QuestionRepository;
 import com.sougata.form_service.repository.formSchema.TickBoxGridRepository;
@@ -101,7 +102,7 @@ public class TickBoxGridManager extends QuestionManager<TickBoxGrid, TickBoxGrid
                                 .stream()
                                 .filter(op -> op.getId().equals(row.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Tick Box grid row not found for Id: " + row.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Tick Box grid row not found for Id: " + row.getId()));
 
                         tbgRow.setRowName(row.getRow());
 
@@ -111,7 +112,7 @@ public class TickBoxGridManager extends QuestionManager<TickBoxGrid, TickBoxGrid
                                 .stream()
                                 .filter(op -> op.getId().equals(row.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Tick Box grid row not found for Id: " + row.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Tick Box grid row not found for Id: " + row.getId()));
 
                         prevRows.remove(rowToDelete);
 
@@ -153,7 +154,7 @@ public class TickBoxGridManager extends QuestionManager<TickBoxGrid, TickBoxGrid
                                 .stream()
                                 .filter(op -> op.getId().equals(column.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Tick Box grid column not found for Id: " + column.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Tick Box grid column not found for Id: " + column.getId()));
 
                         tbgColumn.setColumnName(column.getColumn());
 
@@ -163,7 +164,7 @@ public class TickBoxGridManager extends QuestionManager<TickBoxGrid, TickBoxGrid
                                 .stream()
                                 .filter(op -> op.getId().equals(column.getId()))
                                 .findFirst()
-                                .orElseThrow(() -> new IllegalArgumentException("Tick Box grid column not found for Id: " + column.getId()));
+                                .orElseThrow(() -> new OptionNotFoundException("Tick Box grid column not found for Id: " + column.getId()));
 
                         prevColumns.remove(columnToDelete);
 

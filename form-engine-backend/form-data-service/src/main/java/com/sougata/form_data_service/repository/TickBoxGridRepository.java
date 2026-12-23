@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("TICK_BOX_GRID_RESPONSE_REPOSITORY")
+@Repository("TICK_BOX_GRID_DATA_REPOSITORY")
 public interface TickBoxGridRepository extends AnyTypeQuestionResponseRepository<TickBoxGrid, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from tick_box_grids where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

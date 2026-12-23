@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("DROPDOWN_RESPONSE_MANAGER")
+@Service("DROPDOWN_DATA_MANAGER")
 public class DropdownManager extends ResponseManager<DropdownResponsePutReqDto, DropdownResponseIndividualDto> {
 
     private final DropdownRepository dropdownRepository;

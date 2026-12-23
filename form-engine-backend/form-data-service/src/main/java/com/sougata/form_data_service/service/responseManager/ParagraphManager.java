@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("PARAGRAPH_RESPONSE_MANAGER")
+@Service("PARAGRAPH_DATA_MANAGER")
 public class ParagraphManager extends ResponseManager<ParagraphResponsePutReqDto, ParagraphResponseIndividualDto> {
 
     private final ParagraphRepository paragraphRepository;

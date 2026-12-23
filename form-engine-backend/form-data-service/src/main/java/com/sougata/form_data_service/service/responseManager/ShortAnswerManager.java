@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("SHORT_ANSWER_RESPONSE_MANAGER")
+@Service("SHORT_ANSWER_DATA_MANAGER")
 public class ShortAnswerManager extends ResponseManager<ShortAnswerResponsePutReqDto, ShortAnswerResponseIndividualDto> {
 
     private final ShortAnswerRepository shortAnswerRepository;

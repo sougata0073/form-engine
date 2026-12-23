@@ -5,7 +5,7 @@ import com.sougata.form_engine.dto.question.details.TimeDetailsDto;
 import com.sougata.form_engine.dto.question.schemaaddrequest.TimeAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.TimeUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.TimeTemplateDetails;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.model.formSchema.Question;
 import com.sougata.form_service.model.formSchema.Time;

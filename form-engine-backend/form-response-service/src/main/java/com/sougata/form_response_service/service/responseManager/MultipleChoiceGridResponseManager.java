@@ -9,6 +9,8 @@ import com.sougata.form_engine.dto.question.details.MultipleChoiceGridDetailsDto
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.MultipleChoiceGridResponseBatch;
 import com.sougata.form_engine.dto.question.responseputrequest.MultipleChoiceGridResponsePutReqDto;
+import com.sougata.form_engine.exception.BadRequestException;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.AnyTypeQuestionResponse;
@@ -152,7 +154,7 @@ public class MultipleChoiceGridResponseManager extends ResponseManager<
         var rowIdString = extraParams.get("rowId");
 
         if (rowIdString == null) {
-            throw new IllegalArgumentException("Row ID is required");
+            throw new BadRequestException("Row ID is required");
         }
 
         long rowId;
@@ -160,7 +162,7 @@ public class MultipleChoiceGridResponseManager extends ResponseManager<
         try {
             rowId = Long.parseLong(rowIdString);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid row ID: " + rowIdString);
+            throw new BadRequestException("Invalid row ID: " + rowIdString);
         }
 
         var grouped = multipleChoiceGridRepository.groupedByRowColumn(
@@ -201,7 +203,7 @@ public class MultipleChoiceGridResponseManager extends ResponseManager<
         var columnId = map.get("columnId");
 
         if (rowId.isEmpty() || columnId.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var rowIdResponse = rowId.getFirst() == null ? null :  Long.parseLong(rowId.getFirst());

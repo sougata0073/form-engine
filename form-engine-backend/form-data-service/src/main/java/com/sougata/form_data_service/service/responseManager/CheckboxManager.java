@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("CHECKBOX_RESPONSE_MANAGER")
+@Service("CHECKBOX_DATA_MANAGER")
 public class CheckboxManager extends ResponseManager<CheckboxResponsePutReqDto, CheckboxResponseIndividualDto> {
 
     private final CheckboxRepository checkboxRepository;

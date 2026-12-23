@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("DATE_TIME_RESPONSE_MANAGER")
+@Service("DATE_TIME_DATA_MANAGER")
 public class DateTimeManager extends ResponseManager<DateTimeResponsePutReqDto, DateTimeResponseIndividualDto> {
 
     private final DateTimeRepository dateTimeRepository;

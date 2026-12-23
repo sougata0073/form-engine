@@ -5,7 +5,7 @@ import com.sougata.form_engine.dto.template.TemplateDetails;
 import com.sougata.form_engine.dto.template.TemplateSummaryDto;
 import com.sougata.form_engine.dto.template.questionTemplate.QuestionTemplateDetails;
 import com.sougata.form_engine.dto.template.questionTemplate.QuestionTemplateSummary;
-import com.sougata.form_service.exception.TemplateNotFoundException;
+import com.sougata.form_engine.exception.TemplateNotFoundException;
 import com.sougata.form_service.repository.template.AnyQuestionTemplateRepositoryFactory;
 import com.sougata.form_service.repository.template.QuestionTemplateRepository;
 import com.sougata.form_service.repository.template.RecentlyUsedTemplateRepository;

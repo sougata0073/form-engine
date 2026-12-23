@@ -6,7 +6,8 @@ import com.sougata.form_engine.dto.question.details.MultipleChoiceDetailsDto;
 import com.sougata.form_engine.dto.question.schemaaddrequest.MultipleChoiceAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.MultipleChoiceUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.MultipleChoiceTemplateDetails;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.OptionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.Form;
 import com.sougata.form_service.model.formSchema.MultipleChoice;
 import com.sougata.form_service.model.formSchema.MultipleChoiceOption;
@@ -98,7 +99,7 @@ public class MultipleChoiceManager extends QuestionManager<MultipleChoice, Multi
                             .stream()
                             .filter(op -> op.getId().equals(option.getId()))
                             .findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException("Multiple choice option not found for Id: " + option.getId()));
+                            .orElseThrow(() -> new OptionNotFoundException("Multiple choice option not found for Id: " + option.getId()));
 
                     mcOption.setOption(option.getOption());
 
@@ -108,7 +109,7 @@ public class MultipleChoiceManager extends QuestionManager<MultipleChoice, Multi
                             .stream()
                             .filter(op -> op.getId().equals(option.getId()))
                             .findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException("Multiple choice option not found for Id: " + option.getId()));
+                            .orElseThrow(() -> new OptionNotFoundException("Multiple choice option not found for Id: " + option.getId()));
 
                     prevOptions.remove(optionToDelete);
 

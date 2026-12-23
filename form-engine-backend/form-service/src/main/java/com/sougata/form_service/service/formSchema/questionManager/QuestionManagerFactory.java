@@ -5,7 +5,7 @@ import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_engine.dto.question.schemaaddrequest.QuestionAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.QuestionUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.QuestionTemplateDetails;
-import com.sougata.form_service.exception.NoQuestionManagerFoundException;
+import com.sougata.form_engine.exception.NoQuestionManagerFoundException;
 import com.sougata.form_service.model.formSchema.AnyTypeQuestion;
 import com.sougata.form_service.service.formSchema.QuestionManager;
 import org.springframework.beans.BeansException;

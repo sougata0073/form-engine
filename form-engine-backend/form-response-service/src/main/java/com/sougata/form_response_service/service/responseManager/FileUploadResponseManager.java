@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.FileUploadDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FileUploadResponseBatch;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputrequest.FileUploadResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.QuestionResponseSummary;
@@ -145,7 +146,7 @@ public class FileUploadResponseManager extends ResponseManager<
         var fileMimeType = map.get("fileMimeType");
 
         if (fileName.isEmpty() || fileUrl.isEmpty() || fileMimeType.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var fName = fileName.getFirst();

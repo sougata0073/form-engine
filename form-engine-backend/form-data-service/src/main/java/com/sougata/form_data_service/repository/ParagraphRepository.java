@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.UUID;
 
-@Repository("PARAGRAPH_RESPONSE_REPOSITORY")
+@Repository("PARAGRAPH_DATA_REPOSITORY")
 public interface ParagraphRepository extends AnyTypeQuestionResponseRepository<Paragraph, AnyTypeQuestionResponse.PartitionKey> {
 
     @Query("delete from paragraphs where form_id = :formId and form_response_id = :formResponseId and question_id in :questionIds")

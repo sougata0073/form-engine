@@ -6,7 +6,8 @@ import com.sougata.form_engine.dto.question.details.DropdownDetailsDto;
 import com.sougata.form_engine.dto.question.schemaaddrequest.DropdownAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.DropdownUpdateReqDto;
 import com.sougata.form_engine.dto.template.questionTemplate.DropdownTemplateDetails;
-import com.sougata.form_service.exception.QuestionNotFoundException;
+import com.sougata.form_engine.exception.OptionNotFoundException;
+import com.sougata.form_engine.exception.QuestionNotFoundException;
 import com.sougata.form_service.model.formSchema.Dropdown;
 import com.sougata.form_service.model.formSchema.DropdownOption;
 import com.sougata.form_service.model.formSchema.Form;
@@ -98,7 +99,7 @@ public class DropdownManager extends QuestionManager<Dropdown, DropdownAddReqDto
                             .stream()
                             .filter(op -> op.getId().equals(option.getId()))
                             .findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException("Dropdown option not found for Id: " + option.getId()));
+                            .orElseThrow(() -> new OptionNotFoundException("Dropdown option not found for Id: " + option.getId()));
 
                     ddOption.setOption(option.getOption());
 
@@ -108,7 +109,7 @@ public class DropdownManager extends QuestionManager<Dropdown, DropdownAddReqDto
                             .stream()
                             .filter(op -> op.getId().equals(option.getId()))
                             .findFirst()
-                            .orElseThrow(() -> new IllegalArgumentException("Dropdown option not found for Id: " + option.getId()));
+                            .orElseThrow(() -> new OptionNotFoundException("Dropdown option not found for Id: " + option.getId()));
 
                     prevOptions.remove(optionToDelete);
 

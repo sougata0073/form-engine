@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("LINEAR_SCALE_RESPONSE_MANAGER")
+@Service("LINEAR_SCALE_DATA_MANAGER")
 public class LinearScaleManager extends ResponseManager<LinearScaleResponsePutReqDto, LinearScaleResponseIndividualDto> {
 
     private final LinearScaleRepository linearScaleRepository;

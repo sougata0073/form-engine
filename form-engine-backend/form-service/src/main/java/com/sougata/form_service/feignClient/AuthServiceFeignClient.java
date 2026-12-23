@@ -11,7 +11,6 @@ import java.util.List;
 @FeignClient(value = "auth-service", path = "api/v1/users")
 public interface AuthServiceFeignClient {
 
-
     @GetMapping(path = "{id}/summary")
     UserSummaryDto getUserSummary(
             @PathVariable("id") String id,

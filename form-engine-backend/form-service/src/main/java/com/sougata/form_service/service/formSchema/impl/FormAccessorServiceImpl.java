@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.form.*;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.pgfunctionparameter.FormAccessorsInsertUpdate;
 import com.sougata.form_engine.dto.user.UserSummaryDto;
+import com.sougata.form_engine.exception.FormAccessorNotFoundException;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_service.configuration.AppConfiguration;
 import com.sougata.form_service.feignClient.AuthServiceFeignClient;
@@ -127,9 +128,7 @@ public class FormAccessorServiceImpl implements FormAccessorService {
     public SuccessMessageDto updateFormAccessor(UUID formId, UUID formOwnerId, String accessorEmailId, FormAccessorUpdateReqDto updateReq) {
 
         var accessorToUpdate = formAccessorRepository.findByForm_IdAndUserEmailId(formId, accessorEmailId)
-                .orElseThrow(() -> new RuntimeException(
-                        "Form accessor not found with form ID: " + formId + " accessor Email ID: " + accessorEmailId
-                ));
+                .orElseThrow(() -> new FormAccessorNotFoundException(formId, accessorEmailId));
 
         if (updateReq.getUpdateFields().contains(FormAccessorUpdateReqDto.Fields.accessorRole)) {
             accessorToUpdate.setRole(updateReq.getAccessorRole());
@@ -190,11 +189,11 @@ public class FormAccessorServiceImpl implements FormAccessorService {
 
         var prevFormAccessor = formAccessorRepository.findByForm_IdAndUserEmailId(formId, prevOwnerSummary.getEmail())
                 .orElseThrow(
-                        () -> new RuntimeException("Previous owner with email ID: " + prevOwnerSummary.getEmail() + " is not present in the accessor list")
+                        () -> new FormAccessorNotFoundException(formId, prevOwnerSummary.getEmail())
                 );
         var newFormAccessor = formAccessorRepository.findByForm_IdAndUserEmailId(formId, req.getNewOwnerEmail())
                 .orElseThrow(
-                        () -> new RuntimeException("New owner with email ID: " + req.getNewOwnerEmail() + " is not present in the accessor list")
+                        () -> new FormAccessorNotFoundException(formId, req.getNewOwnerEmail())
                 );
 
         formRepository.updateFormOwner(formId, newOwnerSummary.getUserId());

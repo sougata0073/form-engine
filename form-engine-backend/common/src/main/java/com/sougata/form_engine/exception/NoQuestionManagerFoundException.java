@@ -1,10 +1,9 @@
-package com.sougata.form_service.exception;
+package com.sougata.form_engine.exception;
 
 import com.sougata.form_engine.constant.QuestionType;
-import com.sougata.form_service.constant.ExceptionMessages;
 
 public class NoQuestionManagerFoundException extends RuntimeException {
     public NoQuestionManagerFoundException(QuestionType questionType) {
-        super(String.format(ExceptionMessages.QUESTION_MANAGER_NOT_FOUND, questionType.name()));
+        super(String.format("Question manager not found for Question Type: %s", questionType.name()));
     }
 }

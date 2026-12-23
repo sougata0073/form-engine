@@ -9,6 +9,7 @@ import com.sougata.form_engine.dto.question.details.LinearScaleDetailsDto;
 import com.sougata.form_engine.dto.question.responseputreqbatch.FormResponseInfoQuestionResponse;
 import com.sougata.form_engine.dto.question.responseputreqbatch.LinearScaleResponseBatch;
 import com.sougata.form_engine.dto.question.responseputrequest.LinearScaleResponsePutReqDto;
+import com.sougata.form_engine.exception.InvalidFormResponseIdentifierException;
 import com.sougata.form_engine.util.IdUtil;
 import com.sougata.form_engine.util.JsonUtil;
 import com.sougata.form_response_service.model.AnyTypeQuestionResponse;
@@ -159,7 +160,7 @@ public class LinearScaleResponseManager extends ResponseManager<
         var scale = map.get("scale");
 
         if (scale.isEmpty()) {
-            throw new IllegalArgumentException("Invalid Form Responses Identifier. Identifier: " + formResponsesIdentifier);
+            throw new InvalidFormResponseIdentifierException(formResponsesIdentifier);
         }
 
         var groupedResponse = scale.getFirst() == null ? null : Integer.parseInt(scale.getFirst());

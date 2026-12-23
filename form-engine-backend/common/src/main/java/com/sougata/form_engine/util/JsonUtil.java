@@ -50,4 +50,8 @@ public final class JsonUtil {
         }
     }
 
+    public static <T> T jsonToObj(String json, Class<T> objClass) {
+        return newMapper.readValue(json, objClass);
+    }
+
 }

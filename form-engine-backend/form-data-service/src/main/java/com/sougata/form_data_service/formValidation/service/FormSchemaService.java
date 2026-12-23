@@ -51,12 +51,14 @@ public class FormSchemaService {
             var questionDetails = questionDetailsMap.get(vReq.getQuestionId());
 
             if (questionDetails == null) {
+                // TODO: Handle this exception globally
                 throw new FormDetailsMayChangedException();
             }
 
             boolean isValid = questionManager.validateResponse(vReq, questionDetailsMap.get(vReq.getQuestionId()));
 
             if (!isValid) {
+                // TODO: Handle this exception globally
                 throw new ResponseValidationException(
                         String.format(ValidationMessages.INVALID_RESPONSE, vReq.getQuestionType())
                 );

@@ -15,7 +15,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Service("FILE_UPLOAD_RESPONSE_MANAGER")
+@Service("FILE_UPLOAD_DATA_MANAGER")
 public class FileUploadManager extends ResponseManager<FileUploadResponsePutReqDto, FileUploadResponseIndividualDto> {
 
     private final FileUploadRepository fileUploadRepository;
