@@ -5,15 +5,13 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${CONFIGURATION_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${CONFIGURATION_SERVICE_DEBUG_CONTAINER_PORT}
     env_file:
       - ./form-engine-backend/env-docker/configuration-service.env
+    ports:
+      - "${CONFIGURATION_SERVICE_DEBUG_HOST_PORT}:${CONFIGURATION_SERVICE_DEBUG_CONTAINER_PORT}"
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${CONFIGURATION_SERVICE_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${CONFIGURATION_SERVICE_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -28,18 +26,16 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${SERVICE_REGISTRY_CONTAINER_PORT}
+        - DEBUG_PORT=${SERVICE_REGISTRY_DEBUG_CONTAINER_PORT}
     env_file:
       - ./form-engine-backend/env-docker/service-registry.env
+    ports:
+      - "${SERVICE_REGISTRY_DEBUG_HOST_PORT}:${SERVICE_REGISTRY_DEBUG_CONTAINER_PORT}"
     depends_on:
       configuration-service:
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${SERVICE_REGISTRY_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${SERVICE_REGISTRY_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -54,8 +50,10 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${GATEWAY_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${GATEWAY_SERVICE_DEBUG_CONTAINER_PORT}
     ports:
       - "${GATEWAY_SERVICE_HOST_PORT}:${GATEWAY_SERVICE_CONTAINER_PORT}"
+      - "${GATEWAY_SERVICE_DEBUG_HOST_PORT}:${GATEWAY_SERVICE_DEBUG_CONTAINER_PORT}"
     env_file:
       - ./form-engine-backend/env-docker/gateway-service.env
     depends_on:
@@ -72,12 +70,7 @@ services:
       form-service:
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${GATEWAY_SERVICE_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${GATEWAY_SERVICE_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -95,7 +88,7 @@ services:
     volumes:
       - redis-vol:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -106,8 +99,10 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${ADMIN_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${ADMIN_SERVICE_DEBUG_CONTAINER_PORT}
     ports:
       - "${ADMIN_SERVICE_HOST_PORT}:${ADMIN_SERVICE_CONTAINER_PORT}"
+      - "${ADMIN_SERVICE_DEBUG_HOST_PORT}:${ADMIN_SERVICE_DEBUG_CONTAINER_PORT}"
     env_file:
       - ./form-engine-backend/env-docker/admin-service.env
     depends_on:
@@ -116,12 +111,7 @@ services:
       service-registry:
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${ADMIN_SERVICE_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${ADMIN_SERVICE_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -136,10 +126,13 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${AUTH_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${AUTH_SERVICE_DEBUG_CONTAINER_PORT}
     deploy:
       replicas: 1
     env_file:
       - ./form-engine-backend/env-docker/auth-service.env
+    ports:
+      - "${AUTH_SERVICE_DEBUG_HOST_PORT}:${AUTH_SERVICE_DEBUG_CONTAINER_PORT}"
     depends_on:
       configuration-service:
         condition: service_healthy
@@ -150,12 +143,7 @@ services:
       auth-service-postgres:
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${AUTH_SERVICE_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${AUTH_SERVICE_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -170,10 +158,13 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${FORM_DATA_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${FORM_DATA_SERVICE_DEBUG_CONTAINER_PORT}
     deploy:
       replicas: 1
     env_file:
       - ./form-engine-backend/env-docker/form-data-service.env
+    ports:
+      - "${FORM_DATA_SERVICE_DEBUG_HOST_PORT}:${FORM_DATA_SERVICE_DEBUG_CONTAINER_PORT}"
     depends_on:
       configuration-service:
         condition: service_healthy
@@ -188,12 +179,7 @@ services:
       form-data-cassandra-east-rack-1:
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${FORM_DATA_SERVICE_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${FORM_DATA_SERVICE_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -208,10 +194,13 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${FORM_RESPONSE_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${FORM_RESPONSE_SERVICE_DEBUG_CONTAINER_PORT}
     deploy:
       replicas: 1
     env_file:
       - ./form-engine-backend/env-docker/form-response-service.env
+    ports:
+      - "${FORM_RESPONSE_SERVICE_DEBUG_HOST_PORT}:${FORM_RESPONSE_SERVICE_DEBUG_CONTAINER_PORT}"
     depends_on:
       configuration-service:
         condition: service_healthy
@@ -224,12 +213,7 @@ services:
       form-data-service:
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${FORM_RESPONSE_SERVICE_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${FORM_RESPONSE_SERVICE_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -244,10 +228,13 @@ services:
       dockerfile: Dockerfile
       args:
         - SERVER_PORT=${FORM_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${FORM_SERVICE_DEBUG_CONTAINER_PORT}
     deploy:
       replicas: 1
     env_file:
       - ./form-engine-backend/env-docker/form-service.env
+    ports:
+      - "${FORM_SERVICE_DEBUG_HOST_PORT}:${FORM_SERVICE_DEBUG_CONTAINER_PORT}"
     depends_on:
       configuration-service:
         condition: service_healthy
@@ -258,12 +245,7 @@ services:
       form-service-postgres:
         condition: service_healthy
     healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "http://localhost:${FORM_SERVICE_CONTAINER_PORT}/actuator/health",
-        ]
+      test: [ "CMD", "curl", "http://localhost:${FORM_SERVICE_CONTAINER_PORT}/actuator/health" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -285,7 +267,7 @@ services:
     volumes:
       - form-data-cassandra-seed-vol:/var/lib/cassandra
     healthcheck:
-      test: ["CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"']
+      test: [ "CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"' ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -308,7 +290,7 @@ services:
       form-data-cassandra-seed:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"']
+      test: [ "CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"' ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -331,7 +313,7 @@ services:
       form-data-cassandra-seed:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"']
+      test: [ "CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"' ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -390,7 +372,7 @@ services:
     volumes:
       - auth-service-postgres-vol:/var/lib/postgresql/18/docker
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -404,7 +386,7 @@ services:
       - form-service-postgres-vol:/var/lib/postgresql/18/docker
       - ./form-engine-backend/form-service-postgres-init.sql:/docker-entrypoint-initdb.d/postgres-schema-init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -417,7 +399,7 @@ services:
     volumes:
       - form-response-service-postgres-vol:/var/lib/postgresql/18/docker
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
       interval: 5s
       timeout: 5s
       retries: 10

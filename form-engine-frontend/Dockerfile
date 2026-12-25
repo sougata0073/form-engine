@@ -12,4 +12,4 @@ RUN npm install -g @angular/cli
 
 EXPOSE "${CLIENT_PORT}"
 
-CMD ["npm", "start"]
+CMD ["npm", "start", "--", "--host", "0.0.0.0", "--port", "4200"]
