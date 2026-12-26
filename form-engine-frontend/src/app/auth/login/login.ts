@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonConstant } from '../../constant/common-contant';
 import { AuthService } from '../../service/auth-service';
 
@@ -9,7 +9,10 @@ import { AuthService } from '../../service/auth-service';
   styleUrl: './login.scss',
 })
 export class Login implements OnInit {
+
+  private authService = inject(AuthService)
+
   ngOnInit(): void {
-    location.assign(AuthService.GOOGLE_AUTH_URL);
+    this.authService.loginGoogle(window.location.href)
   }
 }

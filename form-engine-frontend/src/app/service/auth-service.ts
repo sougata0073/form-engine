@@ -6,7 +6,6 @@ import { CommonConstant } from '../constant/common-contant';
   providedIn: 'root',
 })
 export class AuthService {
-  static GOOGLE_AUTH_URL = `${CommonConstant.SERVER_URL}oauth2/authorization/google`;
 
   getJwt(): string | null {
     return localStorage.getItem('jwt');
@@ -19,14 +18,14 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return localStorage.getItem('jwt') !== null && !this.isJwtExpired();
+    return localStorage.getItem('jwt') !== null;
   }
 
   isJwtExpired(): boolean {
     const jwtToken = localStorage.getItem('jwt');
 
     if (jwtToken === null) {
-      return true;
+      return false;
     }
 
     const jwtData = JwtUtil.decodeJwt(jwtToken);
@@ -39,5 +38,13 @@ export class AuthService {
 
   saveJwt(jwt: string): void {
     localStorage.setItem('jwt', jwt);
+  }
+
+  loginGoogle(redirectUrl: string) {
+    const returnUrl = encodeURIComponent(`${window.location.origin}/auth-success`);
+
+    const url = `${CommonConstant.SERVER_URL}api/v1/auth/oauth2/login/google?returnUrl=${returnUrl}&redirectUrl=${encodeURIComponent(redirectUrl)}`;
+
+    location.assign(url)
   }
 }

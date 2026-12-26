@@ -9,11 +9,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.server.PathContainer;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
+import org.springframework.web.util.pattern.PathPatternParser;
 import reactor.core.publisher.Mono;
 
 import java.util.Collections;
@@ -22,13 +24,15 @@ import java.util.Collections;
 public class AuthenticationFilter implements WebFilter {
 
     private final AppConfiguration appConfiguration;
+    private final PathPatternParser pathPatternParser = new PathPatternParser();
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
 
+        var path = exchange.getRequest().getPath().value();
         var authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
 
-        if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS || authHeader == null) {
+        if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS || authHeader == null || isPublicUrl(path)) {
             return chain.filter(exchange);
         }
 
@@ -67,5 +71,13 @@ public class AuthenticationFilter implements WebFilter {
         var contextHolder = ReactiveSecurityContextHolder.withAuthentication(usernamePassAuthToken);
 
         return chain.filter(newExchange).contextWrite(contextHolder);
+    }
+
+    private boolean isPublicUrl(String path) {
+        return appConfiguration.getSecurity()
+                .getPublicUrls()
+                .stream()
+                .map(pathPatternParser::parse)
+                .anyMatch(pattern -> pattern.matches(PathContainer.parsePath(path)));
     }
 }

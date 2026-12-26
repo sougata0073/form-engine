@@ -42,33 +42,48 @@ public class UserService {
             return cachedUserSummary;
         }
 
-        UserProjection userProjection = null;
+        UserSummaryDto userSummary = null;
 
         switch (userIdType) {
-            case ID -> userProjection = commonService.cacheInFlightWrapper(
+            case ID -> userSummary = commonService.cacheInFlightWrapper(
                     userSummaryDbLoadLockName,
                     userSummaryCacheKey,
-                    () -> CompletableFuture.completedFuture(userRepository.findUserById(UUID.fromString(id)))
+                    () -> {
+                        var userProjection = userRepository.findUserById(UUID.fromString(id));
+                        return CompletableFuture.completedFuture(
+                                userProjection == null ? null : MappingUtil.userProjectionToSummaryDto(userProjection)
+                        );
+                    }
             );
-            case EMAIL -> userProjection = commonService.cacheInFlightWrapper(
+            case EMAIL -> userSummary = commonService.cacheInFlightWrapper(
                     userSummaryDbLoadLockName,
                     userSummaryCacheKey,
-                    () -> CompletableFuture.completedFuture(userRepository.findUserByEmail(id))
+                    () -> {
+                        var userProjection = userRepository.findUserByEmail(id);
+                        return CompletableFuture.completedFuture(
+                                userProjection == null ? null : MappingUtil.userProjectionToSummaryDto(userProjection)
+                        );
+                    }
             );
-            case GOOGLE_ID -> userProjection = commonService.cacheInFlightWrapper(
+            case GOOGLE_ID -> userSummary = commonService.cacheInFlightWrapper(
                     userSummaryDbLoadLockName,
                     userSummaryCacheKey,
-                    () -> CompletableFuture.completedFuture(userRepository.findUserByGoogleId(id))
+                    () -> {
+                        var userProjection = userRepository.findUserByGoogleId(id);
+                        return CompletableFuture.completedFuture(
+                                userProjection == null ? null : MappingUtil.userProjectionToSummaryDto(userProjection)
+                        );
+                    }
             );
         }
 
-        if (userProjection == null) {
+        if (userSummary == null) {
             throw new UserNotFoundException(
                     String.format("User not found with %s: %s", userIdType.name(), id)
             );
         }
 
-        return MappingUtil.userProjectionToSummaryDto(userProjection);
+        return userSummary;
     }
 
     @SuppressWarnings("unchecked")

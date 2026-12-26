@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 })
 export class SocialAuthSuccess implements OnInit {
   jwt = input.required<string>();
+  redirectUrl = input.required<string>();
 
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -18,7 +19,7 @@ export class SocialAuthSuccess implements OnInit {
     this.authService.saveJwt(this.jwt());
 
     if (this.authService.isLoggedIn()) {
-      this.router.navigate(['home']);
+      location.assign(this.redirectUrl());
     }
   }
 }

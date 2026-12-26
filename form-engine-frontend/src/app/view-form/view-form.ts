@@ -94,7 +94,7 @@ export class ViewForm implements OnInit, OnDestroy {
               'To fill out this form, you must be signed in.',
               'SIGN IN',
               () => {
-                location.assign(AuthService.GOOGLE_AUTH_URL);
+                this.authService.loginGoogle(window.location.href);
               },
             ),
           });

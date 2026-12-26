@@ -4,6 +4,7 @@ import com.sougata.auth_service.model.User;
 import com.sougata.auth_service.repository.UserRepository;
 import com.sougata.auth_service.service.JwtService;
 import com.sougata.auth_service.service.UserService;
+import com.sougata.form_engine.constant.SessionAttributeNames;
 import com.sougata.form_engine.constant.UserIdType;
 import com.sougata.form_engine.constant.messaging.MessagingChannelNames;
 import com.sougata.form_engine.dto.messaging.UserCreatedMessage;
@@ -12,7 +13,6 @@ import com.sougata.form_engine.exception.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -25,9 +25,6 @@ import java.util.Optional;
 @Component
 @RequiredArgsConstructor
 public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
-
-    @Value("${frontend-url}")
-    private String frontendUrl;
 
     private final JwtService jwtService;
     private final UserRepository userRepository;
@@ -86,9 +83,17 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
                 savedUser.getUserId().toString(), savedUser.getUserName(), savedUser.getEmail(), savedUser.getAvatarUrl()
         );
 
-        String redirectUrl = this.frontendUrl + "/auth-success?jwt=" + jwt;
+        var session = request.getSession();
 
-        getRedirectStrategy().sendRedirect(request, response, redirectUrl);
+        var returnUrl = (String) session.getAttribute(SessionAttributeNames.RETURN_URL);
+        var redirectUrl = (String) session.getAttribute(SessionAttributeNames.REDIRECT_URL);
+
+        session.removeAttribute(SessionAttributeNames.RETURN_URL);
+        session.removeAttribute(SessionAttributeNames.REDIRECT_URL);
+
+        var sendRedirectTo = returnUrl + "?jwt=" + jwt + "&redirectUrl=" + redirectUrl;
+
+        getRedirectStrategy().sendRedirect(request, response, sendRedirectTo);
     }
 
 }
