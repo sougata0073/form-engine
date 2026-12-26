@@ -7,10 +7,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.UUID;
 
-@FeignClient(value = "form-response-service", path = "api/v1/form-responses")
+@FeignClient(value = "form-response-service", path = "api/v1")
 public interface FormResponseServiceFeignClient {
 
-    @GetMapping(path = "{formId}/form-response-count")
-    FormResponseCountDto getFormResponseCount(@PathVariable("formId") UUID formId);
+    @GetMapping(path = "internal/form-responses/{formId}/form-response-count")
+    FormResponseCountDto getFormResponseCountInternal(@PathVariable("formId") UUID formId);
 
 }

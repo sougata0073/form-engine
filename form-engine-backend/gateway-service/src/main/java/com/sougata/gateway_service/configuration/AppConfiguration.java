@@ -21,6 +21,7 @@ public class AppConfiguration {
     @Setter
     public static class Security {
         private List<String> publicUrls;
+        private List<String> semiPublicUrls;
     }
 
     @Getter

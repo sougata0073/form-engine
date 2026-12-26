@@ -19,10 +19,11 @@
   align-self: center;
   transform: rotate(90deg);
   visibility: hidden;
-  color: #B2B2B2;
+  color: #b2b2b2;
 }
 
-.parent-container.focused, .parent-container:hover {
+.parent-container.focused,
+.parent-container:hover {
   .drag-icon {
     visibility: visible;
   }
@@ -46,5 +47,13 @@
   p {
     font-size: $space-md;
     cursor: default;
+  }
+}
+
+@media print {
+  .question-action-divider,
+  .action-container,
+  .question-type-selector {
+    display: none;
   }
 }

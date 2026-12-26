@@ -12,7 +12,6 @@ import com.sougata.form_engine.dto.question.schemaaddrequest.QuestionAddReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.MultipleQuestionUpdateReqDto;
 import com.sougata.form_engine.dto.question.schemaupdatereq.QuestionOrderUpdateReqDto;
 import com.sougata.form_engine.dto.question.summary.QuestionSummariesDto;
-import com.sougata.form_engine.dto.question.summary.QuestionSummaryDto;
 import com.sougata.form_service.service.formSchema.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -120,24 +119,6 @@ public class FormController {
             @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
         return questionServiceCached.getQuestionSummaries(formId);
-    }
-
-    // Only accessed by internal services
-    @GetMapping(path = "{formId}/questions/{questionId}/summary")
-    public QuestionSummaryDto getQuestionSummary(
-            @PathVariable("formId") UUID formId,
-            @PathVariable("questionId") Long questionId
-    ) {
-        return questionServiceCached.getQuestionSummary(formId, questionId);
-    }
-
-    // Only accessed by internal services
-    @GetMapping(path = "{formId}/questions/{questionId}")
-    public QuestionDetailsDto getQuestionDetails(
-            @PathVariable("formId") UUID formId,
-            @PathVariable("questionId") Long questionId
-    ) {
-        return questionServiceCached.getQuestionDetails(formId, questionId);
     }
 
     @PostMapping(path = "{formId}/questions")

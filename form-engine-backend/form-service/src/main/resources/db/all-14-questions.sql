@@ -21,7 +21,7 @@ INSERT INTO form_schema.form_general_settings (form_id, published,
 VALUES ('8e48be64-1f98-43ab-bda1-b80c6f0c5f76',
         TRUE,
         TRUE,
-        FALSE, TRUE, FALSE) ON CONFLICT (form_id) DO NOTHING;
+        FALSE, TRUE, TRUE) ON CONFLICT (form_id) DO NOTHING;
 
 INSERT INTO form_schema.form_presentation_settings (form_id, show_progress_bar, shuffle_question_order,
                                                     show_link_to_submit_another_response,

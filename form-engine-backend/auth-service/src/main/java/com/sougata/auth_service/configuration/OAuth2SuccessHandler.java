@@ -93,7 +93,9 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
 
         var sendRedirectTo = returnUrl + "?jwt=" + jwt + "&redirectUrl=" + redirectUrl;
 
-        getRedirectStrategy().sendRedirect(request, response, sendRedirectTo);
+        if (returnUrl != null) {
+            getRedirectStrategy().sendRedirect(request, response, sendRedirectTo);
+        }
     }
 
 }

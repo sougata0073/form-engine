@@ -85,7 +85,7 @@ export class ViewForm implements OnInit, OnDestroy {
 
         if (
           res.formInfo.generalSettings.responderNeedsToBeAuthenticated &&
-          !this.authService.isLoggedIn()
+          (!this.authService.isLoggedIn() || this.authService.isJwtExpired())
         ) {
           this.dialog.open(ConfirmationDialog, {
             disableClose: true,

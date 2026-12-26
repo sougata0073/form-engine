@@ -33,6 +33,7 @@ public class SecurityConfiguration {
                 .authorizeExchange(exec -> exec
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         .pathMatchers(appConfiguration.getSecurity().getPublicUrls().toArray(String[]::new)).permitAll()
+                        .pathMatchers(appConfiguration.getSecurity().getSemiPublicUrls().toArray(String[]::new)).permitAll()
                         .anyExchange().authenticated()
                 )
                 .addFilterAt(authenticationFilter, SecurityWebFiltersOrder.AUTHENTICATION)

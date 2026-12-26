@@ -65,7 +65,7 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
 
     @Override
     public CompletableFuture<ResponseSummaryDto<?>> getResponseSummary(UUID formId, Long questionId, Pageable pageable) {
-        var question = formServiceFeignClient.getQuestionDetails(formId, questionId);
+        var question = formServiceFeignClient.getQuestionDetailsInternal(formId, questionId);
         var manager = responseManagerFactory.get(question.getQuestionType());
 
         var resSummary = manager.getResponseSummary(questionId, question, pageable);
@@ -80,7 +80,7 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
 
     @Override
     public CompletableFuture<FormResponseSummariesDto> getFormResponseSummaries(UUID formId, Long questionId, String formResponsesIdentifier, Pageable pageable) {
-        var questionSummary = formServiceFeignClient.getQuestionSummary(formId, questionId);
+        var questionSummary = formServiceFeignClient.getQuestionSummaryInternal(formId, questionId);
         var manager = responseManagerFactory.get(questionSummary.getQuestionType());
 
         var resAndUserIds = manager.getFormResponseAndUserIds(formId, questionId, formResponsesIdentifier, pageable);
@@ -158,7 +158,7 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
 
     @Override
     public CompletableFuture<ResponseQuestionDto<? extends ResponseByQuestionResponse>> getResponseByQuestion(UUID formId, Long questionId, Map<String, String> extraParams, Pageable pageable) {
-        var qSummary = formServiceFeignClient.getQuestionSummary(formId, questionId);
+        var qSummary = formServiceFeignClient.getQuestionSummaryInternal(formId, questionId);
         var manager = responseManagerFactory.get(qSummary.getQuestionType());
 
         var resByQuestion = manager.getResponseByQuestion(formId, qSummary.getId(), extraParams, pageable);

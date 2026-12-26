@@ -109,6 +109,9 @@ app:
       - "/api/v1/auth/oauth2/login/**"
       - "/login/oauth2/code/**"
       - "/actuator/**"
+    semi-public-urls:
+      - "/api/v1/forms/*/view"
+      - "/api/v1/form-data/*/responses"
   cache:
     default-ttl-minutes: ${CACHE_DEFAULT_TTL_MINUTES}
   jwt:

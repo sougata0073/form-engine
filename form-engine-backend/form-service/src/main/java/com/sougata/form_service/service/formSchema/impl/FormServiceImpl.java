@@ -374,7 +374,7 @@ public class FormServiceImpl implements FormService {
         Long formResponseCount;
 
         if (formResponseCountString == null) {
-            formResponseCount = formResponseServiceFeignClient.getFormResponseCount(formDetails.getFormInfo().getId()).getCount();
+            formResponseCount = formResponseServiceFeignClient.getFormResponseCountInternal(formDetails.getFormInfo().getId()).getCount();
 
             stringRedisTemplate.opsForValue().setIfAbsent(
                     formResponseCountRedisKey,

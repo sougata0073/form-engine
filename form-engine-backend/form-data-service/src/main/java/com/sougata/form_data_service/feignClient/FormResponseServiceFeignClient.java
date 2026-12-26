@@ -10,7 +10,7 @@ import java.util.UUID;
 @FeignClient(value = "form-response-service", path = "api/v1/form-responses")
 public interface FormResponseServiceFeignClient {
 
-    @GetMapping(path = "{formId}/form-response-count")
-    FormResponseCountDto getFormResponseCount(@PathVariable("formId") UUID formId);
+    @GetMapping(path = "internal/form-responses/{formId}/form-response-count")
+    FormResponseCountDto getFormResponseCountInternal(@PathVariable("formId") UUID formId);
 
 }

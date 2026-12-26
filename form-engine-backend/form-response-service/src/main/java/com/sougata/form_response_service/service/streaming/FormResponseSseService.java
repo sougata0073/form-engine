@@ -77,18 +77,17 @@ public class FormResponseSseService {
     }
 
     public void sendHeartBeatOrRemove() {
-        emittersMap.forEach((formId, emitters) -> {
-            emitters.forEach(emitter -> {
-                try {
-                    emitter.send(
-                            SseEmitter.event()
-                                    .name(SseNames.HEARTBEAT)
-                    );
-                } catch (IOException ex) {
-                    emitters.remove(emitter);
-                }
-            });
-        });
+        emittersMap.forEach((formId, emitters) ->
+                emitters.forEach(emitter -> {
+                    try {
+                        emitter.send(
+                                SseEmitter.event()
+                                        .name(SseNames.HEARTBEAT)
+                        );
+                    } catch (IOException ex) {
+                        emitters.remove(emitter);
+                    }
+                }));
     }
 
     @PreDestroy

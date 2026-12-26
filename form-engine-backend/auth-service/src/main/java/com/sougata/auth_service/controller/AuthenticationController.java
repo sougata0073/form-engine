@@ -18,8 +18,8 @@ public class AuthenticationController {
 
     @GetMapping("oauth2/login/google")
     public void googleLogin(
-            @RequestParam(name = "returnUrl") String returnUrl,
-            @RequestParam(name = "redirectUrl") String redirectUrl,
+            @RequestParam(name = "returnUrl", required = false) String returnUrl,
+            @RequestParam(name = "redirectUrl", required = false) String redirectUrl,
             HttpServletRequest request,
             HttpServletResponse response
     ) throws IOException {

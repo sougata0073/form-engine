@@ -16,7 +16,7 @@
           />
         </mat-form-field>
         @if (showQuestionTypeSelector()) {
-          <mat-form-field class="decorated-mat-input form-field no-required-marker">
+          <mat-form-field class="decorated-mat-input form-field no-required-marker question-type-selector">
             <mat-label>Question type</mat-label>
             <mat-select panelClass="decorated-select-option" formControlName="questionType">
               @for (key of questionTypeGroups().keys(); track key) {

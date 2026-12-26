@@ -14,5 +14,4 @@ public interface QuestionServiceCached {
 
     QuestionSummaryDto getQuestionSummary(UUID formId, Long questionId);
 
-
 }

@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.UUID;
 
-@FeignClient(value = "auth-service")
+@FeignClient(value = "auth-service", path = "api/v1")
 public interface AuthServiceFeignClient {
 
-    @GetMapping(path = "api/v1/users/{id}/summary")
-    UserSummaryDto getUserSummary(
+    @GetMapping(path = "internal/users/{id}/summary")
+    UserSummaryDto getUserSummaryInternal(
             @PathVariable("id") UUID id,
             @RequestParam("userIdType") UserIdType userIdType
     );

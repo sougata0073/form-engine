@@ -8,16 +8,16 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@FeignClient(value = "auth-service", path = "api/v1/users")
+@FeignClient(value = "auth-service", path = "api/v1")
 public interface AuthServiceFeignClient {
 
-    @GetMapping(path = "{id}/summary")
+    @GetMapping(path = "users/{id}/summary")
     UserSummaryDto getUserSummary(
             @PathVariable("id") String id,
             @RequestParam("userIdType") UserIdType userIdType
     );
 
-    @PostMapping(path = "summaries")
+    @PostMapping(path = "users/summaries")
     UserSummariesDto getUserSummaries(
             @RequestBody List<String> ids,
             @RequestParam("userIdType") UserIdType userIdType

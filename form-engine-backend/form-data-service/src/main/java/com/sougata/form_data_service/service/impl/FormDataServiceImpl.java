@@ -68,7 +68,7 @@ public class FormDataServiceImpl implements FormDataService {
     @Override
     public FormResponsePutResDto saveFormResponse(final UUID formId, final FormResponsePutReqDto req, final UUID responderId, final String clientIps) {
 
-        var formDetails = formServiceFeignClient.getFormDetails(formId);
+        var formDetails = formServiceFeignClient.getFormDetailsInternal(formId);
 
         if (formDetails.isFormDetailsChanged(req.getFormDetailsResponseSubmittedOn())) {
             throw new FormDetailsMayChangedException();
@@ -113,7 +113,7 @@ public class FormDataServiceImpl implements FormDataService {
         var formResponseCountRedisKey = CommonCacheNames.FORM_RESPONSE_COUNT + "::" + formId;
 
         if (!stringRedisTemplate.hasKey(formResponseCountRedisKey)) {
-            var formResponseCount = formResponseServiceFeignClient.getFormResponseCount(formId);
+            var formResponseCount = formResponseServiceFeignClient.getFormResponseCountInternal(formId);
 
             stringRedisTemplate.opsForValue().setIfAbsent(
                     formResponseCountRedisKey,
@@ -181,7 +181,7 @@ public class FormDataServiceImpl implements FormDataService {
             if (formDetails.getFormInfo().getResponseSettings().getEmailCollectionOption() == FormEmailCollectionOption.RESPONDER_INPUT) {
                 formResponse.setResponderEmail(req.getEmail());
             } else if (formDetails.getFormInfo().getResponseSettings().getEmailCollectionOption() == FormEmailCollectionOption.VERIFIED) {
-                formResponse.setResponderEmail(authServiceFeignClient.getUserSummary(responderId, UserIdType.ID).getEmail());
+                formResponse.setResponderEmail(authServiceFeignClient.getUserSummaryInternal(responderId, UserIdType.ID).getEmail());
             }
 
             var savedFormResponse = formResponseRepository.save(formResponse);

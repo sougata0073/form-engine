@@ -6,13 +6,13 @@ import com.sougata.form_engine.constant.cache.FormDataCacheNames;
 import com.sougata.form_engine.dto.form.FormResponsePutReqDto;
 import com.sougata.form_engine.dto.form.FormResponsePutResDto;
 import com.sougata.form_engine.dto.formResponse.individual.FormResponseIndividualDtoNoPage;
-import com.sougata.form_engine.dto.others.IsResponseSubmittedDto;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -25,6 +25,7 @@ public class FormDataController {
     private final FormDataService formDataService;
 
     @PostMapping(path = "{formId}/responses")
+    @PreAuthorize("@formDataSecurityService.canSaveResponse(#formId, #responderId)")
     public ResponseEntity<FormResponsePutResDto> saveFormResponse(
             @PathVariable("formId") UUID formId,
             @Valid @RequestBody FormResponsePutReqDto dto,
@@ -36,31 +37,27 @@ public class FormDataController {
     }
 
     @GetMapping(path = "{formId}/responses/{formResponseId}")
+    @PreAuthorize("@formDataSecurityService.canGetFormResponse(#formId, #userId)")
     public FormResponseIndividualDtoNoPage getFormResponse(
             @PathVariable("formId") UUID formId,
-            @PathVariable("formResponseId") UUID formResponseId
+            @PathVariable("formResponseId") UUID formResponseId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
         return formDataService.getFormResponse(formId, formResponseId);
     }
 
     @DeleteMapping(path = "{formId}/responses/{formResponseId}")
+    @PreAuthorize("@formDataSecurityService.canDeleteFormResponse(#formId, #userId)")
     @CacheEvict(
             cacheNames = {FormDataCacheNames.FORM_RESPONSE_NO_PAGE},
             key = "'formId=' + :formId + '::formResponseId=' + #formResponseId"
     )
     public SuccessMessageDto deleteFormResponse(
             @PathVariable("formId") UUID formId,
-            @PathVariable("formResponseId") UUID formResponseId
+            @PathVariable("formResponseId") UUID formResponseId,
+            @RequestHeader(HttpHeaderConstant.X_USER_ID) UUID userId
     ) {
         return formDataService.deleteFormResponse(formId, formResponseId);
-    }
-
-    @GetMapping(path = "{formId}/responders/{responderId}/is-response-submitted")
-    public IsResponseSubmittedDto getIsResponseAlreadySubmitted(
-            @PathVariable("formId") UUID formId,
-            @PathVariable("responderId") String responderId
-    ) {
-        return formDataService.getIsResponseAlreadySubmitted(formId, responderId);
     }
 
 }
