@@ -25,7 +25,7 @@ public interface FormServiceFeignClient {
     @GetMapping(path = "internal/forms/{formId}/questions/{questionId}")
     QuestionDetailsDto getQuestionDetailsInternal(@PathVariable("formId") UUID formId, @PathVariable("questionId") Long questionId);
 
-    @PostMapping(path = "forms/{formId}/accessors/{accessorId}/matches-either-role")
+    @PostMapping(path = "internal/forms/{formId}/accessors/{accessorId}/matches-either-role")
     MatchesEitherFormAccessorRoleResDto matchesEitherFormAccessorRole(
             @PathVariable("formId") UUID formId,
             @PathVariable("accessorId") UUID accessorId,
