@@ -13,6 +13,7 @@ import com.sougata.form_engine.exception.UserNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
@@ -24,6 +25,7 @@ import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
 
     private final JwtService jwtService;
@@ -39,6 +41,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
 
         if (oAuth2User == null) {
+            log.error("OAuth2User is null. Cannot proceed with authentication success handling.");
             return;
         }
 
@@ -50,6 +53,10 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         extractedUser.setIsEmailVerified(oAuth2User.getAttribute("email_verified"));
         extractedUser.setAvatarUrl(oAuth2User.getAttribute("picture"));
 
+        log.info("Extracted user details from OAuth2User: Google ID: {}, Name: {}, Email: {}, Email Verified: {}, Avatar URL: {}",
+                extractedUser.getGoogleId(), extractedUser.getUserName(), extractedUser.getEmail(),
+                extractedUser.getIsEmailVerified(), extractedUser.getAvatarUrl());
+
         Optional<UserSummaryDto> prevUserOptional;
 
         try {
@@ -60,6 +67,12 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
             prevUserOptional = Optional.empty();
         }
 
+        if (prevUserOptional.isEmpty()) {
+            log.info("No existing user found with Google ID: {}. Proceeding to create a new user.", extractedUser.getGoogleId());
+        } else {
+            log.info("Existing user found with Google ID: {}. User ID: {}", extractedUser.getGoogleId(), prevUserOptional.get().getUserId());
+        }
+
         var savedUser = prevUserOptional.orElseGet(() -> {
             var user = userRepository.save(extractedUser);
             var userSummary = new UserSummaryDto();
@@ -68,6 +81,10 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
             userSummary.setEmail(user.getEmail());
             userSummary.setUserName(user.getUserName());
             userSummary.setAvatarUrl(user.getAvatarUrl());
+
+            log.info("Created new user with ID: {}, Google ID: {}, Name: {}, Email: {}, Avatar URL: {}",
+                    userSummary.getUserId(), extractedUser.getGoogleId(), userSummary.getUserName(),
+                    userSummary.getEmail(), userSummary.getAvatarUrl());
 
             return userSummary;
         });
@@ -83,6 +100,8 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
                 savedUser.getUserId().toString(), savedUser.getUserName(), savedUser.getEmail(), savedUser.getAvatarUrl()
         );
 
+        log.info("Generated JWT for user ID: {}", savedUser.getUserId());
+
         var session = request.getSession();
 
         var returnUrl = (String) session.getAttribute(SessionAttributeNames.RETURN_URL);
@@ -94,6 +113,7 @@ public class OAuth2SuccessHandler extends SimpleUrlAuthenticationSuccessHandler 
         var sendRedirectTo = returnUrl + "?jwt=" + jwt + "&redirectUrl=" + redirectUrl;
 
         if (returnUrl != null) {
+            log.info("Redirecting to {}", sendRedirectTo);
             getRedirectStrategy().sendRedirect(request, response, sendRedirectTo);
         }
     }

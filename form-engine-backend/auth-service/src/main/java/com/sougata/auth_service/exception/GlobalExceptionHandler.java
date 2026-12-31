@@ -16,6 +16,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserNotFoundException.class)
     public ProblemDetail handleUserNotFoundException(UserNotFoundException ex) {
+
+        log.error("UserNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 
         pb.setTitle(ProblemDetailTitle.USER_NOT_FOUND);
@@ -25,13 +28,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FeignException.class)
     public ProblemDetail handleFeignException(FeignException ex) {
-        return JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+        var pd = JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+
+        log.error("FeignException occurred: {}", pd.getDetail());
+
+        return pd;
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleInternalSystemError(Exception ex) {
 
-        log.error(ex.getMessage());
+        log.error("An unexpected internal error occurred: {}", ex.getMessage(), ex);
 
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,

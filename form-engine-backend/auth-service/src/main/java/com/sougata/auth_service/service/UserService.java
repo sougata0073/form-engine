@@ -12,6 +12,7 @@ import com.sougata.form_engine.dto.user.UserSummaryDto;
 import com.sougata.form_engine.exception.UserNotFoundException;
 import com.sougata.form_engine.projection.UserProjection;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.connection.RedisStringCommands;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -24,6 +25,7 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserService {
 
     private final RedisTemplate<String, Object> redisTemplate;
@@ -33,14 +35,19 @@ public class UserService {
 
     public UserSummaryDto getUserSummary(String id, UserIdType userIdType) {
 
+        log.info("Fetching user summary for ID: {}, ID type: {}", id, userIdType);
+
         String userSummaryDbLoadLockName = DistributedLockNames.userSummaryDbLoad(id, userIdType);
         String userSummaryCacheKey = CacheUtil.buildKey(AuthCacheNames.USER_SUMMARY, userIdType.name() + "=" + id);
 
         var cachedUserSummary = (UserSummaryDto) redisTemplate.opsForValue().get(userSummaryCacheKey);
 
         if (cachedUserSummary != null) {
+            log.info("User summary found in cache for ID: {}, ID type: {}", id, userIdType);
             return cachedUserSummary;
         }
+
+        log.info("User summary not found in cache for ID: {}, ID type: {}. Fetching from database.", id, userIdType);
 
         UserSummaryDto userSummary = null;
 
@@ -83,11 +90,15 @@ public class UserService {
             );
         }
 
+        log.info("User summary fetched from database and cached for ID: {}, ID type: {}", id, userIdType);
+
         return userSummary;
     }
 
     @SuppressWarnings("unchecked")
     public UserSummariesDto getUserSummaries(List<String> ids, UserIdType userIdType) {
+
+        log.info("Fetching user summaries for IDs: {}, ID type: {}", ids, userIdType);
 
         var userIdCacheKeys = ids
                 .stream()
@@ -103,13 +114,19 @@ public class UserService {
                 .map(obj -> (UserSummaryDto) obj)
                 .toList();
 
+        var cacheUserIds = new ArrayList<String>();
         var dbUserIds = new ArrayList<String>();
 
         for (int i = 0; i < ids.size(); i++) {
             if (cachedUserSummaries.get(i) == null) {
                 dbUserIds.add(ids.get(i));
+            } else {
+                cacheUserIds.add(ids.get(i));
             }
         }
+
+        log.info("User summaries found in cache for IDs: {}, ID type: {}", cacheUserIds, userIdType);
+        log.info("User summaries not found in cache for IDs: {}, ID type: {}. Fetching from database.", dbUserIds, userIdType);
 
         List<UserProjection> dbUserSummaries;
 
@@ -120,6 +137,8 @@ public class UserService {
             case GOOGLE_ID -> dbUserSummaries = userRepository.findUsersByGoogleIdIn(dbUserIds);
             default -> dbUserSummaries = List.of();
         }
+
+        log.info("User summaries fetched from database for IDs: {}, ID type: {}", dbUserIds, userIdType);
 
         var keySerializer = (RedisSerializer<String>) redisTemplate.getKeySerializer();
         var valueSerializer = (RedisSerializer<Object>) redisTemplate.getValueSerializer();
@@ -190,6 +209,8 @@ public class UserService {
         );
 
         var result = ids.stream().map(userSummariesMap::get).toList();
+
+        log.info("User summaries fetched and cached for IDs: {}, ID type: {}", ids, userIdType);
 
         return new UserSummariesDto(result);
     }

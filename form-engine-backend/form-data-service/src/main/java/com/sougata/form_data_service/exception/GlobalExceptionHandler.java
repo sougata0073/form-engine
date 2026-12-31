@@ -17,6 +17,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormDetailsMayChangedException.class)
     public ProblemDetail handleFormDetailsMayChangedException(FormDetailsMayChangedException ex) {
+
+        log.error("FormDetailsMayChangedException occurred");
+
         var pb = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
 
         pb.setTitle(ProblemDetailTitle.FORM_DETAILS_MAY_CHANGED);
@@ -26,6 +29,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormSubmitException.class)
     public ProblemDetail handleFormSubmitException(FormSubmitException ex) {
+
+        log.error("FormSubmitException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -38,6 +44,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormNotPublishedException.class)
     public ProblemDetail handleFormNotPublishedException(FormNotPublishedException ex) {
+
+        log.error("FormNotPublishedException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -50,6 +59,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormNotAcceptingResponseException.class)
     public ProblemDetail handleFormNotAcceptingResponseException(FormNotAcceptingResponseException ex) {
+
+        log.error("FormNotAcceptingResponseException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getDto().getMessage()
@@ -63,13 +75,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FeignException.class)
     public ProblemDetail handleFeignException(FeignException ex) {
-        return JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+        var pd = JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+
+        log.error("FeignException occurred: {}", pd.getDetail());
+
+        return pd;
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleInternalSystemError(Exception ex) {
 
-        log.error(ex.getMessage());
+        log.error("An unexpected internal error occurred: {}", ex.getMessage(), ex);
 
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
