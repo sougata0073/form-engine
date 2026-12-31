@@ -1,12 +1,11 @@
 package com.sougata.form_data_service.formValidation.service.questionSchemaManager;
 
-import com.sougata.form_data_service.formValidation.exception.InvalidFileSizeException;
-import com.sougata.form_data_service.formValidation.exception.InvalidFileTypeException;
 import com.sougata.form_data_service.formValidation.service.QuestionSchemaManager;
 import com.sougata.form_engine.constant.QuestionType;
 import com.sougata.form_engine.dto.others.FileTypeDetails;
 import com.sougata.form_engine.dto.question.details.FileUploadDetailsDto;
 import com.sougata.form_engine.dto.question.responseputrequest.FileUploadResponsePutReqDto;
+import com.sougata.form_engine.exception.ResponseValidationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -17,7 +16,7 @@ public class FileUploadSchemaManager extends QuestionSchemaManager<FileUploadDet
     @Override
     public boolean validateResponse(FileUploadResponsePutReqDto validationDto, FileUploadDetailsDto fu) {
         if (validationDto.getFileSize() > fu.getMaxFileSize()) {
-            throw new InvalidFileSizeException(validationDto.getFileSize(), fu.getMaxFileSize());
+            throw new ResponseValidationException(String.format("Uploaded file size is %d MB but maximum permitted file size is %d MB", validationDto.getFileSize(), fu.getMaxFileSize()));
         }
 
         if (!fu.getAllowedFileTypes().isEmpty()) {
@@ -28,7 +27,7 @@ public class FileUploadSchemaManager extends QuestionSchemaManager<FileUploadDet
                     .toList();
 
             if (!mimeTypes.contains(validationDto.getFileMimeType())) {
-                throw new InvalidFileTypeException(validationDto.getFileMimeType(), fu.getAllowedFileTypes().stream().map(FileTypeDetails::getCategory).toList());
+                throw new ResponseValidationException(String.format("File type not allowed. Provided type: %s. Allowed type(s): %s", validationDto.getFileMimeType(), fu.getAllowedFileTypes().stream().map(FileTypeDetails::getCategory).toList()));
             }
         }
 

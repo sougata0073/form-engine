@@ -1,11 +1,10 @@
 package com.sougata.form_data_service.formValidation.service.questionSchemaManager;
 
-import com.sougata.form_data_service.constant.ValidationMessages;
-import com.sougata.form_data_service.formValidation.exception.ResponseValidationException;
 import com.sougata.form_data_service.formValidation.service.QuestionSchemaManager;
 import com.sougata.form_engine.constant.QuestionType;
 import com.sougata.form_engine.dto.question.details.RatingDetailsDto;
 import com.sougata.form_engine.dto.question.responseputrequest.RatingResponsePutReqDto;
+import com.sougata.form_engine.exception.ResponseValidationException;
 import org.springframework.stereotype.Service;
 
 @Service("RATING_QUESTION_SCHEMA_MANAGER")
@@ -16,7 +15,9 @@ public class RatingSchemaManager extends QuestionSchemaManager<RatingDetailsDto,
         var maxRatingNumber = rt.getMaxRatingNumber();
 
         if (validationDto.getRating() > maxRatingNumber) {
-            throw new ResponseValidationException(String.format(ValidationMessages.INVALID_RATING_NUMBER, maxRatingNumber));
+            throw new ResponseValidationException(
+                    String.format("Rating must be between 1 and %d", maxRatingNumber)
+            );
         }
 
         return true;

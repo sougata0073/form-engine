@@ -1,26 +1,22 @@
 package com.sougata.form_data_service.formValidation.service.questionSchemaManager;
 
-import com.sougata.form_data_service.formValidation.exception.ResponseValidationException;
 import com.sougata.form_data_service.formValidation.responseValidator.ResponseValidatorFactory;
 import com.sougata.form_data_service.formValidation.service.QuestionSchemaManager;
 import com.sougata.form_engine.constant.QuestionType;
 import com.sougata.form_engine.dto.question.details.CheckboxDetailsDto;
 import com.sougata.form_engine.dto.question.responseputrequest.CheckboxResponsePutReqDto;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.sougata.form_engine.exception.ResponseValidationException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 
 @Service("CHECKBOX_QUESTION_SCHEMA_MANAGER")
+@RequiredArgsConstructor
 public class CheckboxSchemaManager extends QuestionSchemaManager<CheckboxDetailsDto, CheckboxResponsePutReqDto> {
 
     private final ResponseValidatorFactory responseValidatorFactory;
-
-    @Autowired
-    public CheckboxSchemaManager(ResponseValidatorFactory responseValidatorFactory) {
-        this.responseValidatorFactory = responseValidatorFactory;
-    }
 
     @Override
     public boolean validateResponse(CheckboxResponsePutReqDto validationDto, CheckboxDetailsDto cb) {

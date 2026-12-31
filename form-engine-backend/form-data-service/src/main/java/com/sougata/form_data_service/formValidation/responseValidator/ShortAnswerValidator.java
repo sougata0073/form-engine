@@ -1,10 +1,9 @@
 package com.sougata.form_data_service.formValidation.responseValidator;
 
-import com.sougata.form_data_service.constant.ValidationMessages;
-import com.sougata.form_data_service.formValidation.exception.ResponseValidationException;
 import com.sougata.form_engine.dto.question.responseputrequest.ShortAnswerResponsePutReqDto;
 import com.sougata.form_engine.dto.validation.config.NoneValidationConfig;
 import com.sougata.form_engine.dto.validation.config.ShortAnswerValidationConfig;
+import com.sougata.form_engine.exception.ResponseValidationException;
 import com.sougata.form_engine.util.StringUtil;
 
 public class ShortAnswerValidator {
@@ -25,7 +24,7 @@ public class ShortAnswerValidator {
             if (validationRequestDto.getText().length() > validationConfig.getNumber()) {
                 throw new ResponseValidationException(
                         String.format(
-                                ValidationMessages.INVALID_MAX_CHARACTER_LENGTH, validationConfig.getNumber()
+                                "Response can only have a maximum of %d characters", validationConfig.getNumber()
                         )
                 );
             }
@@ -43,7 +42,7 @@ public class ShortAnswerValidator {
             if (validationRequestDto.getText().length() < validationConfig.getNumber()) {
                 throw new ResponseValidationException(
                         String.format(
-                                ValidationMessages.INVALID_MIN_CHARACTER_LENGTH, validationConfig.getNumber()
+                                "Response must have a minimum of %d characters", validationConfig.getNumber()
                         )
                 );
             }
@@ -59,7 +58,7 @@ public class ShortAnswerValidator {
         @Override
         public boolean isValid(ShortAnswerResponsePutReqDto validationRequestDto, ShortAnswerValidationConfig.IsNumber validationConfig) {
             if (parseNumber(validationRequestDto.getText()) == null) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_NUMBER);
+                throw new ResponseValidationException("Response must be a valid number");
             }
             return true;
         }
@@ -74,7 +73,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || !(parsed > validationConfig.getNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_GREATER_THAN, validationConfig.getNumber())
+                        String.format("Response must be greater than %f", validationConfig.getNumber())
                 );
             }
             return true;
@@ -90,7 +89,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || !(parsed >= validationConfig.getNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_GREATER_THAN_OR_EQUAL_TO, validationConfig.getNumber())
+                        String.format("Response must be greater than or equal to %f", validationConfig.getNumber())
                 );
             }
             return true;
@@ -106,7 +105,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || !(parsed < validationConfig.getNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_LESS_THAN, validationConfig.getNumber())
+                        String.format("Response must be less than %f", validationConfig.getNumber())
                 );
             }
             return true;
@@ -122,7 +121,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || !(parsed <= validationConfig.getNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_LESS_THAN_OR_EQUAL_TO, validationConfig.getNumber())
+                        String.format("Response must be less than or equal to %f", validationConfig.getNumber())
                 );
             }
             return true;
@@ -138,7 +137,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || !parsed.equals(validationConfig.getNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_EQUAL_TO, validationConfig.getNumber())
+                        String.format("Response must be equal to %f", validationConfig.getNumber())
                 );
             }
             return true;
@@ -154,7 +153,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || parsed.equals(validationConfig.getNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_NOT_EQUAL_TO, validationConfig.getNumber())
+                        String.format("Response must not be equal to %f", validationConfig.getNumber())
                 );
             }
             return true;
@@ -170,7 +169,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || !(parsed >= validationConfig.getFromNumber() && parsed <= validationConfig.getToNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_BETWEEN, validationConfig.getFromNumber(), validationConfig.getToNumber())
+                        String.format("Response must be between %f and %f", validationConfig.getFromNumber(), validationConfig.getToNumber())
                 );
             }
             return true;
@@ -186,7 +185,7 @@ public class ShortAnswerValidator {
             Double parsed = parseNumber(validationRequestDto.getText());
             if (parsed == null || (parsed >= validationConfig.getFromNumber() && parsed <= validationConfig.getToNumber())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_NOT_BETWEEN, validationConfig.getFromNumber(), validationConfig.getToNumber())
+                        String.format("Response must not be between %f and %f", validationConfig.getFromNumber(), validationConfig.getToNumber())
                 );
             }
             return true;
@@ -202,10 +201,10 @@ public class ShortAnswerValidator {
             try {
                 int parsed = Integer.parseInt(validationRequestDto.getText());
                 if (parsed < 0) {
-                    throw new ResponseValidationException(ValidationMessages.INVALID_WHOLE_NUMBER);
+                    throw new ResponseValidationException("Response must be a whole number");
                 }
             } catch (NumberFormatException e) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_WHOLE_NUMBER);
+                throw new ResponseValidationException("Response must be a whole number");
             }
             return true;
         }
@@ -223,7 +222,7 @@ public class ShortAnswerValidator {
             }
 
             if (validationRequestDto.getText() == null || !validationRequestDto.getText().matches(pattern)) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_REGEX_MATCH);
+                throw new ResponseValidationException("Response does not match the required pattern");
             }
 
             return true;
@@ -242,7 +241,7 @@ public class ShortAnswerValidator {
             }
 
             if (validationRequestDto.getText() != null && validationRequestDto.getText().matches(pattern)) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_REGEX_NOT_MATCH);
+                throw new ResponseValidationException("Response matches the pattern that should not be matched");
             }
 
             return true;
@@ -257,12 +256,12 @@ public class ShortAnswerValidator {
         public boolean isValid(ShortAnswerResponsePutReqDto validationRequestDto, ShortAnswerValidationConfig.Contains validationConfig) {
             if (validationRequestDto.getText() == null || validationConfig.getText() == null) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_CONTAINS, validationConfig.getText())
+                        String.format("Response must contain %s", validationConfig.getText())
                 );
             }
             if (!validationRequestDto.getText().contains(validationConfig.getText())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_CONTAINS, validationConfig.getText())
+                        String.format("Response must contain %s", validationConfig.getText())
                 );
             }
             return true;
@@ -280,7 +279,7 @@ public class ShortAnswerValidator {
             }
             if (validationRequestDto.getText().contains(validationConfig.getText())) {
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_NOT_CONTAINS, validationConfig.getText())
+                        String.format("Response must not contain %s", validationConfig.getText())
                 );
             }
             return true;
@@ -294,7 +293,7 @@ public class ShortAnswerValidator {
         @Override
         public boolean isValid(ShortAnswerResponsePutReqDto validationRequestDto, ShortAnswerValidationConfig.Email validationConfig) {
             if (validationRequestDto.getText() == null || !StringUtil.isEmail(validationRequestDto.getText())) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_EMAIL);
+                throw new ResponseValidationException("Response must be a valid email address");
             }
             return true;
         }
@@ -307,7 +306,7 @@ public class ShortAnswerValidator {
         @Override
         public boolean isValid(ShortAnswerResponsePutReqDto validationRequestDto, ShortAnswerValidationConfig.Url validationConfig) {
             if (validationRequestDto.getText() == null || !StringUtil.isUrl(validationRequestDto.getText())) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_URL);
+                throw new ResponseValidationException("Response must be a valid URL");
             }
             return true;
         }

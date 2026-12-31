@@ -28,11 +28,9 @@ import com.sougata.form_engine.dto.others.IsResponseSubmittedDto;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
 import com.sougata.form_engine.dto.question.responseputrequest.QuestionResponsePutReqDto;
 import com.sougata.form_engine.dto.validation.request.ResponseValidationRequestDto;
-import com.sougata.form_engine.exception.FormDetailsMayChangedException;
-import com.sougata.form_engine.exception.FormNotAcceptingResponseException;
-import com.sougata.form_engine.exception.FormNotPublishedException;
-import com.sougata.form_engine.exception.FormSubmitException;
+import com.sougata.form_engine.exception.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.connection.stream.StreamRecords;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -48,6 +46,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class FormDataServiceImpl implements FormDataService {
 
@@ -67,6 +66,8 @@ public class FormDataServiceImpl implements FormDataService {
 
     @Override
     public FormResponsePutResDto saveFormResponse(final UUID formId, final FormResponsePutReqDto req, final UUID responderId, final String clientIps) {
+
+        log.info("Saving form response for formId: {} and responderId: {}", formId, responderId);
 
         var formDetails = formServiceFeignClient.getFormDetailsInternal(formId);
 
@@ -113,6 +114,9 @@ public class FormDataServiceImpl implements FormDataService {
         var formResponseCountRedisKey = CommonCacheNames.FORM_RESPONSE_COUNT + "::" + formId;
 
         if (!stringRedisTemplate.hasKey(formResponseCountRedisKey)) {
+
+            log.info("Form response count not found in cache for formId: {}. Fetching from FormResponseService.", formId);
+
             var formResponseCount = formResponseServiceFeignClient.getFormResponseCountInternal(formId);
 
             stringRedisTemplate.opsForValue().setIfAbsent(
@@ -127,6 +131,9 @@ public class FormDataServiceImpl implements FormDataService {
         var responseLimit = formDetails.getFormInfo().getGeneralSettings().getResponseLimit() == null
                 ? FormConstant.MAX_FORM_RESPONSE_LIMIT
                 : formDetails.getFormInfo().getGeneralSettings().getResponseLimit();
+
+        log.info("Form response count for formId: {} is now {}. Response limit is {}.", formId, incrementedFormResponseCount, responseLimit);
+        log.info("Checking if form response limit has been exceeded for formId: {}", formId);
 
         if (incrementedFormResponseCount > responseLimit) {
 
@@ -150,7 +157,13 @@ public class FormDataServiceImpl implements FormDataService {
 
             var validationBody = new ResponseValidationRequestDto(req.getResponses());
 
+            log.info("Validating form response for formId: {} and responderId: {}", formId, responderId);
+
             var validationResponse = formSchemaService.validateResponse(formId, formDetails, validationBody);
+
+            log.info("Form response validation completed for formId: {} and responderId: {}", formId, responderId);
+
+            log.info("Acquiring distributed lock for formId: {} and responderId: {} to ensure single response submission if applicable.", formId, responderId == null ? clientIps : responderId.toString());
 
             formResponseUserRedisLock.lock();
 
@@ -165,6 +178,8 @@ public class FormDataServiceImpl implements FormDataService {
                         )
                 );
             }
+
+            log.info("Creating form response for formId: {} and responderId: {}", formId, responderId);
 
             var formResponsePartitionKey = new FormResponse.PartitionKey();
             formResponsePartitionKey.setFormId(formId);
@@ -186,6 +201,10 @@ public class FormDataServiceImpl implements FormDataService {
 
             var savedFormResponse = formResponseRepository.save(formResponse);
 
+            log.info("Form response saved successfully for formId: {} and responderId: {}. FormResponseId: {}", formId, responderId, savedFormResponse.getKey().getFormResponseId());
+
+            log.info("Creating form response user for formId: {} and responderId: {}", formId, responderId);
+
             var formResponseUserPartitionKey = new FormResponseUser.PartitionKey();
             formResponseUserPartitionKey.setFormId(formId);
             formResponseUserPartitionKey.setResponderId(responderId == null ? clientIps : responderId.toString());
@@ -193,22 +212,31 @@ public class FormDataServiceImpl implements FormDataService {
             var formResponseUser = new FormResponseUser(formResponseUserPartitionKey);
             var savedFormResponseUser = formResponseUserRepository.save(formResponseUser);
 
+            log.info("Form response user saved successfully for formId: {} and responderId: {}", formId, responderId);
+
             var questionResponseFutures = new ArrayList<CompletableFuture<Void>>();
 
             req.getResponses().forEach(response -> {
-                var responseManager = responseManagerFactory.get(
-                        response.getQuestionType()
-                );
+                var responseManager = responseManagerFactory.get(response.getQuestionType());
+
+                log.info("Creating response for questionId: {} of questionType: {} for formId: {} and formResponseId: {}", response.getQuestionId(), response.getQuestionType(), formId, savedFormResponse.getKey().getFormResponseId());
+
                 var future = responseManager.create(
                         savedFormResponse.getKey().getFormId(),
                         savedFormResponse.getKey().getFormResponseId(),
                         response
                 );
 
+                log.info("Response creation initiated for questionId: {} of questionType: {} for formId: {} and formResponseId: {}", response.getQuestionId(), response.getQuestionType(), formId, savedFormResponse.getKey().getFormResponseId());
+
                 questionResponseFutures.add(future);
             });
 
+            log.info("Waiting for all response creations to complete for formId: {} and formResponseId: {}", formId, savedFormResponse.getKey().getFormResponseId());
+
             CompletableFuture.allOf(questionResponseFutures.toArray(CompletableFuture[]::new)).join();
+
+            log.info("All response creations completed for formId: {} and formResponseId: {}", formId, savedFormResponse.getKey().getFormResponseId());
 
             var formResponseSavedMessage = new FormResponseSavedMessage(
                     formId,
@@ -217,6 +245,8 @@ public class FormDataServiceImpl implements FormDataService {
                     savedFormResponse.getResponderEmail(),
                     req.getResponses()
             );
+
+            log.info("Publishing form response saved message to Redis stream for formId: {} and formResponseId: {}", formId, savedFormResponse.getKey().getFormResponseId());
 
             redisTemplate.opsForStream().add(
                     StreamRecords.newRecord()
@@ -236,16 +266,24 @@ public class FormDataServiceImpl implements FormDataService {
                     Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
             );
 
+            log.info("Form response saved for formId: {} and formResponseId: {}", formId, savedFormResponse.getKey().getFormResponseId());
+
             return new FormResponsePutResDto(savedFormResponse.getKey().getFormResponseId());
 
         } catch (Exception ex) {
 
             stringRedisTemplate.opsForValue().decrement(formResponseCountRedisKey);
+
+            log.info("Exception occurred while saving form response for formId: {} and responderId: {}. Decremented form response count in cache. Exception: {}", formId, responderId, ex.getMessage());
+
             throw ex;
 
         } finally {
 
             if (formResponseUserRedisLock.isHeldByCurrentThread()) {
+
+                log.info("Releasing distributed lock for formId: {} and responderId: {} after form response submission.", formId, responderId == null ? clientIps : responderId.toString());
+
                 formResponseUserRedisLock.unlock();
             }
 
@@ -254,14 +292,19 @@ public class FormDataServiceImpl implements FormDataService {
 
     @Override
     public SuccessMessageDto deleteFormResponse(UUID formId, UUID formResponseId) {
+
+        log.info("Deleting form response for formId: {} and formResponseId: {}", formId, formResponseId);
+
         var formResponses = getFormResponse(formId, formResponseId);
 
         var savedFormResponse = formResponseRepository.findById(new FormResponse.PartitionKey(formId, formResponseId))
                 .orElseThrow(
-                        () -> new RuntimeException("Form response not found with form ID: " + formId + " and form response ID: " + formResponseId)
+                        () -> new FormResponseNotFoundException("Form response not found with form ID: " + formId + " and form response ID: " + formResponseId)
                 );
 
         formResponseRepository.delete(savedFormResponse);
+
+        log.info("Form response deleted from database for formId: {} and formResponseId: {}", formId, formResponseId);
 
         var questionResponseDeleteFutures = new ArrayList<CompletableFuture<Void>>();
 
@@ -273,17 +316,25 @@ public class FormDataServiceImpl implements FormDataService {
                     var questionIds = entries.stream().map(Map.Entry::getKey).collect(Collectors.toSet());
                     var manager = responseManagerFactory.get(questionType);
 
+                    log.info("Deleting question responses for formId: {} and formResponseId: {}", formId, formResponseId);
+
                     var future = manager.deleteAllByQuestionIds(formId, formResponseId, questionIds);
 
                     questionResponseDeleteFutures.add(future);
                 }));
 
+        log.info("Waiting for all question response deletions to complete for formId: {} and formResponseId: {}", formId, formResponseId);
+
         CompletableFuture.allOf(questionResponseDeleteFutures.toArray(new CompletableFuture[0])).join();
+
+        log.info("All question response deletions completed for formId: {} and formResponseId: {}", formId, formResponseId);
 
         redisTemplate.convertAndSend(
                 MessagingChannelNames.FORM_RESPONSE_DELETED,
                 new FormResponseDeleteMessage(formId, formResponseId, savedFormResponse.getResponderId(), formResponses.getResponses())
         );
+
+        log.info("Published form response deleted message to Redis channel for formId: {} and formResponseId: {}", formId, formResponseId);
 
         return SuccessMessageDto.create("Response deleted successfully. Form id: " + formId + " Form response ID: " + formResponseId);
     }

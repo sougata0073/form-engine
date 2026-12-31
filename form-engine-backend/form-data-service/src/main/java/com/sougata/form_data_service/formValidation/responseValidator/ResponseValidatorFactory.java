@@ -3,6 +3,7 @@ package com.sougata.form_data_service.formValidation.responseValidator;
 import com.sougata.form_engine.constant.ValidationId;
 import com.sougata.form_engine.dto.question.responseputrequest.QuestionResponsePutReqDto;
 import com.sougata.form_engine.dto.validation.config.ValidationConfig;
+import com.sougata.form_engine.exception.NoResponseValidatorFoundException;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -25,7 +26,7 @@ public class ResponseValidatorFactory {
         try {
             return applicationContext.getBean(validatorBeanName, ResponseValidator.class);
         } catch (BeansException e) {
-            throw new IllegalArgumentException("No response validator found for validation ID: " + validationId);
+            throw new NoResponseValidatorFoundException("No response validator found for validation ID: " + validationId);
         }
     }
 

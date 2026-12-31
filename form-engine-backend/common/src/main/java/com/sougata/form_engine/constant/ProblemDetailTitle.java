@@ -18,4 +18,7 @@ public final class ProblemDetailTitle {
     public static final String BAD_JSON = "Bad JSON.";
     public static final String FILE_TYPE_NOT_FOUND = "File type not found.";
     public static final String TEMPLATE_NOT_FOUND = "Template not found.";
+    public static final String INVALID_FILE_SIZE = "Invalid file size.";
+    public static final String INVALID_FILE_TYPE = "Invalid file type.";
+    public static final String INVALID_RESPONSE = "Invalid response.";
 }

@@ -1,7 +1,5 @@
 package com.sougata.form_data_service.formValidation.service;
 
-import com.sougata.form_data_service.constant.ValidationMessages;
-import com.sougata.form_data_service.formValidation.exception.ResponseValidationException;
 import com.sougata.form_data_service.formValidation.service.questionSchemaManager.QuestionSchemaManagerFactory;
 import com.sougata.form_engine.dto.form.FormDetailsDto;
 import com.sougata.form_engine.dto.others.SuccessMessageDto;
@@ -9,7 +7,9 @@ import com.sougata.form_engine.dto.question.details.QuestionDetailsDto;
 import com.sougata.form_engine.dto.question.responseputrequest.QuestionResponsePutReqDto;
 import com.sougata.form_engine.dto.validation.request.ResponseValidationRequestDto;
 import com.sougata.form_engine.exception.FormDetailsMayChangedException;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.sougata.form_engine.exception.ResponseValidationException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
@@ -18,16 +18,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
+@RequiredArgsConstructor
 public class FormSchemaService {
 
     private final QuestionSchemaManagerFactory questionSchemaManagerFactory;
 
-    @Autowired
-    public FormSchemaService(QuestionSchemaManagerFactory questionSchemaManagerFactory) {
-        this.questionSchemaManagerFactory = questionSchemaManagerFactory;
-    }
-
     public SuccessMessageDto validateResponse(UUID formId, FormDetailsDto formDetails, ResponseValidationRequestDto dto) {
+
+        log.info("Validating responses for formId: {}", formId);
 
         var questionResList = formDetails.getQuestions();
 
@@ -36,6 +35,9 @@ public class FormSchemaService {
 
         // Putting question IDs of all responses into a HashSet
         Set<Long> responseQuestionIds = dto.getResponses().stream().map(QuestionResponsePutReqDto::getQuestionId).collect(Collectors.toSet());
+
+        log.info("Required question IDs: {}", requiredQuestionIds);
+        log.info("Response question IDs: {}", responseQuestionIds);
 
         requiredQuestionIds.forEach(qId -> {
             if (!responseQuestionIds.contains(qId)) {
@@ -51,19 +53,23 @@ public class FormSchemaService {
             var questionDetails = questionDetailsMap.get(vReq.getQuestionId());
 
             if (questionDetails == null) {
-                // TODO: Handle this exception globally
                 throw new FormDetailsMayChangedException();
             }
 
+            log.info("Validating response for questionId: {}", vReq.getQuestionId());
+
             boolean isValid = questionManager.validateResponse(vReq, questionDetailsMap.get(vReq.getQuestionId()));
 
+            log.info("Validation result for questionId: {}: {}", vReq.getQuestionId(), isValid);
+
             if (!isValid) {
-                // TODO: Handle this exception globally
                 throw new ResponseValidationException(
-                        String.format(ValidationMessages.INVALID_RESPONSE, vReq.getQuestionType())
+                        String.format("Response is invalid. Question type: %s", vReq.getQuestionType())
                 );
             }
         });
+
+        log.info("All responses are valid for formId: {}", formId);
 
         return SuccessMessageDto.create("All responses are valid");
     }

@@ -1,10 +1,9 @@
 package com.sougata.form_data_service.formValidation.responseValidator;
 
-import com.sougata.form_data_service.constant.ValidationMessages;
-import com.sougata.form_data_service.formValidation.exception.ResponseValidationException;
 import com.sougata.form_engine.dto.question.responseputrequest.ParagraphResponsePutReqDto;
 import com.sougata.form_engine.dto.validation.config.NoneValidationConfig;
 import com.sougata.form_engine.dto.validation.config.ParagraphValidationConfig;
+import com.sougata.form_engine.exception.ResponseValidationException;
 
 public class ParagraphValidator {
 
@@ -16,7 +15,7 @@ public class ParagraphValidator {
             if (validationRequestDto.getText().length() > validationConfig.getNumber()) {
                 throw new ResponseValidationException(
                         String.format(
-                                ValidationMessages.INVALID_MAX_CHARACTER_LENGTH, validationConfig.getNumber()
+                                "Response can only have a maximum of %d characters", validationConfig.getNumber()
                         )
                 );
             }
@@ -34,7 +33,7 @@ public class ParagraphValidator {
             if (validationRequestDto.getText().length() < validationConfig.getNumber()) {
                 throw new ResponseValidationException(
                         String.format(
-                                ValidationMessages.INVALID_MIN_CHARACTER_LENGTH, validationConfig.getNumber()
+                                "Response must have a minimum of %d characters", validationConfig.getNumber()
                         )
                 );
             }
@@ -55,7 +54,7 @@ public class ParagraphValidator {
             }
 
             if (validationRequestDto.getText() == null || !validationRequestDto.getText().matches(pattern)) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_REGEX_MATCH);
+                throw new ResponseValidationException("Response does not match the required pattern");
             }
 
             return true;
@@ -74,7 +73,7 @@ public class ParagraphValidator {
             }
 
             if (validationRequestDto.getText() != null && validationRequestDto.getText().matches(pattern)) {
-                throw new ResponseValidationException(ValidationMessages.INVALID_REGEX_NOT_MATCH);
+                throw new ResponseValidationException("Response matches the pattern that should not be matched");
             }
 
             return true;

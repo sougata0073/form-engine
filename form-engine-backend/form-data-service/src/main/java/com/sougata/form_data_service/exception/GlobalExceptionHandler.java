@@ -20,11 +20,11 @@ public class GlobalExceptionHandler {
 
         log.error("FormDetailsMayChangedException occurred");
 
-        var pb = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        var pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
 
-        pb.setTitle(ProblemDetailTitle.FORM_DETAILS_MAY_CHANGED);
+        pd.setTitle(ProblemDetailTitle.FORM_DETAILS_MAY_CHANGED);
 
-        return pb;
+        return pd;
     }
 
     @ExceptionHandler(FormSubmitException.class)
@@ -32,14 +32,14 @@ public class GlobalExceptionHandler {
 
         log.error("FormSubmitException occurred: {}", ex.getMessage());
 
-        var pb = ProblemDetail.forStatusAndDetail(
+        var pd = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
         );
 
-        pb.setTitle(ProblemDetailTitle.FORM_CAN_NOT_BE_SUBMITTED);
+        pd.setTitle(ProblemDetailTitle.FORM_CAN_NOT_BE_SUBMITTED);
 
-        return pb;
+        return pd;
     }
 
     @ExceptionHandler(FormNotPublishedException.class)
@@ -47,14 +47,14 @@ public class GlobalExceptionHandler {
 
         log.error("FormNotPublishedException occurred: {}", ex.getMessage());
 
-        var pb = ProblemDetail.forStatusAndDetail(
+        var pd = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
         );
 
-        pb.setTitle(ProblemDetailTitle.FORM_NOT_PUBLISHED);
+        pd.setTitle(ProblemDetailTitle.FORM_NOT_PUBLISHED);
 
-        return pb;
+        return pd;
     }
 
     @ExceptionHandler(FormNotAcceptingResponseException.class)
@@ -62,15 +62,45 @@ public class GlobalExceptionHandler {
 
         log.error("FormNotAcceptingResponseException occurred: {}", ex.getMessage());
 
-        var pb = ProblemDetail.forStatusAndDetail(
+        var pd = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getDto().getMessage()
         );
 
-        pb.setTitle(ex.getDto().getReason().name());
-        pb.setProperty(ProblemDetailProperty.FORM_TITLE, ex.getDto().getFormTitle());
+        pd.setTitle(ex.getDto().getReason().name());
+        pd.setProperty(ProblemDetailProperty.FORM_TITLE, ex.getDto().getFormTitle());
 
-        return pb;
+        return pd;
+    }
+
+    @ExceptionHandler(ResponseValidationException.class)
+    public ProblemDetail handleResponseValidationException(ResponseValidationException ex) {
+
+        log.error("ResponseValidationException occurred: {}", ex.getMessage());
+
+        var pd = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pd.setTitle(ProblemDetailTitle.INVALID_RESPONSE);
+
+        return pd;
+    }
+
+    @ExceptionHandler(FormResponseNotFoundException.class)
+    public ProblemDetail handleFormResponseNotFoundException(FormResponseNotFoundException ex) {
+
+        log.error("FormResponseNotFoundException occurred: {}", ex.getMessage());
+
+        var pd = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage()
+        );
+
+        pd.setTitle(ProblemDetailTitle.INVALID_RESPONSE);
+
+        return pd;
     }
 
     @ExceptionHandler(FeignException.class)
@@ -87,14 +117,14 @@ public class GlobalExceptionHandler {
 
         log.error("An unexpected internal error occurred: {}", ex.getMessage(), ex);
 
-        var pb = ProblemDetail.forStatusAndDetail(
+        var pd = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected internal error occurred."
         );
 
-        pb.setTitle(ProblemDetailTitle.INTERNAL_SERVER_ERROR);
+        pd.setTitle(ProblemDetailTitle.INTERNAL_SERVER_ERROR);
 
-        return pb;
+        return pd;
     }
 
 }

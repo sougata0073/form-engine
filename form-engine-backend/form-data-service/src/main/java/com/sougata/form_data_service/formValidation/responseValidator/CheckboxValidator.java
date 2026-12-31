@@ -1,10 +1,9 @@
 package com.sougata.form_data_service.formValidation.responseValidator;
 
-import com.sougata.form_data_service.constant.ExceptionMessages;
-import com.sougata.form_data_service.formValidation.exception.ResponseValidationException;
 import com.sougata.form_engine.dto.question.responseputrequest.CheckboxResponsePutReqDto;
 import com.sougata.form_engine.dto.validation.config.CheckboxValidationConfig;
 import com.sougata.form_engine.dto.validation.config.NoneValidationConfig;
+import com.sougata.form_engine.exception.ResponseValidationException;
 
 public class CheckboxValidator {
 
@@ -16,7 +15,7 @@ public class CheckboxValidator {
             if (validationRequestDto.getResponseOptionIds().size() < validationConfig.getNumber()) {
                 throw new ResponseValidationException(
                         String.format(
-                                ExceptionMessages.INVALID_SELECT_AT_LEAST,
+                                "Please select at least %d option(s). Currently %d selected.",
                                 validationConfig.getNumber(),
                                 validationRequestDto.getResponseOptionIds().size()
                         )
@@ -36,7 +35,7 @@ public class CheckboxValidator {
             if (validationRequestDto.getResponseOptionIds().size() > validationConfig.getNumber()) {
                 throw new ResponseValidationException(
                         String.format(
-                                ExceptionMessages.INVALID_SELECT_AT_MOST,
+                                "Please select at most %d option(s). Currently %d selected.",
                                 validationConfig.getNumber(),
                                 validationRequestDto.getResponseOptionIds().size()
                         )
@@ -56,7 +55,7 @@ public class CheckboxValidator {
             if (validationRequestDto.getResponseOptionIds().size() != validationConfig.getNumber()) {
                 throw new ResponseValidationException(
                         String.format(
-                                ExceptionMessages.INVALID_SELECT_EXACTLY,
+                                "Please select exactly %d option(s). Currently %d selected.",
                                 validationConfig.getNumber(),
                                 validationRequestDto.getResponseOptionIds().size()
                         )
