@@ -19,6 +19,7 @@ import com.sougata.form_service.service.common.CommonService;
 import com.sougata.form_service.service.formSchema.FormAccessorService;
 import com.sougata.form_service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -34,6 +35,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FormAccessorServiceImpl implements FormAccessorService {
 
     private final RedisTemplate<String, Object> redisTemplate;
@@ -47,8 +49,13 @@ public class FormAccessorServiceImpl implements FormAccessorService {
     @Override
     public FormAccessorsDto getFormAccessors(UUID formId, Pageable pageable) {
 
+        log.info("Fetching form accessors for formId: {} for page number: {} and page size: {}", formId, pageable.getPageNumber(), pageable.getPageSize());
+
         Supplier<CompletableFuture<FormAccessorsDto>> dbLoaderFn = () -> {
+
             var formAccessors = formAccessorRepository.findAllByFormId(formId, pageable);
+
+            log.info("Fetched {} form accessors from DB for formId: {}", formAccessors.size(), formId);
 
             var userEmailIds = formAccessors
                     .stream()
@@ -60,8 +67,12 @@ public class FormAccessorServiceImpl implements FormAccessorService {
                     Function.identity()
             ));
 
+            log.info("Fetching user summaries for {} email IDs from Auth Service", userEmailIds.size());
+
             var userSummaries = authServiceFeignClient.getUserSummaries(userEmailIds, UserIdType.EMAIL)
                     .getUserSummaries();
+
+            log.info("Fetched user summaries for {} email IDs", userSummaries.size());
 
             var userSummariesMap = userSummaries.stream().filter(Objects::nonNull).collect(Collectors.toMap(
                     UserSummaryDto::getEmail, Function.identity()
@@ -90,18 +101,26 @@ public class FormAccessorServiceImpl implements FormAccessorService {
                 return res;
             }).toList();
 
+            log.info("Successfully mapped form accessors for formId: {} to FormAccessorDto", formId);
+
             return CompletableFuture.completedFuture(new FormAccessorsDto(result));
         };
 
-        return commonService.cacheInFlightWrapper(
+        var result = commonService.cacheInFlightWrapper(
                 DistributedLockNames.formAccessorsDbLoad(formId, pageable),
                 CacheUtil.buildKey(FormCacheNames.FORM_ACCESSORS, "formId=" + formId, "pageNumber=" + pageable.getPageNumber(), "pageSize=" + pageable.getPageSize()),
                 dbLoaderFn
         );
+
+        log.info("Returning form accessors for formId: {} for page number: {} and page size: {}", formId, pageable.getPageNumber(), pageable.getPageSize());
+
+        return result;
     }
 
     @Override
     public SuccessMessageDto addFormAccessors(UUID formId, FormAccessorsUpdateReq req) {
+
+        log.info("Adding/updating form accessors for formId: {} with {} accessors", formId, req.getAccessors().size());
 
         var formAccessorsInsertUpdate = new FormAccessorsInsertUpdate(
                 req.getAccessors()
@@ -119,7 +138,11 @@ public class FormAccessorServiceImpl implements FormAccessorService {
 
         var reqJson = JsonUtil.toJson(formAccessorsInsertUpdate);
 
+        log.info("Inserting/updating form accessors for formId: {}", formId);
+
         formAccessorRepository.insertUpdateFormAccessors(formId, reqJson);
+
+        log.info("Successfully added/updated form accessors for formId: {}", formId);
 
         return SuccessMessageDto.create("Form accessors added/updated successfully");
     }
@@ -127,14 +150,21 @@ public class FormAccessorServiceImpl implements FormAccessorService {
     @Override
     public SuccessMessageDto updateFormAccessor(UUID formId, UUID formOwnerId, String accessorEmailId, FormAccessorUpdateReqDto updateReq) {
 
+        log.info("Updating form accessor with Email ID: {} for formId: {}", accessorEmailId, formId);
+
         var accessorToUpdate = formAccessorRepository.findByForm_IdAndUserEmailId(formId, accessorEmailId)
                 .orElseThrow(() -> new FormAccessorNotFoundException(formId, accessorEmailId));
 
         if (updateReq.getUpdateFields().contains(FormAccessorUpdateReqDto.Fields.accessorRole)) {
+
+            log.info("Updating role of form accessor with Email ID: {} for formId: {} to {}", accessorEmailId, formId, updateReq.getAccessorRole());
+
             accessorToUpdate.setRole(updateReq.getAccessorRole());
         }
 
         var updatedAccessor = formAccessorRepository.save(accessorToUpdate);
+
+        log.info("Successfully updated form accessor with Email ID: {} for formId: {}", accessorEmailId, formId);
 
         var formAccessorRoleCacheKey = CacheUtil.buildKey(
                 FormCacheNames.FORM_ACCESSOR_ROLE,
@@ -157,7 +187,12 @@ public class FormAccessorServiceImpl implements FormAccessorService {
 
     @Override
     public SuccessMessageDto removeFormAccessors(UUID formId, FormAccessorsDeleteReq req) {
+
+        log.info("Removing form accessors for formId: {} with {} accessors", formId, req.getAccessorEmails().size());
+
         formAccessorRepository.deleteByFormIdAndUserEmailIds(formId, req.getAccessorEmails());
+
+        log.info("Successfully deleted form accessor cache entries for formId: {}", formId);
 
         redisTemplate.delete(
                 req.getAccessorEmails()
@@ -178,31 +213,60 @@ public class FormAccessorServiceImpl implements FormAccessorService {
     @Transactional
     @Override
     public FormOwnershipTransferResDto transferFormOwnership(UUID formId, UUID prevOwnerId, FormOwnershipTransferReqDto req) {
+
+        log.info("Transferring form ownership for formId: {} from prevOwnerId: {} to newOwnerEmail: {}", formId, prevOwnerId, req.getNewOwnerEmail());
+
         var prevOwnerSummary = authServiceFeignClient.getUserSummary(prevOwnerId.toString(), UserIdType.ID);
+
+        log.info("Fetched previous owner summary for prevOwnerId: {} with email: {}", prevOwnerId, prevOwnerSummary.getEmail());
 
         UserSummaryDto newOwnerSummary;
         try {
             newOwnerSummary = authServiceFeignClient.getUserSummary(req.getNewOwnerEmail(), UserIdType.EMAIL);
+
+            log.info("Fetched new owner summary for newOwnerEmail: {} with ID: {}", req.getNewOwnerEmail(), newOwnerSummary.getUserId());
+
         } catch (Exception ignored) {
+
+            log.warn("New owner with email: {} does not have an account", req.getNewOwnerEmail());
+
             return new FormOwnershipTransferResDto(false, FormOwnershipFailureReason.NEW_OWNER_DONT_HAVE_ACCOUNT);
         }
+
+        log.info("Checking if previous owner with email: {} is an accessor for formId: {}", prevOwnerSummary.getEmail(), formId);
 
         var prevFormAccessor = formAccessorRepository.findByForm_IdAndUserEmailId(formId, prevOwnerSummary.getEmail())
                 .orElseThrow(
                         () -> new FormAccessorNotFoundException(formId, prevOwnerSummary.getEmail())
                 );
+
+        log.info("Previous owner with email: {} is an accessor for formId: {}", prevOwnerSummary.getEmail(), formId);
+
+        log.info("Checking if new owner with email: {} is an accessor for formId: {}", req.getNewOwnerEmail(), formId);
+
         var newFormAccessor = formAccessorRepository.findByForm_IdAndUserEmailId(formId, req.getNewOwnerEmail())
                 .orElseThrow(
                         () -> new FormAccessorNotFoundException(formId, req.getNewOwnerEmail())
                 );
 
+        log.info("New owner with email: {} is an accessor for formId: {}", req.getNewOwnerEmail(), formId);
+
+        log.info("Updating form owner in DB for formId: {} to newOwnerId: {}", formId, newOwnerSummary.getUserId());
+
         formRepository.updateFormOwner(formId, newOwnerSummary.getUserId());
+
+        log.info("Successfully updated form owner in DB for formId: {} to newOwnerId: {}", formId, newOwnerSummary.getUserId());
 
         prevFormAccessor.setRole(FormAccessorRole.EDITOR);
         newFormAccessor.setRole(FormAccessorRole.OWNER);
 
+        log.info("Updating form accessor roles in DB for formId: {}. Previous owner role set to EDITOR and new owner role set to OWNER", formId);
+
         formAccessorRepository.saveAll(List.of(prevFormAccessor, newFormAccessor));
 
+        log.info("Successfully updated form accessor roles in DB for formId: {}. Previous owner role set to EDITOR and new owner role set to OWNER", formId);
+
+        // Updating cache
         var recentFormsCacheKeyPrevOwner = CacheUtil.buildKey(FormCacheNames.RECENT_FORMS, prevOwnerSummary.getUserId());
         var recentFormsCacheKeyNewOwner = CacheUtil.buildKey(FormCacheNames.RECENT_FORMS, newOwnerSummary.getUserId());
         var formAccessorsCacheKeyPattern = CacheUtil.buildKey(FormCacheNames.FORM_ACCESSORS, "formId=" + formId + "::*");
@@ -267,6 +331,8 @@ public class FormAccessorServiceImpl implements FormAccessorService {
 
         rKeys.delete(recentFormsCacheKeyNewOwner);
         rKeys.deleteByPattern(formAccessorsCacheKeyPattern);
+
+        log.info("Successfully transferred form ownership for formId: {}", formId);
 
         return new FormOwnershipTransferResDto(true, null);
     }

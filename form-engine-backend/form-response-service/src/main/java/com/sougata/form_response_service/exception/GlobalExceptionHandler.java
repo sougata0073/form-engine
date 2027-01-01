@@ -18,6 +18,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormResponsePageNotFoundException.class)
     public ProblemDetail handleFormResponsePageNotFoundException(FormResponsePageNotFoundException ex) {
+
+        log.error("FormResponsePageNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 
         pb.setTitle(ProblemDetailTitle.FORM_RESPONSE_PAGE_NOT_FOUND);
@@ -27,6 +30,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidFormResponseIdentifierException.class)
     public ProblemDetail handleInvalidFormResponseIdentifierException(InvalidFormResponseIdentifierException ex) {
+
+        log.error("InvalidFormResponseIdentifierException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 
         pb.setTitle(ProblemDetailTitle.INVALID_FORM_RESPONSES_IDENTIFIER);
@@ -36,6 +42,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ProblemDetail handleBadRequestException(BadRequestException ex) {
+
+        log.error("BadRequestException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 
         pb.setTitle(ProblemDetailTitle.BAD_REQUEST);
@@ -45,13 +54,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FeignException.class)
     public ProblemDetail handleFeignException(FeignException ex) {
-        return JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+        var pd = JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+
+        log.error("FeignException occurred: {}", pd.getDetail());
+
+        return pd;
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleInternalSystemError(Exception ex) {
 
-        log.error(ex.getMessage());
+        log.error("An unexpected internal error occurred: {}", ex.getMessage(), ex);
 
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,

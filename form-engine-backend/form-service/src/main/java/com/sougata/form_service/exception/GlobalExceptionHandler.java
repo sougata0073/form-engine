@@ -17,6 +17,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormNotAcceptingResponseException.class)
     public ProblemDetail handleFormNotAcceptingResponseException(FormNotAcceptingResponseException ex) {
+
+        log.error("FormNotAcceptingResponseException occurred: {}", ex.getDto().getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getDto().getMessage()
@@ -30,6 +33,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormResponseAlreadySubmittedException.class)
     public ProblemDetail handleFormResponseAlreadySubmittedException(FormResponseAlreadySubmittedException ex) {
+
+        log.error("FormResponseAlreadySubmittedException occurred: {}", ex.getDto().getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getDto().getMessage()
@@ -43,6 +49,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormAccessorNotFoundException.class)
     public ProblemDetail handleFormAccessorNotFoundException(FormAccessorNotFoundException ex) {
+
+        log.error("FormAccessorNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -55,6 +64,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormNotFoundException.class)
     public ProblemDetail handleFormNotFoundException(FormNotFoundException ex) {
+
+        log.error("FormNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -67,6 +79,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(QuestionNotFoundException.class)
     public ProblemDetail handleQuestionNotFoundException(QuestionNotFoundException ex) {
+
+        log.error("QuestionNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -79,6 +94,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(OptionNotFoundException.class)
     public ProblemDetail handleOptionNotFoundException(OptionNotFoundException ex) {
+
+        log.error("OptionNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -91,6 +109,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormDefaultSettingsNotFoundException.class)
     public ProblemDetail handleFormDefaultSettingsNotFoundException(FormDefaultSettingsNotFoundException ex) {
+
+        log.error("FormDefaultSettingsNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -103,6 +124,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BadRequestException.class)
     public ProblemDetail handleBadRequestException(BadRequestException ex) {
+
+        log.error("BadRequestException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -115,6 +139,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FormNotPublishedException.class)
     public ProblemDetail handleFormNotPublishedException(FormNotPublishedException ex) {
+
+        log.error("FormNotPublishedException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -127,6 +154,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(JsonParsingException.class)
     public ProblemDetail handleJsonParsingException(JsonParsingException ex) {
+
+        log.error("JsonParsingException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -139,6 +169,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FileTypeNotFoundException.class)
     public ProblemDetail handleFileTypeNotFoundException(FileTypeNotFoundException ex) {
+
+        log.error("FileTypeNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -151,6 +184,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(TemplateNotFoundException.class)
     public ProblemDetail handleTemplateNotFoundException(TemplateNotFoundException ex) {
+
+        log.error("TemplateNotFoundException occurred: {}", ex.getMessage());
+
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage()
@@ -163,13 +199,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(FeignException.class)
     public ProblemDetail handleFeignException(FeignException ex) {
-        return JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+        var pd = JsonUtil.jsonToObj(ex.contentUTF8(), ProblemDetail.class);
+
+        log.error("FeignException occurred: {}", pd.getDetail());
+
+        return pd;
     }
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleInternalSystemError(Exception ex) {
 
-        log.error(ex.getMessage());
+        log.error("An unexpected internal error occurred: {}", ex.getMessage(), ex);
 
         var pb = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,

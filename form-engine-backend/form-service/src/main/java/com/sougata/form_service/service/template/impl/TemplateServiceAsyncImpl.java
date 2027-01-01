@@ -13,6 +13,7 @@ import com.sougata.form_service.repository.template.TemplateRepository;
 import com.sougata.form_service.service.template.TemplateServiceAsync;
 import com.sougata.form_service.service.template.questionTemplateManager.QuestionTemplateManagerFactory;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TemplateServiceAsyncImpl implements TemplateServiceAsync {
 
     private final RecentlyUsedTemplateRepository recentlyUsedTemplateRepository;
@@ -42,8 +44,13 @@ public class TemplateServiceAsyncImpl implements TemplateServiceAsync {
     @Transactional(readOnly = true)
     @Override
     public CompletableFuture<TemplateDetails> getTemplateDetails(Long templateId) {
+
+        log.info("Fetching template details for templateId: {}", templateId);
+
         var template = templateRepository.findById(templateId)
                 .orElseThrow(() -> new TemplateNotFoundException(templateId));
+
+        log.info("Fetched template details for templateId: {}: {}", templateId, template);
 
         var templateDetails = new TemplateDetails();
 
@@ -56,7 +63,13 @@ public class TemplateServiceAsyncImpl implements TemplateServiceAsync {
         templateDetails.setCategory(new TemplateCategoryDetails(category.getId(), category.getName()));
 
         List<QuestionTemplateDetails> questionTemplates = new ArrayList<>();
+
+        log.info("Fetching question template summaries for templateId: {}", template.getId());
+
         var questions = questionTemplateRepository.findQuestionTemplateSummariesByTemplateId(template.getId());
+
+        log.info("Fetched {} question template summaries for templateId: {}", questions.size(), template.getId());
+
         var questionTypeMap = questions.stream().collect(Collectors.groupingBy(QuestionTemplateSummary::getQuestionType));
 
         questionTypeMap.keySet().forEach(qType -> {
@@ -64,7 +77,11 @@ public class TemplateServiceAsyncImpl implements TemplateServiceAsync {
             var manager = questionTemplateManagerFactory.get(qType);
             var qIds = questionTypeMap.get(qType).stream().map(QuestionTemplateSummary::getId).collect(Collectors.toList());
 
+            log.info("Fetching question templates of type {} for templateId: {} with questionIds: {}", qType, template.getId(), qIds);
+
             var qs = repo.findAllById((Iterable<Object>) (Iterable<?>) qIds).stream().map(manager::toQuestionTemplateDetails).toList();
+
+            log.info("Fetched {} question templates of type {} for templateId: {}", qs.size(), qType, template.getId());
 
             questionTemplates.addAll(qs);
         });
@@ -73,12 +90,21 @@ public class TemplateServiceAsyncImpl implements TemplateServiceAsync {
 
         templateDetails.setQuestionTemplates(questionTemplates);
 
+        log.info("Returning template details for templateId: {}: {}", templateId, templateDetails);
+
         return CompletableFuture.completedFuture(templateDetails);
     }
 
     @Override
     public CompletableFuture<List<TemplateSummaryDto>> getAllTemplateSummaries() {
-        return CompletableFuture.completedFuture(templateRepository.getAllTemplateSummaries());
+
+        log.info("Fetching all template summaries from the database.");
+
+        var templateSummaries = templateRepository.getAllTemplateSummaries();
+
+        log.info("Fetched {} template summaries from the database.", templateSummaries.size());
+
+        return CompletableFuture.completedFuture(templateSummaries);
     }
 
 }

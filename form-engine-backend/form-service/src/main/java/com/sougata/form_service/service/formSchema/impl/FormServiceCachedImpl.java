@@ -27,17 +27,16 @@ public class FormServiceCachedImpl implements FormServiceCached {
         return commonService.cacheInFlightWrapper(
                 DistributedLockNames.formInfoDbLoad(formId),
                 CacheUtil.buildKey(FormCacheNames.FORM_INFO, formId),
-                () -> formServiceAsync.loadFormInfoFromDb(formId)
+                () -> formServiceAsync.getFormInfo(formId)
         );
     }
 
     @Override
     public FormDetailsDto getFormDetails(UUID formId) {
-
         return commonService.cacheInFlightWrapper(
                 DistributedLockNames.formDetailsDbLoad(formId),
                 CacheUtil.buildKey(FormCacheNames.FORM_DETAILS, formId),
-                () -> formServiceAsync.loadFormDetailsFromDb(formId)
+                () -> formServiceAsync.getFormDetails(formId)
         );
     }
 
@@ -46,7 +45,7 @@ public class FormServiceCachedImpl implements FormServiceCached {
         return commonService.cacheInFlightWrapper(
                 DistributedLockNames.defaultFormSettingsDbLoad(userId),
                 CacheUtil.buildKey(FormCacheNames.FORM_DEFAULT_SETTINGS, userId),
-                () -> formServiceAsync.loadDefaultFormSettingsFromDb(userId)
+                () -> formServiceAsync.getDefaultFormSettings(userId)
         );
     }
 

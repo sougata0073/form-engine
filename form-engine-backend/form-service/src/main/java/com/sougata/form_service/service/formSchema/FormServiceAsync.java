@@ -10,11 +10,11 @@ import java.util.concurrent.CompletableFuture;
 
 public interface FormServiceAsync {
 
-    CompletableFuture<FormInfoDto> loadFormInfoFromDb(UUID formId);
+    CompletableFuture<FormInfoDto> getFormInfo(UUID formId);
 
-    CompletableFuture<FormDetailsDto> loadFormDetailsFromDb(UUID formId);
+    CompletableFuture<FormDetailsDto> getFormDetails(UUID formId);
 
-    CompletableFuture<FormDefaultSettingsDto> loadDefaultFormSettingsFromDb(UUID userId);
+    CompletableFuture<FormDefaultSettingsDto> getDefaultFormSettings(UUID userId);
 
     CompletableFuture<FormSummariesDto> getRecentForms(UUID userId);
 

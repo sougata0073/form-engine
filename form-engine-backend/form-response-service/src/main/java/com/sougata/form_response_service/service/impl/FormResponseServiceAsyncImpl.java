@@ -17,6 +17,7 @@ import com.sougata.form_response_service.repository.FormResponseSummaryRepositor
 import com.sougata.form_response_service.service.FormResponseServiceAsync;
 import com.sougata.form_response_service.service.responseManager.ResponseManagerFactory;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
 
     private final FormResponseSummaryRepository formResponseSummaryRepository;
@@ -41,9 +43,16 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
     @Override
     @Transactional(readOnly = true)
     public CompletableFuture<ResponseSummaryResDto> getResponseSummaries(UUID formId) {
+
+        log.info("Fetching response summaries for formId: {}", formId);
+
         var questions = formServiceFeignClient.getFormDetails(formId).getQuestions();
 
+        log.info("Fetched {} questions for formId: {}", questions.size(), formId);
+
         var questionTypeMap = questions.stream().collect(Collectors.groupingBy(QuestionDetailsDto::getQuestionType));
+
+        log.info("Grouped questions by type for formId: {}: {}", formId, questionTypeMap.keySet());
 
         var result = new ArrayList<ResponseSummaryDto<?>>();
 
@@ -60,11 +69,16 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
 
         result.sort(Comparator.comparingInt(ResponseSummaryDto::getOrderIndex));
 
+        log.info("Returning response summaries for formId: {}", formId);
+
         return CompletableFuture.completedFuture(new ResponseSummaryResDto(result));
     }
 
     @Override
     public CompletableFuture<ResponseSummaryDto<?>> getResponseSummary(UUID formId, Long questionId, Pageable pageable) {
+
+        log.info("Fetching response summary for formId: {}, questionId: {}", formId, questionId);
+
         var question = formServiceFeignClient.getQuestionDetailsInternal(formId, questionId);
         var manager = responseManagerFactory.get(question.getQuestionType());
 
@@ -75,15 +89,22 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
         resSummary.setOrderIndex(question.getOrderIndex());
         resSummary.setQuestionType(question.getQuestionType());
 
+        log.info("Returning response summary for formId: {}, questionId: {}", formId, questionId);
+
         return CompletableFuture.completedFuture(resSummary);
     }
 
     @Override
     public CompletableFuture<FormResponseSummariesDto> getFormResponseSummaries(UUID formId, Long questionId, String formResponsesIdentifier, Pageable pageable) {
+
+        log.info("Fetching form response summaries for formId: {}, questionId: {}, formResponsesIdentifier: {}", formId, questionId, formResponsesIdentifier);
+
         var questionSummary = formServiceFeignClient.getQuestionSummaryInternal(formId, questionId);
         var manager = responseManagerFactory.get(questionSummary.getQuestionType());
 
         var resAndUserIds = manager.getFormResponseAndUserIds(formId, questionId, formResponsesIdentifier, pageable);
+
+        log.info("Fetched {} form response and user IDs for formId: {}, questionId: {}", resAndUserIds.size(), formId, questionId);
 
         var formResponseSummaries = new ArrayList<FormResponseSummaryDto>();
 
@@ -109,11 +130,16 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
             );
         });
 
+        log.info("Returning form response summaries for formId: {}", formId);
+
         return CompletableFuture.completedFuture(new FormResponseSummariesDto(formResponseSummaries));
     }
 
     @Override
     public CompletableFuture<FormResponseIndividualDto> getIndividualFormResponse(UUID formId, UUID formResponseId) {
+
+        log.info("Fetching individual form response for formId: {}, formResponseId: {}", formId, formResponseId);
+
         var formResponsePage = formResponseIndividualRepository.getFormResponsePageByFormResponseId(formId, formResponseId);
 
         if (formResponsePage == null) {
@@ -123,6 +149,8 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
         }
 
         var formResponseNoPage = formDataServiceFeignClient.getFormResponse(formId, formResponseId);
+
+        log.info("Returning individual form response for formId: {}, formResponseId: {}", formId, formResponseId);
 
         return CompletableFuture.completedFuture(
                 new FormResponseIndividualDto(
@@ -136,6 +164,9 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
 
     @Override
     public CompletableFuture<FormResponseIndividualDto> getIndividualFormResponseByPage(UUID formId, Long page) {
+
+        log.info("Fetching individual form response by page for formId: {}, page: {}", formId, page);
+
         var formResponseId = formResponseIndividualRepository.getFormResponseIdByFormResponsePage(formId, page);
 
         if (formResponseId == null) {
@@ -153,11 +184,16 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
                 formResponseNoPage.getResponses()
         );
 
+        log.info("Returning individual form response by page for formId: {}, page: {}", formId, page);
+
         return CompletableFuture.completedFuture(individualFormResponse);
     }
 
     @Override
     public CompletableFuture<ResponseQuestionDto<? extends ResponseByQuestionResponse>> getResponseByQuestion(UUID formId, Long questionId, Map<String, String> extraParams, Pageable pageable) {
+
+        log.info("Fetching response by question for formId: {}, questionId: {}", formId, questionId);
+
         var qSummary = formServiceFeignClient.getQuestionSummaryInternal(formId, questionId);
         var manager = responseManagerFactory.get(qSummary.getQuestionType());
 
@@ -171,11 +207,16 @@ public class FormResponseServiceAsyncImpl implements FormResponseServiceAsync {
             res.setQuestionType(qSummary.getQuestionType());
         });
 
+        log.info("Returning response by question for formId: {}, questionId: {}", formId, questionId);
+
         return CompletableFuture.completedFuture(resByQuestion);
     }
 
     @Override
     public CompletableFuture<FormResponseCountDto> getFormResponseCount(UUID formId) {
+
+        log.info("Fetching form response count for formId: {}", formId);
+
         return CompletableFuture.completedFuture(
                 new FormResponseCountDto(
                         formResponseSummaryRepository.findFormResponseCountByFormId(formId)

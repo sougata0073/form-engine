@@ -2,6 +2,7 @@ package com.sougata.form_response_service.service.streaming;
 
 import com.sougata.form_engine.constant.SseNames;
 import jakarta.annotation.PreDestroy;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -11,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.*;
 
 @Service
+@Slf4j
 public class FormResponseSseService {
 
     private final Map<UUID, CopyOnWriteArrayList<SseEmitter>> emittersMap = new ConcurrentHashMap<>();
@@ -19,7 +21,9 @@ public class FormResponseSseService {
 
     private static final long FORM_RESPONSE_CHANGE_DEBOUNCE_DELAY_MS = 5000; // 5 seconds
 
-    public SseEmitter onFormResponseChangeSubscribe(UUID formId) {
+    public SseEmitter onFormResponseChangeSubscribe(UUID formId, UUID userId) {
+
+        log.info("User {} subscribed to form response changes for formId: {}", userId, formId);
 
         var emitter = new SseEmitter(0L);
 
@@ -66,6 +70,9 @@ public class FormResponseSseService {
                                         .data("Form response changed for Form ID: " + formId)
                         );
                     } catch (IOException e) {
+
+                        log.warn("Failed to send SSE event to emitter for formId: {}. Removing emitter. Error: {}", formId, e.getMessage());
+
                         // ConcurrentModificationException will not be thrown as using CopyOnWriteArrayList
                         // Because it iterates over a snapshot of the list
                         emitters.remove(emitter);
@@ -77,6 +84,9 @@ public class FormResponseSseService {
     }
 
     public void sendHeartBeatOrRemove() {
+
+        log.info("Sending heartbeat to all SSE emitters or removing inactive ones.");
+
         emittersMap.forEach((formId, emitters) ->
                 emitters.forEach(emitter -> {
                     try {
@@ -85,6 +95,9 @@ public class FormResponseSseService {
                                         .name(SseNames.HEARTBEAT)
                         );
                     } catch (IOException ex) {
+
+                        log.warn("Failed to send heartbeat to emitter for formId: {}. Removing emitter. Error: {}", formId, ex.getMessage());
+
                         emitters.remove(emitter);
                     }
                 }));
@@ -93,6 +106,8 @@ public class FormResponseSseService {
     @PreDestroy
     public void preDestroy() {
         scheduler.shutdownNow();
+
+        log.info("FormResponseSseService is shutting down. All scheduled tasks are cancelled.");
     }
 
 }

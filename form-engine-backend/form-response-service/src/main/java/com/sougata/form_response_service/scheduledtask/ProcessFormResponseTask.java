@@ -17,6 +17,7 @@ import com.sougata.form_response_service.service.responseManager.ResponseManager
 import com.sougata.form_response_service.service.streaming.FormResponseSseService;
 import com.sougata.form_response_service.util.CacheUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.connection.RedisStreamCommands;
 import org.springframework.data.redis.connection.stream.Consumer;
@@ -36,6 +37,7 @@ import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class ProcessFormResponseTask {
 
     private final ResponseManagerFactory responseManagerFactory;
@@ -58,6 +60,8 @@ public class ProcessFormResponseTask {
             return;
         }
 
+        log.info("Processing {} form response messages from Redis stream", messages.size());
+
         var messageIdsToAcknowledge = new ArrayList<RecordId>();
         var formResponseSavedMessages = new ArrayList<FormResponseSavedMessage>();
 
@@ -71,6 +75,8 @@ public class ProcessFormResponseTask {
             messageIdsToAcknowledge.add(messageId);
 
         });
+
+        log.info("Acknowledging {} form response save messages from Redis stream", messageIdsToAcknowledge.size());
 
         var formResponseCounts = new FormResponseCounts();
         var formResponseCountList = new ArrayList<FormResponseCounts.FormIdResponseCount>();
@@ -87,6 +93,8 @@ public class ProcessFormResponseTask {
                 .stream()
                 .collect(Collectors.groupingBy(FormResponseSavedMessage::getFormId))
                 .forEach((formId, formResponses) -> {
+
+                    log.info("Processing {} form responses for formId={}", formResponses.size(), formId);
 
                     formResponseCountList.add(
                             new FormResponseCounts.FormIdResponseCount(
@@ -129,12 +137,15 @@ public class ProcessFormResponseTask {
                             )
                             .forEach((questionId, questionResponseManagerBatchInputs) -> {
 
+                                log.info("Processing {} question responses for questionId={} in formId={}", questionResponseManagerBatchInputs.size(), questionId, formId);
+
                                 var firstQuestionType = questionResponseManagerBatchInputs
                                         .stream()
                                         .findFirst()
                                         .orElseThrow(() -> new SystemException(
-                                                "Found empty question response put request list found for question ID: " + questionId
-                                        ))
+                                                        "Found empty question response put request list found for question ID: " + questionId
+                                                )
+                                        )
                                         .getQuestionResponsePutReq()
                                         .getQuestionType();
 
@@ -178,6 +189,8 @@ public class ProcessFormResponseTask {
                 JsonUtil.toJson(formResponseInfos)
         );
 
+        log.info("Saved form response summary for {} forms and {} questions", formResponseCountList.size(), questionResponseCountList.size());
+
         questionResponseBatchList
                 .stream()
                 .collect(Collectors.groupingBy(QuestionResponseBatch::getQuestionType))
@@ -185,6 +198,8 @@ public class ProcessFormResponseTask {
                     var manager = responseManagerFactory.get(questionType);
 
                     manager.saveBatched(questionResponseBatches);
+
+                    log.info("Saved {} question responses for questionType={}", questionResponseBatches.size(), questionType);
                 });
 
         redisTemplate.opsForStream().acknowledgeAndDelete(
@@ -194,11 +209,15 @@ public class ProcessFormResponseTask {
                 messageIdsToAcknowledge.toArray(new RecordId[0])
         );
 
+        log.info("Acknowledged and deleted {} form response messages from Redis stream", messageIdsToAcknowledge.size());
+
         evictCache(formResponseSavedMessages);
 
         formResponseSavedMessages.forEach(formResponseSavedMessage ->
                 formResponseSseService.emitFormResponseChange(formResponseSavedMessage.getFormId())
         );
+
+        log.info("Emitted form response change events for {} forms", formResponseSavedMessages.size());
     }
 
     private void evictCache(List<FormResponseSavedMessage> formResponseSavedMessages) {

@@ -25,6 +25,7 @@ import com.sougata.form_service.service.formSchema.questionManager.QuestionManag
 import com.sougata.form_service.util.CacheUtil;
 import com.sougata.form_service.util.MappingUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -36,6 +37,7 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class FormServiceImpl implements FormService {
 
@@ -55,9 +57,16 @@ public class FormServiceImpl implements FormService {
     @Override
     @Transactional
     public FormInfoDto createForm(UUID userId) {
+
+        log.info("Creating form for userId: {}", userId);
+
         var newForm = new Form();
 
+        log.info("Fetching default form settings for userId: {}", userId);
+
         var defaultSettings = formServiceCached.getDefaultFormSettings(userId);
+
+        log.info("Fetched default form settings for userId: {}, defaultSettings: {}", userId, defaultSettings);
 
         var newFormGeneralSettings = new FormGeneralSettings();
         var newFormPresentationSettings = new FormPresentationSettings();
@@ -71,7 +80,11 @@ public class FormServiceImpl implements FormService {
 
         newFormResponseSettings.setEmailCollectionOption(defaultSettings.getDefaultEmailCollectionOption());
 
+        log.info("Fetching user summary for userId: {}", userId);
+
         var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
+
+        log.info("Fetched user summary for userId: {}, userSummary: {}", userId, userSummary);
 
         var formOwner = new FormAccessor();
         formOwner.setForm(newForm);
@@ -88,12 +101,18 @@ public class FormServiceImpl implements FormService {
         newForm.setFormQuizSettings(newFormQuizSettings);
         newForm.setFormResponseSettings(newFormResponseSettings);
 
+        log.info("Saving new form for userId: {}, newForm: {}", userId, newForm);
+
         var savedForm = formRepository.save(newForm);
+
+        log.info("Saved new form for userId: {}, savedForm: {}", userId, savedForm);
 
         var formInfo = MappingUtil.toFormInfo(savedForm);
 
         addFirstInRecentForms(userId, formInfo);
         putFormInfo(formInfo);
+
+        log.info("Returning form info for userId: {}, formInfo: {}", userId, formInfo);
 
         return formInfo;
     }
@@ -101,7 +120,14 @@ public class FormServiceImpl implements FormService {
     @Override
     @Transactional
     public FormInfoDto copyForm(UUID formId, CopyFormReqDto req, UUID userId) {
+
+        log.info("Copying form for userId: {}", userId);
+
+        log.info("Fetching form details for formId: {}", formId);
+
         var referenceFormDetails = formServiceCached.getFormDetails(formId);
+
+        log.info("Fetched form details for formId: {}", formId);
 
         var referenceFormGeneralSettings = referenceFormDetails.getFormInfo().getGeneralSettings();
         var referenceFormPresentationSettings = referenceFormDetails.getFormInfo().getPresentationSettings();
@@ -144,7 +170,11 @@ public class FormServiceImpl implements FormService {
         newFormResponseSettings.setIsResponseEditable(referenceFormResponseSettings.getIsResponseEditable());
         newFormResponseSettings.setSingleResponseOnly(referenceFormResponseSettings.getSingleResponseOnly());
 
+        log.info("Fetching user summary for userId: {}", userId);
+
         var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
+
+        log.info("Fetched user summary for userId: {}, userSummary: {}", userId, userSummary);
 
         var formOwner = new FormAccessor();
         formOwner.setForm(newForm);
@@ -163,14 +193,25 @@ public class FormServiceImpl implements FormService {
         newForm.setFormQuizSettings(newFormQuizSettings);
         newForm.setFormResponseSettings(newFormResponseSettings);
 
+        log.info("Saving copied form for userId: {}, newForm: {}", userId, newForm);
+
         var savedForm = formRepository.save(newForm);
 
+        log.info("Saved copied form for userId: {}, savedForm: {}", userId, savedForm);
+
         var questions = new ArrayList<QuestionDetailsDto>();
+
+        log.info("Copying questions for formId: {}, userId: {}", formId, userId);
 
         referenceFormDetails.getQuestions().forEach(q -> {
             var manager = questionManagerFactory.get(q.getQuestionType());
             var addUpdateReq = manager.toQuestionAddReq(q);
+
+            log.info("Copying question for formId: {}, questionId: {}, userId: {}", formId, q.getId(), userId);
+
             var qDetails = manager.create(savedForm.getId(), userId, addUpdateReq);
+
+            log.info("Copied question for formId: {}, questionId: {}, userId: {}, newQuestionId: {}", formId, q.getId(), userId, qDetails.getId());
 
             questions.add(qDetails);
         });
@@ -184,11 +225,16 @@ public class FormServiceImpl implements FormService {
         putFormInfo(formInfo);
         putFormDetails(formDetails);
 
+        log.info("Returning copied form info for userId: {}, formInfo: {}", userId, formInfo);
+
         return formInfo;
     }
 
     @Override
     public FormInfoDto updateForm(UUID formId, FormUpdateReqDto dto, UUID userId) {
+
+        log.info("Updating form for formId: {}, userId: {}, updateFields: {}", formId, userId, dto.getUpdateFields());
+
         var formToUpdate = getFormById(formId);
 
         var formToUpdateGeneralSettings = formToUpdate.getFormGeneralSettings();
@@ -299,13 +345,19 @@ public class FormServiceImpl implements FormService {
             }
         });
 
+        log.info("Saving updated form for formId: {}, userId: {}, updatedForm: {}", formId, userId, formToUpdate);
+
         var savedForm = formRepository.save(formToUpdate);
+
+        log.info("Saved updated form for formId: {}, userId: {}, savedForm: {}", formId, userId, savedForm);
 
         var formInfo = MappingUtil.toFormInfo(savedForm);
 
         updateRecentForms(userId, formInfo);
         updateFormDetails(formInfo);
         putFormInfo(formInfo);
+
+        log.info("Returning updated form info for formId: {}, userId: {}, formInfo: {}", formId, userId, formInfo);
 
         return formInfo;
     }
@@ -316,7 +368,11 @@ public class FormServiceImpl implements FormService {
 
         var currTime = Instant.now();
 
+        log.info("Updating last opened time for formId: {}", formId);
+
         formRepository.updateLastOpenedOn(formId, currTime);
+
+        log.info("Updated last opened time for formId: {}", formId);
 
         var recentFormsCacheKey = CacheUtil.buildKey(FormCacheNames.RECENT_FORMS, userId);
         var formSummariesCached = (FormSummariesDto) redisTemplate.opsForValue().get(recentFormsCacheKey);
@@ -353,28 +409,42 @@ public class FormServiceImpl implements FormService {
             redisTemplate.opsForValue().set(formInfoCacheKey, prevFormInfoCached, Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes()));
         }
 
-        return formServiceCached.getFormDetails(formId);
+        log.info("Fetching form details for formId: {}", formId);
+
+        var formDetails = formServiceCached.getFormDetails(formId);
+
+        log.info("Fetched form details for formId: {}, formDetails: {}", formId, formDetails);
+
+        return formDetails;
     }
 
     @Override
     public FormDetailsDto viewForm(UUID formId, UUID userId, String clientIps) {
+
+        log.info("Fetching form details for formId: {}", formId);
+
         var formDetails = formServiceCached.getFormDetails(formId);
+
+        log.info("Fetched form details for formId: {}, formDetails: {}", formId, formDetails);
 
         if (!formDetails.getFormInfo().getGeneralSettings().getPublished()) {
             throw new FormNotPublishedException("We're sorry. This document is not published.");
         }
 
-        boolean isAcceptingDateExceeded =
-                formDetails.getFormInfo().getGeneralSettings().getStopAcceptingResponseOn() != null &&
-                        Instant.now().isAfter(formDetails.getFormInfo().getGeneralSettings().getStopAcceptingResponseOn());
-
         var formResponseCountRedisKey = CommonCacheNames.FORM_RESPONSE_COUNT + "::" + formDetails.getFormInfo().getId();
 
-        String formResponseCountString = stringRedisTemplate.opsForValue().get(formResponseCountRedisKey);
+        log.info("Fetching form response count from Redis for formId: {}", formId);
+
+        var formResponseCountString = stringRedisTemplate.opsForValue().get(formResponseCountRedisKey);
         Long formResponseCount;
 
         if (formResponseCountString == null) {
+
+            log.info("Form response count not found in Redis for formId: {}, fetching from FormResponseService", formId);
+
             formResponseCount = formResponseServiceFeignClient.getFormResponseCountInternal(formDetails.getFormInfo().getId()).getCount();
+
+            log.info("Fetched form response count from FormResponseService for formId: {}, count: {}", formId, formResponseCount);
 
             stringRedisTemplate.opsForValue().setIfAbsent(
                     formResponseCountRedisKey,
@@ -382,8 +452,15 @@ public class FormServiceImpl implements FormService {
                     Duration.ofMinutes(appConfiguration.getCacheDefaultTtlMinutes())
             );
         } else {
+
+            log.info("Fetched form response count from Redis for formId: {}, count: {}", formId, formResponseCountString);
+
             formResponseCount = Long.valueOf(formResponseCountString);
         }
+
+        boolean isAcceptingDateExceeded =
+                formDetails.getFormInfo().getGeneralSettings().getStopAcceptingResponseOn() != null &&
+                        Instant.now().isAfter(formDetails.getFormInfo().getGeneralSettings().getStopAcceptingResponseOn());
 
         boolean isNumberOfResponseExceeded = formDetails.getFormInfo().getGeneralSettings().getResponseLimit() != null &&
                 formResponseCount >= formDetails.getFormInfo().getGeneralSettings().getResponseLimit();
@@ -398,9 +475,13 @@ public class FormServiceImpl implements FormService {
             );
         }
 
-        if (formDetails.getFormInfo().getResponseSettings().getSingleResponseOnly()
-                && formDataServiceFeignClient.getIsResponseAlreadySubmitted(formId, userId == null ? clientIps : userId.toString()).getIsSubmitted()
-        ) {
+        log.info("Fetching response submission status for formId: {}, userId: {}, clientIps: {}", formId, userId, clientIps);
+
+        var isResponseAlreadySubmitted = formDataServiceFeignClient.getIsResponseAlreadySubmitted(formId, userId == null ? clientIps : userId.toString()).getIsSubmitted();
+
+        log.info("Fetched response submission status for formId: {}, userId: {}, clientIps: {}, isResponseAlreadySubmitted: {}", formId, userId, clientIps, isResponseAlreadySubmitted);
+
+        if (formDetails.getFormInfo().getResponseSettings().getSingleResponseOnly() && isResponseAlreadySubmitted) {
             throw new FormResponseAlreadySubmittedException(
                     new ViewFormErrorResDto(
                             formDetails.getFormInfo().getTitle(),
@@ -414,6 +495,8 @@ public class FormServiceImpl implements FormService {
             Collections.shuffle(formDetails.getQuestions());
         }
 
+        log.info("Returning form details for formId: {}, userId: {}, formDetails: {}", formId, userId, formDetails);
+
         return formDetails;
     }
 
@@ -425,14 +508,23 @@ public class FormServiceImpl implements FormService {
     @Override
     @Transactional
     public SuccessMessageDto deleteForm(UUID formId, UUID userId) {
-        var questionSummaries = questionServiceCached.getQuestionSummaries(formId);
+
+        log.info("Deleting form from database for formId: {}", formId);
 
         formRepository.deleteById(formId);
+
+        log.info("Deleted form from database for formId: {}", formId);
 
         deleteFormFromRecentForms(userId, formId);
         deleteFormDetailsCache(formId);
         deleteFormInfoCache(formId);
         deleteFormQuestionCache(formId);
+
+        log.info("Fetching question summaries for formId: {}", formId);
+
+        var questionSummaries = questionServiceCached.getQuestionSummaries(formId);
+
+        log.info("Fetched question summaries for formId: {}, questionSummaries: {}", formId, questionSummaries);
 
         redisTemplate.convertAndSend(
                 MessagingChannelNames.FORM_DELETED,
@@ -445,6 +537,9 @@ public class FormServiceImpl implements FormService {
     @Override
     @Transactional
     public Form createFromTemplate(TemplateDetails template, UUID userId) {
+
+        log.info("Creating form from template for userId: {}, templateId: {}", userId, template.getId());
+
         var newForm = new Form();
 
         var newFormGeneralSettings = new FormGeneralSettings();
@@ -457,7 +552,11 @@ public class FormServiceImpl implements FormService {
         newFormQuizSettings.setForm(newForm);
         newFormResponseSettings.setForm(newForm);
 
+        log.info("Fetching user summary for userId: {}", userId);
+
         var userSummary = authServiceFeignClient.getUserSummary(userId.toString(), UserIdType.ID);
+
+        log.info("Fetched user summary for userId: {}, userSummary: {}", userId, userSummary);
 
         var formOwner = new FormAccessor();
         formOwner.setForm(newForm);
@@ -476,13 +575,22 @@ public class FormServiceImpl implements FormService {
         newForm.setFormQuizSettings(newFormQuizSettings);
         newForm.setFormResponseSettings(newFormResponseSettings);
 
+        log.info("Saving new form from template for userId: {}, newForm: {}", userId, newForm);
+
         var savedForm = formRepository.save(newForm);
+
+        log.info("Saved new form from template for userId: {}, savedForm: {}", userId, savedForm);
 
         var questions = new ArrayList<QuestionDetailsDto>();
 
         template.getQuestionTemplates().forEach(qt -> {
             var questionManager = questionManagerFactory.get(qt.getQuestionType());
+
+            log.info("Creating question from template for formId: {}, userId: {}, questionTemplateId: {}", savedForm.getId(), userId, qt.getId());
+
             var questionDetails = questionManager.createFromTemplate(qt, savedForm);
+
+            log.info("Created question from template for formId: {}, userId: {}, questionTemplateId: {}", savedForm.getId(), userId, qt.getId());
 
             questions.add(questionDetails);
         });
@@ -492,13 +600,20 @@ public class FormServiceImpl implements FormService {
         addFirstInRecentForms(userId, MappingUtil.toFormInfo(savedForm));
         putFormDetails(formDetails);
 
+        log.info("Returning form created from template for userId: {}, formDetails: {}", userId, formDetails);
+
         return savedForm;
     }
 
     @Override
     public FormDefaultSettingsDto updateDefaultFormSettings(UUID userId, FormDefaultSettingsUpdateReqDto req) {
+
+        log.info("Updating default form settings for userId: {}, updateFields: {}", userId, req.getUpdateFields());
+
         var defaultSettings = formDefaultSettingsRepository.findById(userId)
                 .orElseThrow(() -> new FormDefaultSettingsNotFoundException(userId));
+
+        log.info("Fetched default form settings for userId: {}, defaultSettings: {}", userId, defaultSettings);
 
         req.getUpdateFields().forEach(field -> {
             switch (field) {
@@ -509,7 +624,11 @@ public class FormServiceImpl implements FormService {
             }
         });
 
+        log.info("Saving updated default form settings for userId: {}, updatedDefaultSettings: {}", userId, defaultSettings);
+
         var updatedDefaultSettings = formDefaultSettingsRepository.save(defaultSettings);
+
+        log.info("Saved updated default form settings for userId: {}, updatedDefaultSettings: {}", userId, updatedDefaultSettings);
 
         return new FormDefaultSettingsDto(
                 updatedDefaultSettings.getDefaultEmailCollectionOption(),
