@@ -1,0 +1,70 @@
+services:
+  redis:
+    image: redis:8.10
+    ports:
+      - "${REDIS_SERVER_HOST_PORT}:${REDIS_SERVER_CONTAINER_PORT}"
+    env_file:
+      - ./redis.env
+    volumes:
+      - redis-vol:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 1m
+  auth-service-postgres:
+    image: postgres:18
+    shm_size: 128mb
+    environment:
+      POSTGRES_PASSWORD: ${AUTH_SERVICE_POSTGRES_PASSWORD}
+    volumes:
+      - auth-service-postgres-vol:/var/lib/postgresql/18/docker
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 1m
+  form-service-postgres:
+    image: postgres:18
+    shm_size: 128mb
+    environment:
+      POSTGRES_PASSWORD: ${FORM_SERVICE_POSTGRES_PASSWORD}
+    volumes:
+      - form-service-postgres-vol:/var/lib/postgresql/18/docker
+      - ./form-engine-backend/form-service-postgres-init.sql:/docker-entrypoint-initdb.d/postgres-schema-init.sql:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 1m
+  form-response-service-postgres:
+    image: postgres:18
+    shm_size: 128mb
+    environment:
+      POSTGRES_PASSWORD: ${FORM_RESPONSE_SERVICE_POSTGRES_PASSWORD}
+    volumes:
+      - form-response-service-postgres-vol:/var/lib/postgresql/18/docker
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 1m
+  # otel-collector:
+  #   image: otel/opentelemetry-collector-contrib:latest
+  #   command: ["--config=/etc/otelcol-contrib/config.yaml"]
+  #   volumes:
+  #     - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml
+  #   depends_on:
+  #     - tempo
+  #     - prometheus
+  #     - loki
+
+volumes:
+  redis-vol:
+  auth-service-postgres-vol:
+  form-service-postgres-vol:
+  form-response-service-postgres-vol:

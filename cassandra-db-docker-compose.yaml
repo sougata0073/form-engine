@@ -1,0 +1,118 @@
+services:
+  cassandra-seed:
+    image: cassandra:5.0
+    environment:
+      - MAX_HEAP_SIZE=256M
+      - HEAP_NEWSIZE=100M
+      - CASSANDRA_SEEDS=cassandra-seed
+      - CASSANDRA_CLUSTER_NAME=form-engine-cluster
+      - CASSANDRA_DC=north
+      - CASSANDRA_RACK=rack-1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+    volumes:
+      - cassandra-seed-vol:/var/lib/cassandra
+    healthcheck:
+      test: [ "CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"' ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 2m
+  cassandra-north-rack-2:
+    image: cassandra:5.0
+    deploy:
+      replicas: 1
+    environment:
+      - MAX_HEAP_SIZE=256M
+      - HEAP_NEWSIZE=100M
+      - CASSANDRA_SEEDS=cassandra-seed
+      - CASSANDRA_CLUSTER_NAME=form-engine-cluster
+      - CASSANDRA_DC=north
+      - CASSANDRA_RACK=rack-2
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+    volumes:
+      - cassandra-north-rack-2-vol:/var/lib/cassandra
+    depends_on:
+      cassandra-seed:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"' ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 2m
+  cassandra-east-rack-1:
+    image: cassandra:5.0
+    deploy:
+      replicas: 1
+    environment:
+      - MAX_HEAP_SIZE=256M
+      - HEAP_NEWSIZE=100M
+      - CASSANDRA_SEEDS=cassandra-seed
+      - CASSANDRA_CLUSTER_NAME=form-engine-cluster
+      - CASSANDRA_DC=east
+      - CASSANDRA_RACK=rack-1
+      - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+    volumes:
+      - cassandra-east-rack-1-vol:/var/lib/cassandra
+    depends_on:
+      cassandra-seed:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", 'nodetool status | grep "UN  $(hostname -I)"' ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 2m
+  # cassandra-west-rack-1:
+  #   image: cassandra:5.0
+  #   deploy:
+  #     replicas: 1
+  #   environment:
+  #     - MAX_HEAP_SIZE=256M
+  #     - HEAP_NEWSIZE=100M
+  #     - CASSANDRA_SEEDS=cassandra-seed
+  #     - CASSANDRA_CLUSTER_NAME=form-engine-cluster
+  #     - CASSANDRA_DC=west
+  #     - CASSANDRA_RACK=rack-1
+  #     - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+  #   volumes:
+  #     - cassandra-west-rack-1-vol:/var/lib/cassandra
+  #   depends_on:
+  #     cassandra-seed:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: [ "CMD-SHELL", "nodetool status | grep \"UN  $(hostname -I)\"" ]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  #     start_period: 2m
+  # cassandra-south-rack-1:
+  #   image: cassandra:5.0
+  #   deploy:
+  #     replicas: 1
+  #   environment:
+  #     - MAX_HEAP_SIZE=256M
+  #     - HEAP_NEWSIZE=100M
+  #     - CASSANDRA_SEEDS=cassandra-seed
+  #     - CASSANDRA_CLUSTER_NAME=form-engine-cluster
+  #     - CASSANDRA_DC=south
+  #     - CASSANDRA_RACK=rack-1
+  #     - CASSANDRA_ENDPOINT_SNITCH=GossipingPropertyFileSnitch
+  #   volumes:
+  #     - cassandra-south-rack-1-vol:/var/lib/cassandra
+  #   depends_on:
+  #     cassandra-seed:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: [ "CMD-SHELL", "nodetool status | grep \"UN  $(hostname -I)\"" ]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  #     start_period: 2m
+
+volumes:
+  cassandra-seed-vol:
+  cassandra-north-rack-2-vol:
+  cassandra-east-rack-1-vol:
+    # cassandra-west-rack-1-vol:
+    # cassandra-south-rack-1-vol:

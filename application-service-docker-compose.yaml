@@ -1,0 +1,143 @@
+services:
+  auth-service:
+    build:
+      context: ./form-engine-backend/auth-service
+      dockerfile: Dockerfile
+      args:
+        - SERVER_PORT=${AUTH_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${AUTH_SERVICE_DEBUG_CONTAINER_PORT}
+    deploy:
+      replicas: 1
+    env_file:
+      - ./form-engine-backend/env-docker/auth-service.env
+    volumes:
+      - ./form-engine-backend/auth-service/logs/:/var/logs
+    ports:
+      - "${AUTH_SERVICE_DEBUG_HOST_PORT}:${AUTH_SERVICE_DEBUG_CONTAINER_PORT}"
+    depends_on:
+      configuration-service:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-service-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "http://localhost:${AUTH_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 2m
+    develop:
+      watch:
+        - action: rebuild
+          path: ./form-engine-backend/docker-compose.watch
+  form-data-service:
+    build:
+      context: ./form-engine-backend/form-data-service
+      dockerfile: Dockerfile
+      args:
+        - SERVER_PORT=${FORM_DATA_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${FORM_DATA_SERVICE_DEBUG_CONTAINER_PORT}
+    deploy:
+      replicas: 1
+    env_file:
+      - ./form-engine-backend/env-docker/form-data-service.env
+    volumes:
+      - ./form-engine-backend/form-data-service/logs/:/var/logs
+    ports:
+      - "${FORM_DATA_SERVICE_DEBUG_HOST_PORT}:${FORM_DATA_SERVICE_DEBUG_CONTAINER_PORT}"
+    depends_on:
+      configuration-service:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      cassandra-seed:
+        condition: service_healthy
+      cassandra-north-rack-2:
+        condition: service_healthy
+      cassandra-east-rack-1:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "http://localhost:${FORM_DATA_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 2m
+    develop:
+      watch:
+        - action: rebuild
+          path: ./form-engine-backend/docker-compose.watch
+  form-response-service:
+    build:
+      context: ./form-engine-backend/form-response-service
+      dockerfile: Dockerfile
+      args:
+        - SERVER_PORT=${FORM_RESPONSE_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${FORM_RESPONSE_SERVICE_DEBUG_CONTAINER_PORT}
+    deploy:
+      replicas: 1
+    env_file:
+      - ./form-engine-backend/env-docker/form-response-service.env
+    volumes:
+      - ./form-engine-backend/form-response-service/logs/:/var/logs
+    ports:
+      - "${FORM_RESPONSE_SERVICE_DEBUG_HOST_PORT}:${FORM_RESPONSE_SERVICE_DEBUG_CONTAINER_PORT}"
+    depends_on:
+      configuration-service:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      form-response-service-postgres:
+        condition: service_healthy
+      form-data-service:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "http://localhost:${FORM_RESPONSE_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 2m
+    develop:
+      watch:
+        - action: rebuild
+          path: ./form-engine-backend/docker-compose.watch
+  form-service:
+    build:
+      context: ./form-engine-backend/form-service
+      dockerfile: Dockerfile
+      args:
+        - SERVER_PORT=${FORM_SERVICE_CONTAINER_PORT}
+        - DEBUG_PORT=${FORM_SERVICE_DEBUG_CONTAINER_PORT}
+    deploy:
+      replicas: 1
+    env_file:
+      - ./form-engine-backend/env-docker/form-service.env
+    volumes:
+      - ./form-engine-backend/form-service/logs/:/var/logs
+    ports:
+      - "${FORM_SERVICE_DEBUG_HOST_PORT}:${FORM_SERVICE_DEBUG_CONTAINER_PORT}"
+    depends_on:
+      configuration-service:
+        condition: service_healthy
+      service-registry:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      form-service-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "http://localhost:${FORM_SERVICE_CONTAINER_PORT}/actuator/health" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 2m
+    develop:
+      watch:
+        - action: rebuild
+          path: ./form-engine-backend/docker-compose.watch

@@ -1,0 +1,19 @@
+services:
+  client:
+    build:
+      context: ./form-engine-frontend
+      dockerfile: Dockerfile
+      args:
+        - CLIENT_PORT=${CLIENT_CONTAINER_PORT}
+    ports:
+      - "${CLIENT_HOST_PORT}:${CLIENT_CONTAINER_PORT}"
+    depends_on:
+      gateway-service:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./form-engine-frontend
+          target: /app
+        - action: rebuild
+          path: ./form-engine-frontend/package.json
