@@ -75,23 +75,23 @@ management:
   info:
     env:
       enabled: true
-  tracing:
-    sampling:
-      probability: 1.0
-  opentelemetry:
-    tracing:
-      export:
-        otlp:
-          endpoint: ${OTLP_TRACING_EXPORT_ENDPOINT}
-    logging:
-      export:
-        otlp:
-          endpoint: ${OTLP_LOGS_EXPORT_ENDPOINT}
-  otlp:
-    metrics:
-      export:
-        url: ${OTLP_METRICS_EXPORT_ENDPOINT}
-        step: 30s
+#  tracing:
+#    sampling:
+#      probability: 1.0
+#  opentelemetry:
+#    tracing:
+#      export:
+#        otlp:
+#          endpoint: ${OTLP_TRACING_EXPORT_ENDPOINT}
+#    logging:
+#      export:
+#        otlp:
+#          endpoint: ${OTLP_LOGS_EXPORT_ENDPOINT}
+#  otlp:
+#    metrics:
+#      export:
+#        url: ${OTLP_METRICS_EXPORT_ENDPOINT}
+#        step: 30s
 
 info:
   app:
@@ -101,3 +101,7 @@ info:
 app:
   cache:
     default-ttl-minutes: ${CACHE_DEFAULT_TTL_MINUTES}
+
+logging:
+  file:
+    path: ${LOG_FILE_PATH}

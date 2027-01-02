@@ -91,7 +91,7 @@ public class AuthenticationFilter implements WebFilter {
         var contextHolder = ReactiveSecurityContextHolder.withAuthentication(usernamePassAuthToken);
 
         log.info("Authentication filter completed for userId: {} on path: {}", userId, path);
-        
+
         return chain.filter(newExchange).contextWrite(contextHolder);
     }
 

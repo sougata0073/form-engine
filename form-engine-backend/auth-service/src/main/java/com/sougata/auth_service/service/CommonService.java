@@ -2,6 +2,7 @@ package com.sougata.auth_service.service;
 
 import com.sougata.auth_service.configuration.AppConfiguration;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import java.util.function.Supplier;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CommonService {
 
     private final RedisTemplate<String, Object> redisTemplate;
@@ -29,11 +31,18 @@ public class CommonService {
             Supplier<CompletableFuture<T>> dbLoaderFn
     ) {
 
+        log.info("Cache In Flight Wrapper called with lockName: {}, cacheKey: {}", lockName, cacheKey);
+
         var cachedResult = redisTemplate.opsForValue().get(cacheKey);
 
         if (cachedResult != null) {
+
+            log.info("Returning cached result for key: {}", cacheKey);
+
             return (T) cachedResult;
         }
+
+        log.info("No cached result found for key: {}, proceeding to load from DB", cacheKey);
 
         var lock = redissonClient.getLock(lockName);
 
@@ -43,15 +52,28 @@ public class CommonService {
 
             newFutureMap.computeIfAbsent(cacheKey, key -> {
 
+                log.info("Acquiring lock for key: {} to load data from DB", cacheKey);
+
                 lock.lock();
+
+                log.info("Lock acquired for key: {}, checking cache again before loading from DB", cacheKey);
 
                 var cachedResultAgain = (T) redisTemplate.opsForValue().get(cacheKey);
 
                 if (cachedResultAgain != null) {
+
+                    log.info("Returning result from cache cached by another thread for key: {}", cacheKey);
+
                     return CompletableFuture.completedFuture(cachedResultAgain);
                 }
 
-                return dbLoaderFn.get();
+                log.info("No cached result found for key: {}, loading from DB", cacheKey);
+
+                var dbResult = dbLoaderFn.get();
+
+                log.info("Data loaded from DB for key: {}", cacheKey);
+
+                return dbResult;
             });
 
             return newFutureMap;
@@ -60,6 +82,8 @@ public class CommonService {
         var future = inFlightMap.get(lockName).get(cacheKey);
 
         try {
+
+            log.info("Waiting for DB result for key: {}", cacheKey);
 
             var dbResult = (T) future.join();
 
@@ -71,13 +95,20 @@ public class CommonService {
                 );
             }
 
+            log.info("Returning DB result for key: {}", cacheKey);
+
             return dbResult;
 
         } finally {
 
+            log.info("Removing future from in-flight map for key: {}", cacheKey);
+
             inFlightMap.get(lockName).remove(cacheKey, future);
 
             if (lock.isHeldByCurrentThread()) {
+
+                log.info("Removing lock for name: {}", lockName);
+
                 lock.unlock();
             }
         }

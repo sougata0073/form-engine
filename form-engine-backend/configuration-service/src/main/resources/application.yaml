@@ -15,21 +15,25 @@ spring:
         native:
           search-locations: ${CONFIGURATION_FILES_PATH}
 
-management:
-  tracing:
-    sampling:
-      probability: 1.0
-  opentelemetry:
-    tracing:
-      export:
-        otlp:
-          endpoint: ${OTLP_TRACING_EXPORT_ENDPOINT}
-    logging:
-      export:
-        otlp:
-          endpoint: ${OTLP_LOGS_EXPORT_ENDPOINT}
-  otlp:
-    metrics:
-      export:
-        url: ${OTLP_METRICS_EXPORT_ENDPOINT}
-        step: 30s
+#management:
+#  tracing:
+#    sampling:
+#      probability: 1.0
+#  opentelemetry:
+#    tracing:
+#      export:
+#        otlp:
+#          endpoint: ${OTLP_TRACING_EXPORT_ENDPOINT}
+#    logging:
+#      export:
+#        otlp:
+#          endpoint: ${OTLP_LOGS_EXPORT_ENDPOINT}
+#  otlp:
+#    metrics:
+#      export:
+#        url: ${OTLP_METRICS_EXPORT_ENDPOINT}
+#        step: 30s
+
+logging:
+  file:
+    path: ${LOG_FILE_PATH}

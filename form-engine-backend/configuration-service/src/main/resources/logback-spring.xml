@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <springProperty
+            scope="context"
+            name="SERVICE_NAME"
+            source="spring.application.name"
+            defaultValue="unknown-service"/>
+
+    <springProperty
+            scope="context"
+            name="APP_ENV"
+            source="spring.profiles.active"
+            defaultValue="local"/>
+
+    <springProperty
+            scope="context"
+            name="LOG_DIR"
+            source="logging.file.path"
+            defaultValue="logs"/>
+
+    <appender name="FILE"
+              class="ch.qos.logback.core.rolling.RollingFileAppender">
+
+        <file>${LOG_DIR}/${SERVICE_NAME}.json</file>
+
+        <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+
+            <providers>
+
+                <timestamp>
+                    <fieldName>@timestamp</fieldName>
+                </timestamp>
+
+                <logLevel>
+                    <fieldName>level</fieldName>
+                </logLevel>
+
+                <loggerName>
+                    <fieldName>logger</fieldName>
+                    <shortenedLoggerNameLength>40</shortenedLoggerNameLength>
+                </loggerName>
+
+                <threadName>
+                    <fieldName>thread</fieldName>
+                </threadName>
+
+                <message>
+                    <fieldName>message</fieldName>
+                </message>
+
+                <mdc/>
+
+                <stackTrace>
+                    <fieldName>exception</fieldName>
+                    <throwableConverter
+                            class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                        <maxDepthPerThrowable>30</maxDepthPerThrowable>
+                        <maxLength>10000</maxLength>
+                        <rootCauseFirst>true</rootCauseFirst>
+                    </throwableConverter>
+                </stackTrace>
+
+                <pattern>
+                    <pattern>
+                        {
+                        "service": "${SERVICE_NAME}",
+                        "environment": "${APP_ENV}"
+                        }
+                    </pattern>
+                </pattern>
+
+            </providers>
+
+        </encoder>
+
+        <rollingPolicy
+                class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+
+            <fileNamePattern>
+                ${LOG_DIR}/archive/${SERVICE_NAME}.%d{yyyy-MM-dd}.%i.json.gz
+            </fileNamePattern>
+
+            <maxFileSize>100MB</maxFileSize>
+
+            <maxHistory>30</maxHistory>
+
+            <totalSizeCap>5GB</totalSizeCap>
+
+            <cleanHistoryOnStart>true</cleanHistoryOnStart>
+
+        </rollingPolicy>
+
+    </appender>
+
+    <logger name="com.sougata"
+            level="DEBUG"/>
+
+    <logger name="org.springframework"
+            level="WARN"/>
+
+    <logger name="org.hibernate"
+            level="WARN"/>
+
+    <logger name="org.hibernate.SQL"
+            level="WARN"/>
+
+    <logger name="com.zaxxer.hikari"
+            level="WARN"/>
+
+    <logger name="org.apache.kafka"
+            level="WARN"/>
+
+    <logger name="io.lettuce.core"
+            level="WARN"/>
+
+    <logger name="org.springframework.data.redis"
+            level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="FILE"/>
+    </root>
+
+</configuration>
